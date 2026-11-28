@@ -34,9 +34,10 @@ macro_rules! cases {
     };
 }
 
-const REFERENCES: [(&str, &str); 11] = [
+const REFERENCES: &[(&str, &str)] = &[
     ("pinfold", "../adr/"),
     ("uax11", "https://www.unicode.org/reports/tr11/"),
+    ("uts51", "https://www.unicode.org/reports/tr51/"),
     ("unicode", "https://www.unicode.org/versions/latest/"),
     ("vt100", "https://vt100.net/emu/dec_ansi_parser"),
     ("ghostty", "https://ghostty.org/docs/vt/"),
@@ -169,7 +170,7 @@ fn ended_sync(engine: &mut AlacrittyEngine) -> String {
 }
 
 #[rustfmt::skip]
-const CASES: [Case; 89] = cases! {
+const CASES: &[Case] = &cases! {
     "Cursor" "CUP moves to row;column" b"\x1b[2;3H" => cursor, "1,2", "ghostty csi/cup";
     "Cursor" "CUP with no parameters goes home" b"ab\x1b[H" => cursor, "0,0", "ghostty csi/cup";
     "Cursor" "CUP clamps to the screen" b"\x1b[99;99H" => cursor, "3,9", "ghostty csi/cup";
@@ -232,6 +233,12 @@ const CASES: [Case; 89] = cases! {
     "Unicode" "a wide character takes two columns" "中a".as_bytes() => screen_cursor, "中 a||| @0,3", "uax11";
     "Unicode" "a wide character at the last column wraps" "\x1b[1;10H中".as_bytes() => screen_cursor, "|中|| @1,2", "uax11";
     "Unicode" "a combining mark joins the cell before it" "e\u{301}x".as_bytes() => screen_cursor, "e\u{301}x||| @0,2", "unicode 2.11 Combining Characters", gap 446;
+    "Unicode" "an emoji takes two columns" "😀a".as_bytes() => cursor, "0,3", "uax11";
+    "Unicode" "VS15 keeps a text-default emoji narrow" "❤\u{fe0e}a".as_bytes() => cursor, "0,2", "uts51 Emoji and Text Presentation Sequences";
+    "Unicode" "VS16 makes a text-default emoji wide" "❤\u{fe0f}a".as_bytes() => cursor, "0,3", "uts51 Emoji and Text Presentation Sequences", gap 537;
+    "Unicode" "a regional indicator pair is one wide flag" "🇺🇸a".as_bytes() => cursor, "0,3", "uts51 Emoji Sequences";
+    "Unicode" "a ZWJ sequence is one wide emoji" "👨\u{200d}👩\u{200d}👧a".as_bytes() => cursor, "0,3", "uts51 Emoji ZWJ Sequences", gap 538;
+    "Unicode" "a skin-tone modifier joins its base" "👍🏽a".as_bytes() => cursor, "0,3", "uts51 Emoji Modifiers", gap 538;
     "Wrap" "autowrap continues on the next row" b"0123456789ab" => screen_cursor, "0123456789|ab|| @1,2", "vttest 1";
     "Wrap" "DECAWM off overwrites the last column" b"\x1b[?7l0123456789ab" => screen, "012345678b|||", "xterm DECAWM";
     "Wrap" "a wrapped line reflows when widened" b"0123456789ab" => widen, "0123456789ab|||", "pinfold 0029-history-reflows-at-read-time.md";
@@ -261,7 +268,8 @@ const CASES: [Case; 89] = cases! {
     "Hostile" "a resize to 0 x 0 clamps to 1 x 2" b"abc" => shrink_to_nothing, "(1, 2) c", "pinfold 0006-vt-engine.md";
 };
 
-/// Text as itself, ESC by name, and other controls and invalid UTF-8 as escapes.
+/// Text as itself, ESC by name, and other controls, ZWJ, variation selectors and invalid
+/// UTF-8 as escapes.
 fn bytes_shown(bytes: &[u8]) -> String {
     let mut shown = String::new();
     for chunk in bytes.utf8_chunks() {
@@ -269,6 +277,8 @@ fn bytes_shown(bytes: &[u8]) -> String {
             match character {
                 '\x1b' => shown += "ESC",
                 c if c.is_control() => shown.extend(c.escape_default()),
+                // Invisible, so a reader could not tell the cases apart.
+                c @ ('\u{200d}' | '\u{fe00}'..='\u{fe0f}') => shown.extend(c.escape_unicode()),
                 c => shown.push(c),
             }
         }
@@ -303,7 +313,7 @@ fn cell_text(text: &str) -> String {
 fn matrix() {
     let (mut passed, mut gaps, mut failures) = (0, 0, Vec::new());
     let mut rows = String::new();
-    for case in &CASES {
+    for case in CASES {
         let mut engine = AlacrittyEngine::new(4, 10);
         engine.feed(case.bytes, &mut Vec::new());
         let shown = (case.observe)(&mut engine);
