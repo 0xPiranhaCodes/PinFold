@@ -9,7 +9,9 @@ use std::time::Duration;
 /// Budgets use MB of 10^6 bytes, the unit of the M0 measurements behind them.
 pub const CORE_LIMIT: u64 = 4_000_000;
 /// A ceiling on the core after 64 agent launches, which keeps about 1 MB more with or without
-/// checkpoints (#476). Not a core allowance: it returns to [`CORE_LIMIT`] once #476 is fixed.
+/// checkpoints (#476): freed pages macOS's allocator keeps, with the live heap unchanged.
+/// Not a core allowance: it returns to [`CORE_LIMIT`] once proposed ADR-0054 or another fix
+/// for #476 lands.
 pub const LAUNCH_LIMIT: u64 = 5_000_000;
 /// A row that is shown with no budget, never failed.
 pub const INFORMATION: u64 = u64::MAX;
