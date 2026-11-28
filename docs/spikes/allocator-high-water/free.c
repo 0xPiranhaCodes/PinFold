@@ -11,7 +11,10 @@
 
 static long footprint_kib(void) {
     struct rusage_info_v4 info;
-    proc_pid_rusage(getpid(), RUSAGE_INFO_V4, (rusage_info_t *)&info);
+    if (proc_pid_rusage(getpid(), RUSAGE_INFO_V4, (rusage_info_t *)&info) != 0) {
+        perror("proc_pid_rusage");
+        exit(1);
+    }
     return (long)(info.ri_phys_footprint / 1024);
 }
 
@@ -22,6 +25,10 @@ int main(int argc, char **argv) {
     printf("start              %6ld KiB\n", footprint_kib());
     for (int i = 0; i < BLOCKS; i++) {
         blocks[i] = malloc(SIZE);
+        if (blocks[i] == NULL) {
+            perror("malloc");
+            return 1;
+        }
         for (int j = 0; j < SIZE; j += 64) ((char *)blocks[i])[j] = 1;
     }
     printf("allocated          %6ld KiB\n", footprint_kib());

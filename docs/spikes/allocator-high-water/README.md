@@ -7,8 +7,9 @@ a free. It backs [ADR-0054](../../adr/0054-core-runs-with-space-efficient-malloc
 
 ## Answer
 
-**The allocator keeps it, on macOS: live heap is unchanged.** Panes, tabs, run records and API
-calls free what they allocate. libmalloc keeps the freed pages in the footprint and hands them
+**On macOS, the allocator keeps nearly all of it.** The live heap grows 77 KB after the
+launches and 64 KiB after the calls, mostly the audit ring (ADR-0053); the rest of the
+footprint is freed blocks. libmalloc keeps the freed pages in the footprint and hands them
 back late and in part, and `malloc_zone_pressure_relief` hands back none. With
 `MallocSpaceEfficient=1` most of the gap goes.
 
@@ -19,6 +20,9 @@ back late and in part, and `malloc_zone_pressure_relief` hands back none. With
   default) with the default allocator and with `MallocSpaceEfficient=1`, and prints the median
   `phys_footprint` (`footprint -p`, as the gate reads it) and the live heap `heap -s` counts.
   Then the median time `pinfold-core --replay` takes to drain the 26.8 MB truecolor corpus.
+  The variable is set on the core's command only. Its children inherit it from the core, which
+  does not change the core's footprint. A run that does not finish its workload, or whose core
+  ends early, stops the script with an error. It reports no number for that run.
   - `idle`: 8 panes that sleep, read after 5 s.
   - `launch`: #476's row with `[rewind]` off, as `write_rewind_inputs` writes "off": 8 agent
     panes each launch 8 agents in tabs one at a time, then take and list checkpoints on all 64
@@ -33,33 +37,33 @@ back late and in part, and `malloc_zone_pressure_relief` hands back none. With
 Apple M1 Pro, 8 cores, macOS 27.0.1, 2026-11-28, `main` at 6acdce4. The host was loaded:
 another session was building in parallel.
 
-`docs/spikes/allocator-high-water/measure.sh 3`:
+`docs/spikes/allocator-high-water/measure.sh 3`, run twice: run A before the review fixes
+(they added the completion checks and set the variable on the core alone), run B on the
+committed script. Footprint in MB:
 
-| Row | Allocator | Footprint, MB | Live heap, bytes |
-| --- | --- | --- | --- |
-| idle | default | 2.80 | 17778496 |
-| launch | default | 3.93 | 17855696 |
-| api | default | 3.06 | 17844016 |
-| idle | space-efficient | 2.56 | 17778496 |
-| launch | space-efficient | 2.90 | 17855696 |
-| api | space-efficient | 2.61 | 17844016 |
+| Row | Default, A | Default, B | Space-efficient, A | Space-efficient, B | Live heap, bytes |
+| --- | --- | --- | --- | --- | --- |
+| idle | 2.80 | 2.82 | 2.56 | 2.38 | 17778496 |
+| launch | 3.93 | 3.93 | 2.90 | 2.88 | 17855696 |
+| api | 3.06 | 3.11 | 2.61 | 2.61 | 17844016 |
+| replay, s | 0.378 | 0.458 | 0.364 | 0.451 | |
 
-```
-replay, default: 0.378 s
-replay, space-efficient: 0.364 s
-```
+The live heap was the same in every run and both modes.
 
-- Over idle, the launches add 1.13 MB of footprint with the default allocator and 0.34 MB with
-  the space-efficient one. Live heap grows by 77,200 bytes either way: 65,536 of it is the
-  audit ring (ADR-0053), which the launches' API calls fill and the idle row never makes; the
-  other 11,664 bytes were not traced further. `vmmap -summary` puts the footprint gap in the
-  *Malloc Small* region, which holds blocks of about 1 KiB and up, such as the 2 KiB grid rows
-  every pane allocates and frees when it closes.
-- Over idle, 1,000 API calls add 0.26 MB with the default allocator and 0.05 MB with the
-  space-efficient one, against 65,520 bytes of live heap, the audit ring. 1,000 more calls add
-  nothing, so it is a high-water mark, not growth.
-- The space-efficient allocator also lowers the idle core by 0.24 MB.
-- The replay is no slower with it, within noise.
+- Over idle, the launches add 1.11 to 1.13 MB with the default allocator. With the
+  space-efficient one they read 2.88 to 2.90 MB, about 1 MB lower, and 0.34 to 0.50 MB over its
+  idle row. The live heap grows by 77,200 bytes: 65,536 of it is the audit ring (ADR-0053),
+  which the launches' API calls fill and the idle row never makes. The other 11,664 bytes were
+  not traced further. `vmmap -summary` puts the footprint gap in the *Malloc Small* region,
+  which holds blocks of about 1 KiB and up, such as the 2 KiB grid rows every pane allocates
+  and frees when it closes.
+- Over idle, 1,000 API calls add 0.26 to 0.29 MB with the default allocator. With the
+  space-efficient one they read 2.61 MB in both runs, 0.05 to 0.23 MB over its idle row. The
+  live heap grows by 65,520 bytes, the audit ring. In `cargo xtask mem-gate`, 1,000 more calls
+  add nothing (3.24 MB both times on `main`), so it is a high-water mark, not growth.
+- The space-efficient allocator also lowers the idle core, by 0.24 to 0.44 MB.
+- The replay is no slower with it: each run's two readings are within 4% of each other, and
+  run B was slower in both modes because the host was busier.
 
 `free.c`, run with `5`, then with `MallocSpaceEfficient=1`:
 

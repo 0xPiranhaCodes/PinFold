@@ -111,8 +111,8 @@ is new in this beta.
 
 - **The core keeps about 1 MB after many agent launches, with rewind on or off.** After 64
   launches it holds 1.0 to 1.3 MB more than with 8 agent panes alone, within its own 5 MB budget
-  until this is fixed. Nothing leaks: the live heap is the same, and the rest is freed pages
-  that macOS's allocator keeps. [ADR-0054](../adr/0054-core-runs-with-space-efficient-malloc-on-macos.md)
+  until this is fixed. Nothing leaks: the live heap grows only about 77 KB, mostly the audit
+  log, and the rest is freed pages that macOS's allocator keeps. [ADR-0054](../adr/0054-core-runs-with-space-efficient-malloc-on-macos.md)
   proposes a fix ([#476](https://github.com/0xPiranhaCodes/pinfold.sh/issues/476)).
 - **The checkpoint time targets are not yet met on a measured quiet host.** On the Linux kernel
   tree a first take should finish within 10 s and an unchanged one within 1 s. On a loaded host
