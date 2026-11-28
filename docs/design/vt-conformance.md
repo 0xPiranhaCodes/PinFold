@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**88 pass, 1 known gaps, 89 cases.**
+**92 pass, 1 known gaps, 93 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -96,10 +96,14 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Modes | 1003 with 1005 reports motion as UTF-8 | `ESC[?1003hESC[?1005h` | `mouse Motion Utf8, paste false, app-cursor false, alt-scroll false` | `mouse Motion Utf8, paste false, app-cursor false, alt-scroll false` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Mouse Tracking |
 | Modes | 1007 reset stops the wheel sending arrows | `ESC[?1049hESC[?1007l` | `mouse Off Legacy, paste false, app-cursor false, alt-scroll false` | `mouse Off Legacy, paste false, app-cursor false, alt-scroll false` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alt and Meta Keys |
 | Modes | 2026 holds output until the update ends | `ESC[?2026hX` | `held "\|\|\|", then "X\|\|\|"` | `held "\|\|\|", then "X\|\|\|"` | pass | [sync](https://contour-terminal.org/vt-extensions/synchronized-output/) |
-| Hostile | a parameter past u16 clamps | `ESC[3;3HESC[99999999999999999999A` | `0,2` | `0,2` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
+| Hostile | a parameter past u16 clamps | `ESC[3;3HESC[9×20A` | `0,2` | `0,2` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
 | Hostile | REP of 65535 writes 65535 more | `aESC[65535b` | `aaaaaaaaaa\|aaaaaaaaaa\|aaaaaaaaaa\|aaaaaa` | `aaaaaaaaaa\|aaaaaaaaaa\|aaaaaaaaaa\|aaaaaa` | pass | [Ghostty csi/rep](https://ghostty.org/docs/vt/csi/rep) |
 | Hostile | invalid UTF-8 shows U+FFFD | `\xffa` | `�a\|\|\|` | `�a\|\|\|` | pass | [unicode](https://www.unicode.org/versions/latest/): 3.9 U+FFFD Substitution |
 | Hostile | CAN aborts a sequence | `ESC[2\u{18}J` | `J\|\|\|` | `J\|\|\|` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
 | Hostile | an inverted scroll region is ignored | `a\r\nb\r\nc\r\ndESC[3;2r\r\ne` | `b\|c\|d\|e` | `b\|c\|d\|e` | pass | [Ghostty csi/decstbm](https://ghostty.org/docs/vt/csi/decstbm) |
 | Hostile | a DCS string shows nothing | `ESCPq#0;2;0;0;0~-ESC\ok` | `ok\|\|\|` | `ok\|\|\|` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
 | Hostile | a resize to 0 x 0 clamps to 1 x 2 | `abc` | `(1, 2) c` | `(1, 2) c` | pass | [0006-vt-](../adr/0006-vt-engine.md) |
+| Hostile | an OSC string past MAX_SEQUENCE is dropped, not the text after | `ESC]7;file://h/a×4100\u{7}ok` | `ok\|\|\| cwd none` | `ok\|\|\| cwd none` | pass | [threat](threat-model.md): T3 |
+| Hostile | an update past MAX_HELD shows without its end | `ESC[?2026hx×262156` | `xxxxxxxxxx\|xxxxxxxxxx\|xxxxxxxxxx\|xxxxxx` | `xxxxxxxxxx\|xxxxxxxxxx\|xxxxxxxxxx\|xxxxxx` | pass | [sync](https://contour-terminal.org/vt-extensions/synchronized-output/) |
+| Hostile | a resize past the maximum clamps to 1024 x 1024 | `abc` | `(1024, 1024) abc` | `(1024, 1024) abc` | pass | [0006-vt-](../adr/0006-vt-engine.md) |
+| Hostile | a huge resize and back keeps the text | `abc` | `abc\|\|\|` | `abc\|\|\|` | pass | [0006-vt-](../adr/0006-vt-engine.md) |
