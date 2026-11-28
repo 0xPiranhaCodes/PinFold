@@ -15,7 +15,11 @@ tools=$root/target/release-core/pinfold
 corpus=$root/target/corpora/truecolor
 [ -x "$core" ] && [ -x "$tools" ] || { echo "build first: cargo xtask mem-gate" >&2; exit 1; }
 dir=$(mktemp -d /tmp/pfhw.XXXX)
-trap 'rm -rf "$dir"' EXIT
+trap 'kill ${pid:-} 2>/dev/null || true; rm -rf "$dir"' EXIT
+# The generated scripts quote paths in single quotes.
+case "$root$dir" in *\'*) echo "refusing a path with a single quote" >&2; exit 1 ;; esac
+# Only the core gets the space-efficient allocator, and only in its rows.
+unset MallocSpaceEfficient
 
 # 8 panes that only sleep.
 mkdir -p "$dir/idle/pinfold"
@@ -23,7 +27,8 @@ mkdir -p "$dir/idle/pinfold"
 printf '#!/bin/sh\nexec /bin/sleep 86400\n' > "$dir/idle/agent.sh"
 
 # 8 agent panes that each launch 8 quick agents in tabs, one at a time, then take and list
-# checkpoints on all 64 runs over `pinfold mcp`, with [rewind] off.
+# checkpoints on all 64 runs over `pinfold mcp`, with [rewind] off. Each makes done<pane> only if
+# all of that succeeded.
 l=$dir/launch
 mkdir -p "$l/pinfold" "$l/state" "$l/work"
 echo a > "$l/work/a.txt"
@@ -38,8 +43,9 @@ cat > "$l/agent.sh" <<EOF
 cd '$l/work' || exit 1
 '$tools' ctl status running 'checkpoints'
 me=\$('$tools' ctl list | grep -o '^[0-9]*\*' | tr -d '*')
+ok=1
 i=0; while [ \$i -lt 8 ]; do
-  '$tools' agent quick\$me --tab 2>/dev/null
+  '$tools' agent quick\$me --tab 2>/dev/null || ok=0
   id=\$('$tools' ctl list --json | tr '}' '\n' | grep -F "/quick\$me.sh\"" | sed 's/.*"id":\([0-9]*\).*/\1/')
   while [ -n "\$id" ] && '$tools' ctl list --json | grep -q "\"id\":\$id,"; do sleep 0.1; done
   i=\$((i + 1))
@@ -50,7 +56,8 @@ p=8; while [ \$p -lt 72 ]; do
     printf '{"jsonrpc":"2.0","id":%s,"method":"tools/call","params":{"name":"%s","arguments":{"pane":%s}}}\n' \$p \$name \$p
   done
   p=\$((p + 1))
-done; } | '$tools' mcp > /dev/null
+done; } | '$tools' mcp > /dev/null || ok=0
+[ \$ok = 1 ] && : > '$l'/done\$me
 exec /bin/sleep 86400
 EOF
 
@@ -74,15 +81,18 @@ live_of() { heap -s "$1" 2>/dev/null | sed -n 's/^All zones: [0-9]* nodes (\([0-
 # once <row> <settle>: starts a core over the row, settles, prints "<footprint> <live>".
 once() {
     rt=$(mktemp -d /tmp/pfrt.XXXX)
-    rm -rf "$a/lock" "$a/go" "$a/done"
-    env XDG_CONFIG_HOME="$dir/$1" SHELL="$dir/$1/agent.sh" HOME="$dir/$1/state" \
+    rm -rf "$a/lock" "$a/go" "$a/done" "$l"/done*
+    env $malloc XDG_CONFIG_HOME="$dir/$1" SHELL="$dir/$1/agent.sh" HOME="$dir/$1/state" \
         XDG_STATE_HOME="$dir/$1/state" XDG_RUNTIME_DIR="$rt" "$core" --idle 8 >/dev/null 2>&1 &
     pid=$!
     sleep "$2"
     if [ "$1" = api ]; then
         : > "$a/go"
-        until [ -e "$a/done" ]; do sleep 0.2; done
+        wait_for "$a/done" $pid ""
         sleep 3
+    fi
+    if [ "$1" = launch ] && [ "$(ls "$l"/done* 2>/dev/null | wc -l)" -ne 8 ]; then
+        echo "the launches had not all succeeded after $2 s" >&2; exit 1
     fi
     echo "$(footprint_of $pid) $(live_of $pid)"
     kill $pid
@@ -90,12 +100,22 @@ once() {
     rm -rf "$rt"
 }
 
+# wait_for <file> <pid> <pattern or ""> : until the file exists (or holds the pattern), failing
+# if the process ends or 300 s pass.
+wait_for() {
+    t=0
+    while if [ -n "$3" ]; then ! grep -q "$3" "$1" 2>/dev/null; else [ ! -e "$1" ]; fi; do
+        kill -0 "$2" 2>/dev/null && [ $t -lt 1500 ] || { echo "no $1 from $2" >&2; exit 1; }
+        sleep 0.2; t=$((t + 1))
+    done
+}
+
 median() { sort -n | awk '{ v[NR] = $1 } END { print v[int((NR + 1) / 2)] }'; }
 
 echo "| Row | Allocator | Footprint, MB | Live heap, bytes |"
 echo "| --- | --- | --- | --- |"
 for mode in default space-efficient; do
-    if [ $mode = space-efficient ]; then export MallocSpaceEfficient=1; fi
+    malloc=; if [ $mode = space-efficient ]; then malloc=MallocSpaceEfficient=1; fi
     for row in "idle 5" "launch 90" "api 3"; do
         set -- $row
         : > "$dir/readings"
@@ -104,23 +124,21 @@ for mode in default space-efficient; do
         live=$(cut -d' ' -f2 < "$dir/readings" | median)
         printf '| %s | %s | %.2f | %s |\n' "$1" $mode "$(echo "$fp / 1000000" | bc -l)" "$live"
     done
-    unset MallocSpaceEfficient
 done
 
 # The cost: seconds to drain a 26.8 MB truecolor corpus through one pane, the median of runs.
 [ -f "$corpus" ] || exit 0
 for mode in default space-efficient; do
-    if [ $mode = space-efficient ]; then export MallocSpaceEfficient=1; fi
+    malloc=; if [ $mode = space-efficient ]; then malloc=MallocSpaceEfficient=1; fi
     : > "$dir/times"
     n=0; while [ $n -lt "$runs" ]; do
         start=$(perl -MTime::HiRes=time -e 'printf "%.3f", time')
-        "$core" --replay "$corpus" > "$dir/out" 2>/dev/null &
+        env $malloc "$core" --replay "$corpus" > "$dir/out" 2>/dev/null &
         pid=$!
-        until grep -q drained "$dir/out"; do sleep 0.01; done
+        wait_for "$dir/out" $pid drained
         perl -MTime::HiRes=time -e "printf \"%.3f\n\", time - $start" >> "$dir/times"
         kill $pid; wait $pid 2>/dev/null || true
         n=$((n + 1))
     done
     echo "replay, $mode: $(median < "$dir/times") s"
-    unset MallocSpaceEfficient
 done
