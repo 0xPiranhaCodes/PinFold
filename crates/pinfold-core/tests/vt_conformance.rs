@@ -179,12 +179,10 @@ fn notice(engine: &mut AlacrittyEngine) -> String {
     format!("{latest:?}, toast {toast}")
 }
 
+/// The progress state and percent, then what `notice` shows.
 fn progress(engine: &mut AlacrittyEngine) -> String {
     let (state, percent) = link::progress_parts(engine.progress());
-    format!(
-        "state {state}, {percent}%, {:?}",
-        engine.agent_marks().latest
-    )
+    format!("state {state}, {percent}%, {}", notice(engine))
 }
 
 fn widen(engine: &mut AlacrittyEngine) -> String {
@@ -295,7 +293,7 @@ const CASES: &[Case] = &cases! {
     "OSC" "OSC 52 writes are counted" b"\x1b]52;c;aGk=\x07" => clipboard, "1 writes", "ghostty osc/52";
     "OSC" "an OSC 52 read is not answered" b"\x1b]52;c;?\x07" => replies, "none", "threat T3";
     "OSC" "OSC 9 is a notification" b"\x1b]9;done\x07" => notice, "Some(Notified), toast done", "ghostty osc/9";
-    "OSC" "OSC 9;4 is progress, not a notification" b"\x1b]9;4;1;100\x07" => progress, "state 1, 100%, None", "ghostty osc/conemu";
+    "OSC" "OSC 9;4 is progress, not a notification" b"\x1b]9;4;1;100\x07" => progress, "state 1, 100%, None, toast none", "ghostty osc/conemu";
     "OSC" "OSC 777 notify is a toast, not an agent signal" b"\x1b]777;notify;Build;done\x07" => notice, "None, toast Build: done", "pinfold 0051-needs-you-inbox-and-alerts.md";
     "OSC" "OSC 7501 blocked is an agent waiting" b"\x1b]7501;state=blocked:app=codex\x07" => notice, "Some(Blocked), toast none", "pinfold 0046-agent-panes-read-needs-you-from-output.md";
     "OSC" "OSC 7501 working is an agent running" b"\x1b]7501;state=working\x07" => notice, "Some(Working), toast none", "pinfold 0046-agent-panes-read-needs-you-from-output.md";

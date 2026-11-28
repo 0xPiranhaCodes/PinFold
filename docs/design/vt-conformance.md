@@ -97,7 +97,7 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | OSC | OSC 52 writes are counted | `ESC]52;c;aGk=\u{7}` | `1 writes` | `1 writes` | pass | [Ghostty osc/52](https://ghostty.org/docs/vt/osc/52) |
 | OSC | an OSC 52 read is not answered | `ESC]52;c;?\u{7}` | `none` | `none` | pass | [threat](threat-model.md): T3 |
 | OSC | OSC 9 is a notification | `ESC]9;done\u{7}` | `Some(Notified), toast done` | `Some(Notified), toast done` | pass | [Ghostty osc/9](https://ghostty.org/docs/vt/osc/9) |
-| OSC | OSC 9;4 is progress, not a notification | `ESC]9;4;1;100\u{7}` | `state 1, 100%, None` | `state 1, 100%, None` | pass | [Ghostty osc/conemu](https://ghostty.org/docs/vt/osc/conemu) |
+| OSC | OSC 9;4 is progress, not a notification | `ESC]9;4;1;100\u{7}` | `state 1, 100%, None, toast none` | `state 1, 100%, None, toast none` | pass | [Ghostty osc/conemu](https://ghostty.org/docs/vt/osc/conemu) |
 | OSC | OSC 777 notify is a toast, not an agent signal | `ESC]777;notify;Build;done\u{7}` | `None, toast Build: done` | `None, toast Build: done` | pass | [0051-nee](../adr/0051-needs-you-inbox-and-alerts.md) |
 | OSC | OSC 7501 blocked is an agent waiting | `ESC]7501;state=blocked:app=codex\u{7}` | `Some(Blocked), toast none` | `Some(Blocked), toast none` | pass | [0046-age](../adr/0046-agent-panes-read-needs-you-from-output.md) |
 | OSC | OSC 7501 working is an agent running | `ESC]7501;state=working\u{7}` | `Some(Working), toast none` | `Some(Working), toast none` | pass | [0046-age](../adr/0046-agent-panes-read-needs-you-from-output.md) |
