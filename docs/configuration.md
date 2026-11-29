@@ -657,6 +657,13 @@ holds the colours to these rules whatever the theme says:
 - A prompt's text is `foreground` where that contrasts at least 4.5 with `chrome.overlay`, and
   otherwise black or white, whichever contrasts more.
 - `foreground` under 4.5 on `background` is only reported, with the ratio.
+- A theme bundled with PinFold may also have a `[glass]` table, `opacity` from 0.5 to 1, for
+  Liquid Glass behind its panes ([ADR-0055](adr/0055-liquid-glass-is-a-property-of-a-theme.md)).
+  Its states are then also held to 4.5 on its background moved `1 - opacity` towards white, the
+  worst ground any window behind gives. Glass is only for dark themes whose `foreground` reads
+  at least 4.5 on that ground, and otherwise the theme is used without it, which is reported. In
+  your own theme file, or as `[colors.glass]`, the table is ignored with one reported line and
+  never refused.
 
 A theme that cannot be used, for its name, its file, an absent required key, or a bad key or
 colour in `[colors]`, is [reported](#where-problems-are-reported) with the reason, and the
