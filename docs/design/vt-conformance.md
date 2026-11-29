@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**88 pass, 1 known gaps, 89 cases.**
+**92 pass, 6 known gaps, 98 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -62,6 +62,15 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Tabs | TBC 3 clears every stop | `ESC[3g\tx` | `         x\|\|\|` | `         x\|\|\|` | pass | [Ghostty csi/tbc](https://ghostty.org/docs/vt/csi/tbc) |
 | Tabs | CBT goes back a stop | `ESC[1;10HESC[Z` | `0,8` | `0,8` | pass | [Ghostty csi/cbt](https://ghostty.org/docs/vt/csi/cbt) |
 | Tabs | CHT goes forward stops | `ESC[2I` | `0,9` | `0,9` | pass | [Ghostty csi/cht](https://ghostty.org/docs/vt/csi/cht) |
+| Charsets | ESC ( 0 draws DEC line drawing in G0 | `ESC(0lqkxESC(Bq` | `┌─┐│q\|\|\|` | `┌─┐│q\|\|\|` | pass | [vttest](https://invisible-island.net/vttest/): 3 |
+| Charsets | SO shifts to G1 and SI back to G0 | `ESC)0\u{e}q\u{f}q` | `─q\|\|\|` | `─q\|\|\|` | pass | [vttest](https://invisible-island.net/vttest/): 3 |
+| Charsets | DECRC restores the saved set | `ESC(0ESC7ESC(BESC8q` | `─\|\|\|` | `─\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECSC |
+| Charsets | RIS resets to ASCII | `ESC(0ESCcq` | `q\|\|\|` | `q\|\|\|` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
+| Charsets | LS2 invokes G2 | `ESC*0ESCnq` | `─\|\|\|` | `q\|\|\|` | gap [#533](https://github.com/0xPiranhaCodes/pinfold.sh/issues/533) | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): LS2 |
+| Charsets | LS3 invokes G3 | `ESC+0ESCoq` | `─\|\|\|` | `q\|\|\|` | gap [#533](https://github.com/0xPiranhaCodes/pinfold.sh/issues/533) | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): LS3 |
+| Charsets | SS2 shifts one character to G2 | `ESC*0ESCNqq` | `─q\|\|\|` | `qq\|\|\|` | gap [#533](https://github.com/0xPiranhaCodes/pinfold.sh/issues/533) | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SS2 |
+| Charsets | SS3 shifts one character to G3 | `ESC+0ESCOqq` | `─q\|\|\|` | `qq\|\|\|` | gap [#533](https://github.com/0xPiranhaCodes/pinfold.sh/issues/533) | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SS3 |
+| Charsets | ESC ( A draws # as a pound sign | `ESC(A#` | `£\|\|\|` | `#\|\|\|` | gap [#534](https://github.com/0xPiranhaCodes/pinfold.sh/issues/534) | [vttest](https://invisible-island.net/vttest/): 3 |
 | SGR | 38;2 sets a truecolor foreground | `ESC[38;2;1;2;3mX` | `010203 on default-bg` | `010203 on default-bg` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
 | SGR | 38:2 with colons sets a truecolor foreground | `ESC[38:2::1:2:3mX` | `010203 on default-bg` | `010203 on default-bg` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
 | SGR | 48;2 sets a truecolor background | `ESC[48;2;250;0;9mX` | `default-fg on fa0009` | `default-fg on fa0009` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
