@@ -359,6 +359,9 @@ struct Open {
     fullscreen: bool,
     /// The cursor colours the renderer last got, which follow the focused pane.
     colours: Option<(u32, u32)>,
+    /// Liquid Glass behind the panes, under a glass theme on macOS 26 and later (ADR-0055).
+    #[cfg(target_os = "macos")]
+    glass: Option<pinfold_sys::glass::Glass>,
 }
 
 impl Open {
@@ -380,16 +383,29 @@ impl Open {
         }
     }
 
-    /// Applies the background settings. Winit can change a window's transparency at any time
-    /// on macOS, so it stays off until the renderer says it can draw that way.
-    fn apply_background(&mut self, config: &Config) {
-        let translucent = self
-            .renderer
-            .set_background_opacity(config.background_opacity.unwrap_or(1.0));
+    /// Applies the background settings for `theme`. Winit can change a window's transparency
+    /// at any time on macOS, so it stays off until the renderer says it can draw that way.
+    fn apply_background(&mut self, config: &Config, theme: &Theme) {
+        let (behind, raised) = background(config, theme);
+        if let Some(note) = raised {
+            let _ = writeln!(io::stderr(), "pinfold: {note}");
+        }
+        let translucent = self.renderer.set_background_opacity(behind.opacity);
         self.window.set_transparent(translucent);
+        let mut blur = translucent && behind.blur;
+        #[cfg(target_os = "macos")]
+        if translucent && behind.glass {
+            if self.glass.is_none() {
+                self.glass = pinfold_sys::glass::attach(&*self.window);
+            }
+            // Before macOS 26 there is none, and the blur stands in for it.
+            blur &= self.glass.is_none();
+        } else {
+            self.glass = None;
+        }
         // shortcut: winit fixes the radius at 80 through a private CoreGraphics call, take over
         // that call if a user needs another radius, as WezTerm's 30 is out of reach here.
-        self.window.set_blur(translucent && config.background_blur);
+        self.window.set_blur(blur);
     }
 
     /// Hands the renderer the theme's background, for the clear, the padding and the glass,
@@ -407,6 +423,55 @@ fn option_as_alt(config: &Config) -> OptionAsAlt {
     } else {
         OptionAsAlt::None
     }
+}
+
+/// What is drawn behind the panes (ADR-0055, section 3).
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Behind {
+    opacity: f32,
+    /// Liquid Glass where this Mac has it.
+    glass: bool,
+    /// The blur, where there is no glass.
+    blur: bool,
+}
+
+/// What `config` and `theme` put behind the panes, and a line for the log where the theme
+/// raised the user's opacity. Under a glass theme an unset opacity is the theme's, a lower one
+/// is raised to it, 1 is opaque with no glass, and `background_blur` is not read; under any
+/// other theme both keys are as written (ADR-0055, section 3).
+fn background(config: &Config, theme: &Theme) -> (Behind, Option<String>) {
+    let Some(glass) = theme.glass else {
+        let opacity = config.background_opacity.unwrap_or(1.0);
+        let blur = config.background_blur;
+        return (
+            Behind {
+                opacity,
+                glass: false,
+                blur,
+            },
+            None,
+        );
+    };
+    let least = f32::from(glass.opacity) / 100.0;
+    let (opacity, raised) = match config.background_opacity {
+        None => (least, None),
+        Some(set) if set < least => (
+            least,
+            Some(format!(
+                "background_opacity {set} is under the theme's glass, so it is {least}"
+            )),
+        ),
+        Some(set) => (set, None),
+    };
+    let glass = opacity < 1.0;
+    (
+        Behind {
+            opacity,
+            glass,
+            blur: glass,
+        },
+        raised,
+    )
 }
 
 /// What `theme` asks of its text and background drawn the other way round, a cursor or a
@@ -777,8 +842,10 @@ impl App {
             renderer,
             fullscreen: false,
             colours: None,
+            #[cfg(target_os = "macos")]
+            glass: None,
         };
-        open.apply_background(&self.config);
+        open.apply_background(&self.config, &self.theme);
         open.apply_theme(&self.theme);
         self.open = Some(open);
         Ok(())
@@ -797,6 +864,7 @@ impl App {
         );
         self.theme = GRAPHITE;
         if let Some(open) = &mut self.open {
+            open.apply_background(&self.config, &self.theme);
             open.apply_theme(&self.theme);
         }
         self.redraw_soon();
@@ -837,6 +905,7 @@ impl App {
         let palette = proto::Request::Palette(palette_of(&self.theme));
         self.outbox.send(Request::Core(palette));
         if let Some(open) = &mut self.open {
+            open.apply_background(&self.config, &self.theme);
             open.apply_theme(&self.theme);
         }
         self.redraw_soon();
@@ -905,7 +974,7 @@ impl App {
         let Some(open) = &mut self.open else { return };
         #[cfg(target_os = "macos")]
         open.window.set_option_as_alt(option_as_alt(&self.config));
-        open.apply_background(&self.config);
+        open.apply_background(&self.config, &self.theme);
         if self.config.font_path != old.font_path {
             match Font::chosen(self.config.font_path.as_deref()) {
                 Ok(font) => open.renderer.set_font(font),
@@ -2753,6 +2822,45 @@ pub fn run(link: OwnedFd, size: Option<(u32, u32)>) -> Result<(), Error> {
 
 #[cfg(test)]
 mod tests {
+    /// ADR-0055, section 3: the opacity and blur keys under a glass theme and under any other.
+    #[test]
+    fn a_glass_theme_decides_the_opacity_and_the_blur() {
+        use pinfold_config::theme::Glass;
+
+        let glassy = Theme {
+            glass: Some(Glass { opacity: 80 }),
+            ..GRAPHITE
+        };
+        let config = |opacity: Option<f32>, blur: bool| Config {
+            background_opacity: opacity,
+            background_blur: blur,
+            ..Config::default()
+        };
+        let behind = |opacity, glass, blur| Behind {
+            opacity,
+            glass,
+            blur,
+        };
+        for blur in [false, true] {
+            // Not set: the theme's. Higher: the user's. 1: opaque, no glass, no blur.
+            let unset = background(&config(None, blur), &glassy);
+            assert_eq!(unset, (behind(0.8, true, true), None));
+            let higher = background(&config(Some(0.9), blur), &glassy);
+            assert_eq!(higher, (behind(0.9, true, true), None));
+            let opaque = background(&config(Some(1.0), blur), &glassy);
+            assert_eq!(opaque, (behind(1.0, false, false), None));
+            // Lower: raised to the theme's, with a line for the log.
+            let (lower, note) = background(&config(Some(0.3), blur), &glassy);
+            assert_eq!(lower, behind(0.8, true, true));
+            assert!(note.is_some_and(|note| note.contains("0.3")));
+            // Any other theme: both keys as written, never glass.
+            let plain = background(&config(Some(0.3), blur), &GRAPHITE);
+            assert_eq!(plain, (behind(0.3, false, blur), None));
+            let default = background(&config(None, blur), &GRAPHITE);
+            assert_eq!(default, (behind(1.0, false, blur), None));
+        }
+    }
+
     use mio::{Poll, Token};
     use pinfold_proto::link::{ApprovalAction, ApprovalAnswer};
 

@@ -1305,9 +1305,9 @@ mod tests {
         assert_eq!((theme.glass, notes), (None, vec![NOT_MINE.to_owned()]));
     }
 
-    /// The `PN_` themes are made for Liquid Glass (docs/spikes/liquid-glass): their text and
-    /// states hold 4.5 on the background moved 20% towards white, which is the worst ground at
-    /// opacity 0.8 over anything behind the window, with the glass or with today's blur.
+    /// The `PN_` themes are glass at opacity 0.8 (ADR-0055): their text and states hold 4.5 on
+    /// the background moved 20% towards white, the worst ground at that opacity over anything
+    /// behind the window, with the glass or with today's blur, and none is stepped.
     #[test]
     fn the_pn_themes_are_legible_over_glass_at_opacity_0_8() {
         let config = Path::new("/nowhere/pinfold.toml");
@@ -1322,7 +1322,9 @@ mod tests {
             // Drawn as the file sets them: no state needed a step to be legible.
             let file: Colors = crate::parse_as(text.as_bytes()).unwrap();
             assert_eq!(Ok(theme.states), file.states.all(), "{name}");
-            let ground = mix(theme.background, 0x00ff_ffff, 0.2);
+            assert_eq!(theme.glass, Some(Glass { opacity: 80 }), "{name}");
+            let ground = theme.glass_ground().unwrap();
+            assert_eq!(ground, mix(theme.background, 0x00ff_ffff, 0.2), "{name}");
             assert!(contrast(theme.foreground, ground) >= LEGIBLE, "{name}");
             for (state, colour) in theme.states() {
                 let ratio = contrast(colour, ground);
