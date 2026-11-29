@@ -690,10 +690,11 @@ has, and at start that is Graphite Grid. [Reload](#reload) follows the half in u
 
 ### Bundled themes
 
-Eleven themes come with PinFold beside Graphite Grid, each chosen by its name, such as
-`theme = "GitHub Dark"`. Each sets the 18 required colours and, where its source has them, the
-cursor and selection colours; the chrome and the agent states are derived, and none takes
-Graphite Grid's chrome. Two have text under 4.5 on their background, marked ⚠, which PinFold
+Fifteen themes come with PinFold beside Graphite Grid, each chosen by its name, such as
+`theme = "GitHub Dark"`. Eleven are converted from their authors' files: each sets the 18
+required colours and, where its source has them, the cursor and selection colours, and the
+chrome and the agent states are derived. Four are PinFold's own, [below](#original-themes).
+None takes Graphite Grid's chrome. Two have text under 4.5 on their background, marked ⚠, which PinFold
 [reports](#where-problems-are-reported) and leaves as their authors made it.
 
 | Theme | Text contrast | Converted from | Licence and attribution |
@@ -721,6 +722,25 @@ alpha in its source, which a theme cannot hold, so its selection is the default 
 iTerm2's and Terminal.app's default colours are not bundled, as their licences do not allow it
 (GPL-2.0-or-later, and none). If you have either app, copy your own
 [preset](#iterm2-colour-presets) into `themes/`.
+
+### Original themes
+
+The four `PN_` themes are original to PinFold, under its own licence, MIT OR Apache-2.0, and
+look like a terminal in a science-fiction film without copying any film's or game's look:
+
+| Theme | Text contrast | Look |
+| --- | --- | --- |
+| `PN_Neon` | 16.23 | violet night with magenta and cyan light |
+| `PN_Holo` | 16.59 | blue-black with cyan, as light in the air |
+| `PN_Orbit` | 16.05 | graphite with a warm amber console |
+| `PN_Ion` | 17.97 | deep teal with ice and mint |
+
+Each sets its accent and its five agent-state colours itself, still amber for needs you, blue
+for running, green for done, red for error and grey for idle, each with its glyph and word.
+They are made for Liquid Glass (`docs/spikes/liquid-glass`), which they do not use
+yet: today they are ordinary themes, and `background_opacity` and `background_blur` act on them
+as on any other. Their text and states hold 4.5 on their background moved 20% towards white,
+which is the worst ground at `background_opacity = 0.8`, whatever is behind the window.
 
 ### Ghostty themes
 

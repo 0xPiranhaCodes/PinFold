@@ -1,0 +1,37 @@
+# PN_Ion, a theme bundled with PinFold: deep teal with ice and mint.
+# Original to PinFold, drawn for it, and after no film's or game's look.
+# Licence: MIT OR Apache-2.0, as PinFold's own code
+# Every state passes ADR-0049's check, and on the background moved 20% towards
+# white, the worst ground at opacity 0.8 (docs/spikes/liquid-glass).
+background = "#03100f"
+foreground = "#d6fff6"
+black = "#0c1f1d"
+red = "#ff6b81"
+green = "#3ff0b0"
+yellow = "#f5d76e"
+blue = "#5fa8ff"
+magenta = "#c49bff"
+cyan = "#3fe6e0"
+white = "#a8d4cc"
+bright_black = "#335450"
+bright_red = "#ff9daa"
+bright_green = "#86f7d0"
+bright_yellow = "#fbe7a3"
+bright_blue = "#99c8ff"
+bright_magenta = "#dcc4ff"
+bright_cyan = "#8ff3ef"
+bright_white = "#f2fffc"
+cursor = "#3fe6e0"
+cursor_text = "#03100f"
+selection_background = "#0f3b37"
+selection_foreground = "#d6fff6"
+
+[chrome]
+accent = "#3fe6e0"
+
+[states]
+needs_you = "#ffd36e"
+running = "#88b8ff"
+done = "#5ff0c0"
+error = "#ff9d9d"
+idle = "#a8c4be"
