@@ -361,6 +361,14 @@ fn write_tool_inputs(dir: &Path, tools: &Path) -> io::Result<()> {
         ),
     )?;
     fs::set_permissions(&script, fs::Permissions::from_mode(0o755))?;
+    // ADR-0055's glass row: an idle shell under PN_Neon, a glass theme, so the window holds
+    // Liquid Glass at the theme's opacity, where the plain window row holds none.
+    let glass = dir.join("glass");
+    fs::create_dir_all(glass.join("pinfold"))?;
+    fs::write(glass.join("pinfold/pinfold.toml"), "theme = \"PN_Neon\"\n")?;
+    let script = glass.join("agent.sh");
+    fs::write(&script, "#!/bin/sh\nexec /bin/sh\n")?;
+    fs::set_permissions(&script, fs::Permissions::from_mode(0o755))?;
     // ADR-0051 §9's progress row: every tab's program reports OSC 9;4 progress, then draws the
     // heavy screen, with the default config, so each tab draws its bar and the Dock tile one.
     let progress = dir.join("progress");
@@ -698,6 +706,7 @@ fn mem_gate_task() -> ExitCode {
     let agent_files = inputs.join("agent-files");
     let outside = inputs.join("outside");
     let toasts = inputs.join("toasts");
+    let glass = inputs.join("glass");
     let progress = inputs.join("progress");
     let replay_typical = ["--replay", typical.as_str()];
     let replay_hostile = ["--replay", hostile.as_str()];
@@ -1032,6 +1041,22 @@ fn mem_gate_task() -> ExitCode {
             inbox: None,
             timeline: None,
             agents: None,
+        });
+        budgets.push(mem_gate::Budget {
+            metric: "Window on macOS under PN_Neon, Liquid Glass, 1512x1890",
+            limit: mem_gate::WINDOW_LIMIT_HALF_RETINA,
+            program: &core,
+            args: &["--window", "1", "1512x1890"],
+            per_pane_over: None,
+            settle: mem_gate::WINDOW_SETTLE,
+            wait_for_line: true,
+            screen: None,
+            window: Some(Side::Window),
+            menu: false,
+            rewind: false,
+            inbox: None,
+            timeline: None,
+            agents: Some(&glass),
         });
         budgets.push(mem_gate::Budget {
             metric: "Window on macOS with text, 1512x1890",

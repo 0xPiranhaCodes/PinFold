@@ -1,8 +1,8 @@
 # PN_Ion, a theme bundled with PinFold: deep teal with ice and mint.
 # Original to PinFold, drawn for it, and after no film's or game's look.
 # Licence: MIT OR Apache-2.0, as PinFold's own code
-# Every state passes ADR-0049's check, and on the background moved 20% towards
-# white, the worst ground at opacity 0.8 (docs/spikes/liquid-glass).
+# Liquid Glass at opacity 0.8 (ADR-0055). Every state passes ADR-0049's check, and on
+# the background moved 20% towards white, the worst ground at that opacity.
 background = "#03100f"
 foreground = "#d6fff6"
 black = "#0c1f1d"
@@ -35,3 +35,6 @@ running = "#88b8ff"
 done = "#5ff0c0"
 error = "#ff9d9d"
 idle = "#a8c4be"
+
+[glass]
+opacity = 0.8
