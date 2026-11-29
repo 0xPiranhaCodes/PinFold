@@ -1,7 +1,10 @@
-# ADR-0054: Liquid Glass is a property of a theme, drawn by NSGlassEffectView
+# ADR-0055: Liquid Glass is a property of a theme, drawn by NSGlassEffectView
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-29
+- **Accepted by:** the maintainer, 2026-11-29, in review of [#550], with three answers recorded
+  below: ADR-0049 section 3 changes as section 3 says, a user theme's `[glass]` is ignored with
+  one log line and never refused, and `Config::background_opacity` becomes `Option<f32>`.
 
 ## Context
 
@@ -54,8 +57,8 @@ opacity = 0.8
 - `opacity` is required in the table, a number from 0.5 to 1. It is the opacity the theme's
   panes have over the glass, and the lowest the theme is checked at.
 - Only a **bundled** theme's `[glass]` is used. In a user's theme file, or under `[colors]` in
-  `pinfold.toml`, the table parses and is ignored, and the log says once that glass is only for
-  PinFold's own themes. So a user who copies `PN_Neon.toml` into `themes/` to change a colour
+  `pinfold.toml`, the table parses and is ignored, with one log line saying glass is only for
+  PinFold's own themes. Such a file is never refused for it. So a user who copies `PN_Neon.toml` into `themes/` to change a colour
   gets an ordinary theme, not a refused file.
 - The four `PN_` themes gain `opacity = 0.8`. No other bundled theme has the table.
 - Glass is for dark themes: a `[glass]` on a theme whose background is light by ADR-0049's 0.179
@@ -77,7 +80,8 @@ Prompts and chrome are opaque, as today, so section 6 does not change.
 
 ### 3. `background_opacity` and `background_blur` under a glass theme
 
-This **changes ADR-0049 section 3**, which says both keys work under any theme. Under a theme
+This **changes ADR-0049 section 3**, which said both keys work under any theme, and which now
+points here. Under a theme
 without `[glass]` they work as today. Under a glass theme on macOS:
 
 | The user's `background_opacity` | Opacity drawn | Behind the panes, macOS 26 and later | Before 26 |
@@ -131,10 +135,10 @@ on the theme.
 
 ### 7. Slices
 
-Each one PR of about 400 changed lines, in this order, after this ADR is accepted.
+Each one PR of about 400 changed lines, in this order.
 
-1. `pinfold_sys::glass`, the features, and a test that the absent class gives `None`; the
-   ADR-0049 section 3 amendment.
+1. `pinfold_sys::glass`, the features, and a test that the absent class gives `None`. The
+   ADR-0049 section 3 amendment landed with this ADR.
 2. `[glass]` in `pinfold-config`, the bundled-only rule, the sixth surface, `Option` for
    `background_opacity`, and `docs/configuration.md`.
 3. `apply_background` in the window, reload, the mem-gate row, and window captures of a `PN_`
@@ -154,3 +158,5 @@ Each one PR of about 400 changed lines, in this order, after this ADR is accepte
   than white-backed translucency (the spike could not pin either down), if users want glass
   behind the chrome, if a tint is wanted (the spike's tinted glass passed at 0.3, but the
   fallback at 0.3 would not), or if `NSGlassEffectView` changes in a later macOS.
+
+[#550]: https://github.com/0xPiranhaCodes/pinfold.sh/pull/550
