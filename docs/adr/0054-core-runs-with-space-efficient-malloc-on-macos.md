@@ -1,6 +1,6 @@
 # ADR-0054: The core runs with libmalloc's space-efficient mode on macOS
 
-- **Status:** Proposed (needs the maintainer's decision)
+- **Status:** Accepted (2026-11-29). It lowers resident memory at no cost to the default path.
 - **Date:** 2026-11-28
 
 ## Context
@@ -38,8 +38,6 @@ of `measure.sh`, a loaded host):
 | `--replay`, 26.8 MB of truecolor output | 0.378, 0.458 s | 0.364, 0.451 s |
 
 ## Decision
-
-Proposed, not yet made:
 
 1. On macOS, `pinfold-core` runs with `MallocSpaceEfficient=1`. Unless its environment holds
    exactly `1`, `main` re-executes the same binary with the same arguments and the variable set
