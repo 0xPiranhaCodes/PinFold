@@ -34,7 +34,7 @@ macro_rules! cases {
     };
 }
 
-const REFERENCES: [(&str, &str); 11] = [
+const REFERENCES: &[(&str, &str)] = &[
     ("pinfold", "../adr/"),
     ("uax11", "https://www.unicode.org/reports/tr11/"),
     ("unicode", "https://www.unicode.org/versions/latest/"),
@@ -169,7 +169,7 @@ fn ended_sync(engine: &mut AlacrittyEngine) -> String {
 }
 
 #[rustfmt::skip]
-const CASES: [Case; 89] = cases! {
+const CASES: &[Case] = &cases! {
     "Cursor" "CUP moves to row;column" b"\x1b[2;3H" => cursor, "1,2", "ghostty csi/cup";
     "Cursor" "CUP with no parameters goes home" b"ab\x1b[H" => cursor, "0,0", "ghostty csi/cup";
     "Cursor" "CUP clamps to the screen" b"\x1b[99;99H" => cursor, "3,9", "ghostty csi/cup";
@@ -218,6 +218,15 @@ const CASES: [Case; 89] = cases! {
     "Tabs" "TBC 3 clears every stop" b"\x1b[3g\tx" => screen, "         x|||", "ghostty csi/tbc";
     "Tabs" "CBT goes back a stop" b"\x1b[1;10H\x1b[Z" => cursor, "0,8", "ghostty csi/cbt";
     "Tabs" "CHT goes forward stops" b"\x1b[2I" => cursor, "0,9", "ghostty csi/cht";
+    "Charsets" "ESC ( 0 draws DEC line drawing in G0" b"\x1b(0lqkx\x1b(Bq" => screen, "┌─┐│q|||", "vttest 3";
+    "Charsets" "SO shifts to G1 and SI back to G0" b"\x1b)0\x0eq\x0fq" => screen, "─q|||", "vttest 3";
+    "Charsets" "DECRC restores the saved set" b"\x1b(0\x1b7\x1b(B\x1b8q" => screen, "─|||", "xterm DECSC";
+    "Charsets" "RIS resets to ASCII" b"\x1b(0\x1bcq" => screen, "q|||", "ghostty esc/ris";
+    "Charsets" "LS2 invokes G2" b"\x1b*0\x1bnq" => screen, "─|||", "xterm LS2", gap 533;
+    "Charsets" "LS3 invokes G3" b"\x1b+0\x1boq" => screen, "─|||", "xterm LS3", gap 533;
+    "Charsets" "SS2 shifts one character to G2" b"\x1b*0\x1bNqq" => screen, "─q|||", "xterm SS2", gap 533;
+    "Charsets" "SS3 shifts one character to G3" b"\x1b+0\x1bOqq" => screen, "─q|||", "xterm SS3", gap 533;
+    "Charsets" "ESC ( A draws # as a pound sign" b"\x1b(A#" => screen, "£|||", "vttest 3", gap 534;
     "SGR" "38;2 sets a truecolor foreground" b"\x1b[38;2;1;2;3mX" => cell, "010203 on default-bg", "xterm SGR";
     "SGR" "38:2 with colons sets a truecolor foreground" b"\x1b[38:2::1:2:3mX" => cell, "010203 on default-bg", "xterm SGR";
     "SGR" "48;2 sets a truecolor background" b"\x1b[48;2;250;0;9mX" => cell, "default-fg on fa0009", "xterm SGR";
@@ -303,7 +312,7 @@ fn cell_text(text: &str) -> String {
 fn matrix() {
     let (mut passed, mut gaps, mut failures) = (0, 0, Vec::new());
     let mut rows = String::new();
-    for case in &CASES {
+    for case in CASES {
         let mut engine = AlacrittyEngine::new(4, 10);
         engine.feed(case.bytes, &mut Vec::new());
         let shown = (case.observe)(&mut engine);
