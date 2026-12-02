@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**92 pass, 6 known gaps, 98 cases.**
+**95 pass, 6 known gaps, 101 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -91,6 +91,9 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Wrap | a line reflows when narrowed, keeping its text | `abcdefgh` | `abcde\|fgh\|\|` | `abcde\|fgh\|\|` | pass | [0029-his](../adr/0029-history-reflows-at-read-time.md) |
 | Alternate screen | 1049 shows a clear alternate screen, keeping the cursor | `mainESC[?1049halt` | `    alt\|\|\|` | `    alt\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
 | Alternate screen | 1049 reset restores the screen and cursor | `mainESC[?1049haltESC[?1049l` | `main\|\|\| @0,4` | `main\|\|\| @0,4` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
+| Alternate screen | 1049 again shows a clear alternate screen | `mainESC[?1049haltESC[?1049lESC[?1049h` | `\|\|\|` | `\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
+| Alternate screen | 1049 after a resize shows a screen of the new size | `main` | `01234567890123456789\|\|\|` | `01234567890123456789\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
+| Alternate screen | a resize on the alternate screen reaches the main one | `0123456789abESC[?1049halt` | `0123456789ab\|\|\|` | `0123456789ab\|\|\|` | pass | [0029-his](../adr/0029-history-reflows-at-read-time.md) |
 | OSC | OSC 7 reports the working directory | `ESC]7;file://host/tmp/a%20b\u{7}` | `host:/tmp/a b` | `host:/tmp/a b` | pass | [Ghostty osc/7](https://ghostty.org/docs/vt/osc/7) |
 | OSC | OSC 7 refuses a URL that is not file: | `ESC]7;http://host/tmp\u{7}` | `none` | `none` | pass | [Ghostty osc/7](https://ghostty.org/docs/vt/osc/7) |
 | OSC | OSC 8 links the text between its marks | `ESC]8;;https://e.xESC\LESC]8;;ESC\M` | `Some("https://e.x") None` | `Some("https://e.x") None` | pass | [osc8](https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda) |
