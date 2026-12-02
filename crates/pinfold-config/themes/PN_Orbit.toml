@@ -1,0 +1,37 @@
+# PN_Orbit, a theme bundled with PinFold: graphite with a warm amber console.
+# Original to PinFold, drawn for it, and after no film's or game's look.
+# Licence: MIT OR Apache-2.0, as PinFold's own code
+# Every state passes ADR-0049's check, and on the background moved 20% towards
+# white, the worst ground at opacity 0.8 (docs/spikes/liquid-glass).
+background = "#0c0d10"
+foreground = "#f4e8d4"
+black = "#1b1c21"
+red = "#ff6f59"
+green = "#7fd88f"
+yellow = "#ffb84d"
+blue = "#6fa0ff"
+magenta = "#e08cff"
+cyan = "#5fd3d0"
+white = "#cfc6b6"
+bright_black = "#4b4a47"
+bright_red = "#ff9580"
+bright_green = "#aeeab6"
+bright_yellow = "#ffd38a"
+bright_blue = "#a2c1ff"
+bright_magenta = "#edb5ff"
+bright_cyan = "#9ae8e5"
+bright_white = "#fffaf0"
+cursor = "#ffb84d"
+cursor_text = "#0c0d10"
+selection_background = "#3a2e1a"
+selection_foreground = "#f4e8d4"
+
+[chrome]
+accent = "#ffb84d"
+
+[states]
+needs_you = "#ffbf4d"
+running = "#8fb8ff"
+done = "#8fe39a"
+error = "#ff9580"
+idle = "#b8b2a7"
