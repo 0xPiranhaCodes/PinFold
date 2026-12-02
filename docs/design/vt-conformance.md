@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**92 pass, 6 known gaps, 98 cases.**
+**101 pass, 12 known gaps, 113 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -49,6 +49,21 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Scroll | RI at the top scrolls down | `a\r\nbESC[HESCM` | `\|a\|b\|` | `\|a\|b\|` | pass | [Ghostty esc/ri](https://ghostty.org/docs/vt/esc/ri) |
 | Scroll | IND at the foot scrolls up | `a\r\nb\r\nc\r\ndESCD` | `b\|c\|d\|` | `b\|c\|d\|` | pass | [Ghostty esc/ind](https://ghostty.org/docs/vt/esc/ind) |
 | Scroll | NEL is CR and LF | `abESCEc` | `ab\|c\|\| @1,1` | `ab\|c\|\| @1,1` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): NEL |
+| Margins | SU scrolls only the region | `a\r\nb\r\nc\r\ndESC[2;3rESC[S` | `a\|c\|\|d` | `a\|c\|\|d` | pass | [Ghostty csi/su](https://ghostty.org/docs/vt/csi/su) |
+| Margins | SD scrolls only the region | `a\r\nb\r\nc\r\ndESC[2;3rESC[T` | `a\|\|b\|d` | `a\|\|b\|d` | pass | [Ghostty csi/sd](https://ghostty.org/docs/vt/csi/sd) |
+| Margins | DECOM clamps CUP to the region | `ESC[2;3rESC[?6hESC[9;1H` | `2,0` | `2,0` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECOM |
+| Margins | DECSTBM with DECOM homes to the region | `ESC[?6hESC[2;3r` | `1,0` | `1,0` | pass | [Ghostty csi/decstbm](https://ghostty.org/docs/vt/csi/decstbm) |
+| Margins | CSI s without mode 69 saves the cursor | `ESC[2;3HESC[sESC[HESC[u` | `1,2` | `1,2` | pass | [Ghostty csi/decslrm](https://ghostty.org/docs/vt/csi/decslrm) |
+| Margins | DECRQM says mode 69 is not recognised | `ESC[?69$p` | `ESC[?69;0$y` | `ESC[?69;0$y` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECRQM |
+| Margins | DECSLRM keeps text inside the margins | `ESC[?69hESC[2;5sESC[1;2Habcdef` | ` abcd\| ef\|\|` | ` abcdef\|\|\|` | gap [#535](https://github.com/0xPiranhaCodes/pinfold.sh/issues/535) | [Ghostty csi/decslrm](https://ghostty.org/docs/vt/csi/decslrm) |
+| Margins | DECSLRM moves the cursor home | `ESC[3;3HESC[?69hESC[2;5s` | `0,0` | `2,2` | gap [#535](https://github.com/0xPiranhaCodes/pinfold.sh/issues/535) | [Ghostty csi/decslrm](https://ghostty.org/docs/vt/csi/decslrm) |
+| Resets | RIS clears the screen and shows the cursor home | `abcESC[?25lESCc` | `\|\|\| @0,0` | `\|\|\| @0,0` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
+| Resets | RIS resets SGR | `ESC[1;31mESCcX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
+| Resets | RIS resets the scroll region | `ESC[1;2rESCcESC[2;1H\nX` | `\|\|X\|` | `\|\|X\|` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
+| Resets | DECSTR keeps the screen and shows the cursor | `abcESC[?25lESC[!p` | `abc\|\|\| @0,3` | `abc\|\|\| @hidden` | gap [#536](https://github.com/0xPiranhaCodes/pinfold.sh/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR resets SGR | `ESC[1;31mESC[!pX` | `default-fg on default-bg` | `ff8a8a on default-bg bold` | gap [#536](https://github.com/0xPiranhaCodes/pinfold.sh/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR turns origin mode off | `ESC[2;3rESC[?6hESC[!pESC[1;1H` | `0,0` | `1,0` | gap [#536](https://github.com/0xPiranhaCodes/pinfold.sh/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR turns insert mode off | `abcESC[4hESC[!pESC[HX` | `Xbc\|\|\|` | `Xabc\|\|\|` | gap [#536](https://github.com/0xPiranhaCodes/pinfold.sh/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
 | Insert/delete | ICH inserts blanks | `abcdESC[1;2HESC[2@` | `a  bcd\|\|\|` | `a  bcd\|\|\|` | pass | [Ghostty csi/ich](https://ghostty.org/docs/vt/csi/ich) |
 | Insert/delete | DCH deletes characters | `abcdefESC[1;2HESC[2P` | `adef\|\|\|` | `adef\|\|\|` | pass | [Ghostty csi/dch](https://ghostty.org/docs/vt/csi/dch) |
 | Insert/delete | IL inserts lines | `a\r\nb\r\ncESC[2;1HESC[L` | `a\|\|b\|c` | `a\|\|b\|c` | pass | [Ghostty csi/il](https://ghostty.org/docs/vt/csi/il) |
