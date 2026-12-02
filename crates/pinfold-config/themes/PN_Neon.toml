@@ -1,0 +1,37 @@
+# PN_Neon, a theme bundled with PinFold: violet night with magenta and cyan light.
+# Original to PinFold, drawn for it, and after no film's or game's look.
+# Licence: MIT OR Apache-2.0, as PinFold's own code
+# Every state passes ADR-0049's check, and on the background moved 20% towards
+# white, the worst ground at opacity 0.8 (docs/spikes/liquid-glass).
+background = "#0b0a14"
+foreground = "#ece6ff"
+black = "#1a1826"
+red = "#ff5f87"
+green = "#4df0a8"
+yellow = "#ffd166"
+blue = "#6f9bff"
+magenta = "#ff5ce1"
+cyan = "#4de8ff"
+white = "#c8c2dc"
+bright_black = "#4a4660"
+bright_red = "#ff8fa8"
+bright_green = "#8bf7c8"
+bright_yellow = "#ffe199"
+bright_blue = "#9dbcff"
+bright_magenta = "#ff9cee"
+bright_cyan = "#98f1ff"
+bright_white = "#ffffff"
+cursor = "#ff5ce1"
+cursor_text = "#0b0a14"
+selection_background = "#3a2f5c"
+selection_foreground = "#ece6ff"
+
+[chrome]
+accent = "#ff5ce1"
+
+[states]
+needs_you = "#ffc857"
+running = "#82b1ff"
+done = "#6ef2b4"
+error = "#ff8fa8"
+idle = "#b3b0c6"
