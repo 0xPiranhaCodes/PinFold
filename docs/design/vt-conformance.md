@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**115 pass, 14 known gaps, 129 cases.**
+**117 pass, 18 known gaps, 135 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -100,6 +100,12 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Unicode | a wide character takes two columns | `中a` | `中 a\|\|\| @0,3` | `中 a\|\|\| @0,3` | pass | [uax11](https://www.unicode.org/reports/tr11/) |
 | Unicode | a wide character at the last column wraps | `ESC[1;10H中` | `\|中\|\| @1,2` | `\|中\|\| @1,2` | pass | [uax11](https://www.unicode.org/reports/tr11/) |
 | Unicode | a combining mark joins the cell before it | `éx` | `éx\|\|\| @0,2` | `ex\|\|\| @0,2` | gap [#446](https://github.com/0xPiranhaCodes/pinfold.sh/issues/446) | [unicode](https://www.unicode.org/versions/latest/): 2.11 Combining Characters |
+| Unicode | an emoji takes two columns | `😀a` | `0,3` | `0,3` | pass | [uax11](https://www.unicode.org/reports/tr11/) |
+| Unicode | VS15 keeps a text-default emoji narrow | `❤\u{fe0e}a` | `0,2` | `0,2` | pass | [uts51](https://www.unicode.org/reports/tr51/): Emoji and Text Presentation Sequences |
+| Unicode | VS16 makes a text-default emoji wide | `❤\u{fe0f}a` | `0,3` | `0,2` | gap [#537](https://github.com/0xPiranhaCodes/pinfold.sh/issues/537) | [uts51](https://www.unicode.org/reports/tr51/): Emoji and Text Presentation Sequences |
+| Unicode | a regional indicator pair at the last column wraps as one wide flag | `ESC[1;10H🇺🇸` | `1,2` | `1,1` | gap [#538](https://github.com/0xPiranhaCodes/pinfold.sh/issues/538) | [uts51](https://www.unicode.org/reports/tr51/): Emoji Sequences |
+| Unicode | a ZWJ sequence is one wide emoji | `👨\u{200d}👩\u{200d}👧a` | `0,3` | `0,7` | gap [#538](https://github.com/0xPiranhaCodes/pinfold.sh/issues/538) | [uts51](https://www.unicode.org/reports/tr51/): Emoji ZWJ Sequences |
+| Unicode | a skin-tone modifier joins its base | `👍🏽a` | `0,3` | `0,5` | gap [#538](https://github.com/0xPiranhaCodes/pinfold.sh/issues/538) | [uts51](https://www.unicode.org/reports/tr51/): Emoji Modifiers |
 | Wrap | autowrap continues on the next row | `0123456789ab` | `0123456789\|ab\|\| @1,2` | `0123456789\|ab\|\| @1,2` | pass | [vttest](https://invisible-island.net/vttest/): 1 |
 | Wrap | DECAWM off overwrites the last column | `ESC[?7l0123456789ab` | `012345678b\|\|\|` | `012345678b\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECAWM |
 | Wrap | a wrapped line reflows when widened | `0123456789ab` | `0123456789ab\|\|\|` | `0123456789ab\|\|\|` | pass | [0029-his](../adr/0029-history-reflows-at-read-time.md) |
