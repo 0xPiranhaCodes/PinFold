@@ -85,6 +85,12 @@ criteria = "safe-to-deploy"
 version = "0.3.5"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Raw bindings to the Objective-C runtime. build.rs reads only TARGET, CARGO_CFG_*, CARGO_FEATURE_* and DOCS_RS, emits link and cfg lines (dylib objc on Apple), and runs cc only for the unstable-exception feature, which Pinfold does not enable. src is extern declarations, type aliases and constants; the only unsafe blocks are in tests. Did not check each extern signature against Apple's headers."
 
+[[audits.pin-project-lite]]
+who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.2.17 -> 0.2.19"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. 0.2.17 was yanked; 0.2.19 tightens macro parsing so pin_project! rejects PinnedDrop with project_replace, a handwritten Drop beside a cfg-disabled PinnedDrop, PinnedDrop for another type, and unknown traits in #[project(!Unpin)]. The new code is compile-time checks: an unsafe marker trait GeneratedDrop implemented only by the generated destructor and for (), and DetectDrop/verify_drop that resolve by trait selection on PhantomData. The one runtime unsafe, Pin::new_unchecked(self) inside drop, is unchanged from 0.2.17. No build script, I/O or FFI; dev-dependency rustversion swapped for build-context."
+
 [[audits.sha1]]
 who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
