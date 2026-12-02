@@ -9,12 +9,15 @@ use serde::{Deserialize, Deserializer, de};
 /// Declares a table of colour keys twice: `$all` holds every colour, and `$some` is the table
 /// as a file writes it, with each key optional.
 macro_rules! keys {
-    ($what:literal $all:ident $some:ident: $($key:ident)* $(; $($table:ident: $tall:ident $tsome:ident)*)?) => {
+    ($what:literal $all:ident $some:ident: $($key:ident)* $(; $($table:ident: $tall:ident $tsome:ident)*)?
+        $(+ $extra:ident: $ety:ty)?) => {
         #[doc = concat!($what, ", each `0x00RRGGBB`.")]
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub struct $all {
             $(#[doc = concat!("The `", stringify!($key), "` key.")] pub $key: u32,)*
             $($(#[doc = concat!("The `[", stringify!($table), "]` table.")] pub $table: $tall,)*)?
+            $(#[doc = concat!("The `[", stringify!($extra), "]` table, if any.")]
+            pub $extra: Option<$ety>,)?
         }
 
         #[doc = concat!($what, " as a file gives them: each key optional, written `#rrggbb`.")]
@@ -25,6 +28,7 @@ macro_rules! keys {
             #[serde(deserialize_with = "hex")]
             pub $key: Option<u32>,)*
             $($(#[doc = concat!("The `[", stringify!($table), "]` table.")] pub $table: $tsome,)*)?
+            $(#[doc = concat!("The `[", stringify!($extra), "]` table.")] pub $extra: Option<$ety>,)?
         }
 
         impl $some {
@@ -33,6 +37,7 @@ macro_rules! keys {
                 Self {
                     $($key: self.$key.or(under.$key),)*
                     $($($table: self.$table.or(under.$table),)*)?
+                    $($extra: self.$extra.or(under.$extra),)?
                 }
             }
 
@@ -41,13 +46,18 @@ macro_rules! keys {
                 Ok($all {
                     $($key: self.$key.ok_or(stringify!($key))?,)*
                     $($($table: self.$table.all()?,)*)?
+                    $($extra: self.$extra,)?
                 })
             }
         }
 
         impl From<$all> for $some {
             fn from(all: $all) -> Self {
-                Self { $($key: Some(all.$key),)* $($($table: all.$table.into(),)*)? }
+                Self {
+                    $($key: Some(all.$key),)*
+                    $($($table: all.$table.into(),)*)?
+                    $($extra: all.$extra,)?
+                }
             }
         }
     };
@@ -57,11 +67,37 @@ keys!("A theme's colours" Theme Colors:
     background foreground black red green yellow blue magenta cyan white
     bright_black bright_red bright_green bright_yellow bright_blue bright_magenta bright_cyan
     bright_white cursor cursor_text selection_background selection_foreground;
-    chrome: Chrome ChromeColors states: States StateColors);
+    chrome: Chrome ChromeColors states: States StateColors + glass: Glass);
 keys!("The chrome's colours" Chrome ChromeColors:
     accent tab tab_hover tab_active overlay border dim muted
     tab_text key title title_unfocused rule palette);
 keys!("The agent states' colours" States StateColors: needs_you running done error idle);
+
+/// A theme's `[glass]` table: Liquid Glass behind its panes on macOS 26 and later (ADR-0055).
+/// Only a bundled theme's is used.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Glass {
+    /// How opaque the panes are over the glass, in hundredths, from 50 to 100: the lowest the
+    /// theme is checked at, written in the file as a number from 0.5 to 1.
+    #[serde(deserialize_with = "hundredths")]
+    pub opacity: u8,
+}
+
+fn hundredths<'de, D: Deserializer<'de>>(deserializer: D) -> Result<u8, D::Error> {
+    let opacity = f64::deserialize(deserializer)?;
+    // Written so that NaN is refused too, and the cast is of a number from 50 to 100.
+    if (0.5..=1.0).contains(&opacity) {
+        Ok((opacity * 100.0).round() as u8)
+    } else {
+        Err(de::Error::custom(format!(
+            "a glass opacity is from 0.5 to 1, not {opacity}"
+        )))
+    }
+}
+
+/// What the log says of a `[glass]` table outside PinFold's own themes (ADR-0055, section 1).
+const NOT_MINE: &str = "`[glass]` is only for PinFold's own themes, so it is ignored here";
 
 /// Graphite Grid, the default theme and the fallback (`docs/design/ui/`).
 pub const GRAPHITE: Theme = Theme {
@@ -110,18 +146,21 @@ pub const GRAPHITE: Theme = Theme {
         error: 0x00ff_8a8a,
         idle: 0x009a_a1ac,
     },
+    glass: None,
 };
 
 /// The bundled themes by name (ADR-0049, section 7). `themes/convert.py` writes each from its
-/// MIT source, and the licence texts sit beside them. Only the theme in use is parsed.
-const BUNDLED: [(&str, &str); 11] = {
+/// MIT source, and the licence texts sit beside them, except the `PN_` themes, which are
+/// PinFold's own. Only the theme in use is parsed.
+const BUNDLED: [(&str, &str); 15] = {
     macro_rules! bundled {
         ($($name:literal)*) => {
             [$(($name, include_str!(concat!("../themes/", $name, ".toml")))),*]
         };
     }
     bundled!("Catppuccin Latte" "Catppuccin Mocha" "Dracula" "GitHub Dark" "GitHub Light"
-        "Gruvbox Dark" "Nord" "One Dark" "Solarized Dark" "Solarized Light" "Tokyo Night")
+        "Gruvbox Dark" "Nord" "One Dark" "PN_Holo" "PN_Ion" "PN_Neon" "PN_Orbit" "Solarized Dark"
+        "Solarized Light" "Tokyo Night")
 };
 
 /// How far each chrome text added with the window (#399) sits from the foreground towards the
@@ -174,16 +213,26 @@ impl Theme {
         }
     }
 
-    /// Every ground a state is drawn on.
-    fn surfaces(&self) -> [(&'static str, u32); 5] {
+    /// The worst ground of a glass theme's panes: the background moved `1 - opacity` towards
+    /// white, which no window behind makes worse, with glass or with the blur (ADR-0055).
+    pub fn glass_ground(&self) -> Option<u32> {
+        let share = |glass: Glass| 1.0 - f64::from(glass.opacity) / 100.0;
+        self.glass
+            .map(|glass| mix(self.background, 0x00ff_ffff, share(glass)))
+    }
+
+    /// Every ground a state is drawn on: five, and the glass for a glass theme.
+    fn surfaces(&self) -> Vec<(&'static str, u32)> {
         let chrome = self.chrome;
-        [
+        let mut surfaces = vec![
             ("background", self.background),
             ("tab", chrome.tab),
             ("tab_hover", chrome.tab_hover),
             ("tab_active", chrome.tab_active),
             ("overlay", chrome.overlay),
-        ]
+        ];
+        surfaces.extend(self.glass_ground().map(|ground| ("glass", ground)));
+        surfaces
     }
 
     fn states(&self) -> [(&'static str, u32); 5] {
@@ -342,7 +391,7 @@ fn mix(under: u32, over: u32, share: f64) -> u32 {
 
 /// `state` with its OKLab lightness stepped away from the ground until it reads on every
 /// surface, or reaches black or white: at most 100 steps.
-fn legible(mut state: u32, surfaces: &[(&str, u32); 5], dark: bool) -> u32 {
+fn legible(mut state: u32, surfaces: &[(&str, u32)], dark: bool) -> u32 {
     let [mut lightness, a, b] = oklab(state);
     let faint = |state| surfaces.iter().any(|s| contrast(state, s.1) < LEGIBLE);
     while faint(state) && 0.0 < lightness && lightness < 1.0 {
@@ -409,9 +458,21 @@ pub(crate) fn resolve(
     fill(colors)?;
     let mut theme = fill(overrides.or(colors))?;
     let mut notes = Vec::new();
-    let surfaces = theme.surfaces();
     // Under 0.179, white text contrasts more than black.
     let dark = luminance(theme.background) < 0.179;
+    if let Some(ground) = theme.glass_ground() {
+        let text = contrast(theme.foreground, ground);
+        if !dark {
+            notes.push("glass is for dark themes, so this one has none".to_owned());
+            theme.glass = None;
+        } else if text < LEGIBLE {
+            notes.push(format!(
+                "the foreground contrasts {text:.2} on the glass, under {LEGIBLE}, so there is none"
+            ));
+            theme.glass = None;
+        }
+    }
+    let surfaces = theme.surfaces();
     let states = &mut theme.states;
     for state in [
         &mut states.needs_you,
@@ -567,6 +628,20 @@ pub fn load_as(config: &Path, dark: bool) -> Result<(Theme, Vec<String>), Error>
 fn named(
     config: &Path,
     name: Option<&str>,
+    mut overrides: Colors,
+) -> Result<(Theme, Vec<String>), Error> {
+    let ignored = overrides.glass.take().is_some();
+    let (theme, mut notes) = found(config, name, overrides)?;
+    if ignored && !notes.iter().any(|note| note == NOT_MINE) {
+        notes.push(NOT_MINE.to_owned());
+    }
+    Ok((theme, notes))
+}
+
+/// [`named`] once `[colors]` has no `[glass]`.
+fn found(
+    config: &Path,
+    name: Option<&str>,
     overrides: Colors,
 ) -> Result<(Theme, Vec<String>), Error> {
     let Some(name) = name else {
@@ -574,7 +649,12 @@ fn named(
     };
     let [toml, itermcolors, ghostty] = files(config, name)?;
     if let Some(bytes) = crate::read(&toml)? {
-        return Ok(parse(&bytes, overrides)?);
+        // A user's theme is never glass, and never refused for asking (ADR-0055, section 1).
+        let mut colors: Colors = crate::parse_as(&bytes)?;
+        let ignored = colors.glass.take().is_some();
+        let (theme, mut notes) = resolve(colors, overrides)?;
+        notes.extend(ignored.then(|| NOT_MINE.to_owned()));
+        return Ok((theme, notes));
     }
     if let Some(bytes) = crate::read(&itermcolors)? {
         return Ok(crate::itermcolors::parse(&bytes, overrides)?);
@@ -1119,8 +1199,8 @@ mod tests {
         // The contrast of each one's text, as `docs/configuration.md` lists it. Two are under
         // 4.5, which is only reported.
         let texts = [
-            "7.06", "11.34", "13.11", "6.10", "15.80", "10.75", "9.25", "7.22", "4.75", "4.13",
-            "4.40",
+            "7.06", "11.34", "13.11", "6.10", "15.80", "10.75", "9.25", "7.22", "16.59", "17.97",
+            "16.23", "16.05", "4.75", "4.13", "4.40",
         ];
         for ((name, text), ratio) in BUNDLED.into_iter().zip(texts) {
             let config = Path::new("/nowhere/pinfold.toml");
@@ -1146,7 +1226,12 @@ mod tests {
                 "{name}"
             );
             // The header names where the file comes from, and each licence text it names sits
-            // beside the file.
+            // beside the file. A `PN_` theme is PinFold's own, under PinFold's licence.
+            if name.starts_with("PN_") {
+                assert!(text.contains("\n# Original to PinFold"), "{name}");
+                assert!(text.contains("\n# Licence: MIT OR Apache-2.0"), "{name}");
+                continue;
+            }
             for line in [
                 "# Source: ",
                 "# Commit: ",
@@ -1163,6 +1248,86 @@ mod tests {
                 assert!(beside.join(licence).is_file(), "{name}: {licence}");
             }
             assert!(licences.count() >= 1, "{name}");
+        }
+    }
+
+    /// ADR-0055, sections 1 and 2: a bundled theme's `[glass]` adds the glass to the surfaces
+    /// the states step on; a light theme, or text that does not read on the glass, loses it;
+    /// an opacity out of range refuses the file.
+    #[test]
+    fn a_glass_table_adds_a_surface_and_is_only_for_dark_legible_themes() {
+        let glass = |text: &str, opacity: &str| format!("{text}[glass]\nopacity = {opacity}\n");
+        let dark = file(0x0012_1212, 0x00e2_e5ea, 0x009c_c0ff);
+        let parsed = |text: String| parse(text.as_bytes(), Colors::default()).unwrap();
+        let (theme, notes) = parsed(glass(&dark, "0.8"));
+        assert!(notes.is_empty(), "{notes:?}");
+        assert_eq!(theme.glass, Some(Glass { opacity: 80 }));
+        let ground = theme.glass_ground().unwrap();
+        assert_eq!(ground, mix(0x0012_1212, 0x00ff_ffff, 0.2));
+        for (state, colour) in theme.states() {
+            assert!(contrast(colour, ground) >= LEGIBLE, "{state}");
+        }
+        // Without the table the states need not read on the glass, so some step less.
+        let (plain, _) = parsed(dark.clone());
+        assert!(plain.glass.is_none() && plain.states != theme.states);
+
+        let (theme, notes) = parsed(glass(&file(0x00ff_ffff, 0x001f_2328, 0x001b_7c83), "0.8"));
+        assert!(theme.glass.is_none());
+        assert!(
+            notes.iter().any(|note| note.contains("dark themes")),
+            "{notes:?}"
+        );
+        let (theme, notes) = parsed(glass(&file(0x0012_1212, 0x0070_7070, 0x009c_c0ff), "0.5"));
+        assert!(theme.glass.is_none());
+        assert!(
+            notes.iter().any(|note| note.contains("on the glass")),
+            "{notes:?}"
+        );
+        for bad in ["0.4", "1.5", "nan"] {
+            assert!(
+                refused(&glass(&dark, bad)).contains("from 0.5 to 1"),
+                "{bad}"
+            );
+        }
+    }
+
+    /// ADR-0055, section 1: a user's theme file or `[colors]` may hold `[glass]`, and it is
+    /// ignored with one line, never refused.
+    #[test]
+    fn a_users_glass_is_ignored_with_one_line_and_never_refused() {
+        let text = file(0x0012_1212, 0x00e2_e5ea, 0x009c_c0ff) + "[glass]\nopacity = 0.8\n";
+        let (_dir, config) = themes("My Theme-1.toml", text.as_bytes());
+        let (theme, notes) = load(&config).unwrap();
+        assert_eq!((theme.glass, notes), (None, vec![NOT_MINE.to_owned()]));
+        let both = "theme = \"My Theme-1\"\n[colors.glass]\nopacity = 0.8\n";
+        fs::write(&config, both).unwrap();
+        let (theme, notes) = load(&config).unwrap();
+        assert_eq!((theme.glass, notes), (None, vec![NOT_MINE.to_owned()]));
+    }
+
+    /// The `PN_` themes are made for Liquid Glass (docs/spikes/liquid-glass): their text and
+    /// states hold 4.5 on the background moved 20% towards white, which is the worst ground at
+    /// opacity 0.8 over anything behind the window, with the glass or with today's blur.
+    #[test]
+    fn the_pn_themes_are_legible_over_glass_at_opacity_0_8() {
+        let config = Path::new("/nowhere/pinfold.toml");
+        let glass: Vec<_> = BUNDLED
+            .iter()
+            .filter(|(name, _)| name.starts_with("PN_"))
+            .collect();
+        assert_eq!(glass.len(), 4);
+        for (name, text) in glass {
+            let (theme, notes) = named(config, Some(name), Colors::default()).unwrap();
+            assert!(notes.is_empty(), "{name}: {notes:?}");
+            // Drawn as the file sets them: no state needed a step to be legible.
+            let file: Colors = crate::parse_as(text.as_bytes()).unwrap();
+            assert_eq!(Ok(theme.states), file.states.all(), "{name}");
+            let ground = mix(theme.background, 0x00ff_ffff, 0.2);
+            assert!(contrast(theme.foreground, ground) >= LEGIBLE, "{name}");
+            for (state, colour) in theme.states() {
+                let ratio = contrast(colour, ground);
+                assert!(ratio >= LEGIBLE, "{name}: {state} {ratio:.2}");
+            }
         }
     }
 

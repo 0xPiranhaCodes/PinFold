@@ -385,7 +385,7 @@ impl Open {
     fn apply_background(&mut self, config: &Config) {
         let translucent = self
             .renderer
-            .set_background_opacity(config.background_opacity);
+            .set_background_opacity(config.background_opacity.unwrap_or(1.0));
         self.window.set_transparent(translucent);
         // shortcut: winit fixes the radius at 80 through a private CoreGraphics call, take over
         // that call if a user needs another radius, as WezTerm's 30 is out of reach here.
