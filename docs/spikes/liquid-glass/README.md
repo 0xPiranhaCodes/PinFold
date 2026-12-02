@@ -100,6 +100,33 @@ with blur, is again the worst ground, and every theme holds 4.5 there:
 
 Each cell is the pane ground and the lowest contrast of text and states on it.
 
+### PinFold's own window
+
+The same check on PinFold's window, built from #554, not on the spike's. PinFold places its own
+window, so `backdrop.swift` finds it by the window process's pid and puts a white or black
+window directly under it (`orderWindow:NSWindowBelow relativeTo:` its window number), and
+refuses the capture unless the window list then shows the two adjacent. `pinfold-shots.sh`
+starts PinFold from a throwaway config, captures the window's rectangle over each backdrop,
+and runs `check.py` on it:
+
+| PinFold window | Over white | Over black | What it shows |
+| --- | --- | --- | --- |
+| PN_Neon, glass at 0.8 | `#242329` 7.19 | `#121117` 8.66 | the backdrop, through the glass |
+| PN_Holo, glass at 0.8 | `#20242b` 7.69 | `#0e1219` 9.27 | the same |
+| PN_Orbit, glass at 0.8 | `#242427` 7.27 | `#121214` 8.79 | the same |
+| PN_Ion, glass at 0.8 | `#1e2727` 7.53 | `#0c1414` 9.19 | the same |
+| PN_Neon, `background_opacity = 1` | `#0e0d14` 8.91 | `#0e0d14` 8.91 | opaque: no glass |
+| Graphite Grid, 0.8 with blur | `#434343` 3.80 ✗ | `#101010` 7.31 | the blur, lighter than glass |
+
+The glass rows equal the spike's own captures to the digit, so PinFold composites the glass as
+the spike does. A window-only capture (`screencapture -l`) cannot show this: it draws the glass
+view as part of the window, from nothing behind it, so a glass window reads opaque there. That
+opaque `-l` ground is what a working glass window gives, and why the backdrop captures above
+are the evidence. Four are committed in `shots/pinfold`, cropped to the top 1400 rows.
+
+Graphite Grid at 0.8 over white, 3.80, is today's behaviour for a user who sets that opacity;
+ADR-0049 leaves the opacity to the user under themes without `[glass]`.
+
 ## Memory
 
 `measure.sh`: the spike window's own footprint, read with `pinfold_sys::footprint` as `cargo
@@ -123,6 +150,41 @@ the mem-gate; PinFold's own window rows are below.
 
 PinFold's window today, `XDG_CONFIG_HOME=<short empty dir> cargo xtask mem-gate`, three runs,
 the window rows: see [PinFold's window rows](#pinfolds-window-rows).
+
+## PinFold's window rows
+
+PinFold's own window on `main`, `XDG_CONFIG_HOME=<short empty dir> cargo xtask mem-gate`, the
+window rows, in MB, limit 55.86:
+
+| Row, 1512x1890 | Run 1 | Run 2 | Run 3 |
+| --- | --- | --- | --- |
+| Window on macOS | 49.63 | 54.85 | 60.88 ✗ |
+| with text | 49.78 | 50.12 | 49.66 |
+| with a full glyph cache | 51.04 | 50.02 | 49.61 |
+| with 8 tabs | 49.63 | 54.82 | 49.86 |
+| with its context menu open | 49.51 | 49.71 | 49.79 |
+| with a Rewind prompt | 49.94 | 50.05 | 61.44 ✗ |
+| with a program's toast | 49.81 | 50.02 | 61.39 ✗ |
+| with the markdown reader | 49.23 | 49.56 | 48.92 |
+| with the inbox open over 8 agents | 50.27 | 49.79 | 49.81 |
+| after the inbox closed over 8 agents | 49.68 | 49.76 | 50.92 |
+| with an answer prompt over the inbox, 8 agents | 49.99 | 50.10 | 51.10 |
+| with the timeline open on that run | 49.97 | 50.02 | 50.58 |
+| after the timeline closed on that run | 50.07 | 49.97 | 49.78 |
+| with an agent run | 49.33 | 49.43 | 50.92 |
+| with progress on 8 tabs | 51.51 | 51.73 | 52.15 |
+| with the inbox open over 8 agents and 16 outside | 49.63 | 50.12 | 51.79 |
+| with 8 agents needing you | 49.89 | 49.84 | 49.86 |
+
+Run 3's three rows marked ✗ read 60.88 to 61.44 where its other rows read 48.92 to 52.15, and
+run 2's first and 8-tab rows read 54.8 where run 1 read 49.6: this is `main`, with no glass,
+so the window rows jump by 5 to 11 MB now and then on this Mac. The glass row's numbers in
+#554 are read against the same run's plain window row for that reason. Run 1's checkpoint and core rows failed because the disk
+filled during it, not for memory; they are not window rows. Runs that reuse a `target` from an
+earlier run can stop at "checkpoint take printed no JSON line": the gate's `fs::copy` into
+`target/release-core` rewrites the old binary in place, and macOS kills it (exit 137) for a code
+signature that no longer matches its cached one. Deleting `target/release-core/pinfold` and
+`pinfold-window` before a run avoids it. The glass window's own row is in #554.
 
 ## How the captures are taken
 
@@ -156,6 +218,7 @@ cargo build --release
 ./shots.sh                        # THEME="Dracula" ./shots.sh for another theme
 python3 -I contrast.py shots/*.png
 ./measure.sh
+./pinfold-shots.sh <path to pinfold-core> shots/pinfold PN_Neon 'theme = "PN_Neon"'
 ```
 
 Throwaway code, kept out of the product workspace (ADR-0019).
