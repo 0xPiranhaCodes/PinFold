@@ -40,6 +40,7 @@ const REFERENCES: &[(&str, &str)] = &[
     ("uax11", "https://www.unicode.org/reports/tr11/"),
     ("unicode", "https://www.unicode.org/versions/latest/"),
     ("vt100", "https://vt100.net/emu/dec_ansi_parser"),
+    ("vt510", "https://vt100.net/docs/vt510-rm/"),
     ("ghostty", "https://ghostty.org/docs/vt/"),
     (
         "xterm",
@@ -245,6 +246,21 @@ const CASES: &[Case] = &cases! {
     "Scroll" "RI at the top scrolls down" b"a\r\nb\x1b[H\x1bM" => screen, "|a|b|", "ghostty esc/ri";
     "Scroll" "IND at the foot scrolls up" b"a\r\nb\r\nc\r\nd\x1bD" => screen, "b|c|d|", "ghostty esc/ind";
     "Scroll" "NEL is CR and LF" b"ab\x1bEc" => screen_cursor, "ab|c|| @1,1", "xterm NEL";
+    "Margins" "SU scrolls only the region" b"a\r\nb\r\nc\r\nd\x1b[2;3r\x1b[S" => screen, "a|c||d", "ghostty csi/su";
+    "Margins" "SD scrolls only the region" b"a\r\nb\r\nc\r\nd\x1b[2;3r\x1b[T" => screen, "a||b|d", "ghostty csi/sd";
+    "Margins" "DECOM clamps CUP to the region" b"\x1b[2;3r\x1b[?6h\x1b[9;1H" => cursor, "2,0", "xterm DECOM";
+    "Margins" "DECSTBM with DECOM homes to the region" b"\x1b[?6h\x1b[2;3r" => cursor, "1,0", "ghostty csi/decstbm";
+    "Margins" "CSI s without mode 69 saves the cursor" b"\x1b[2;3H\x1b[s\x1b[H\x1b[u" => cursor, "1,2", "ghostty csi/decslrm";
+    "Margins" "DECRQM says mode 69 is not recognised" b"\x1b[?69$p" => replies, "ESC[?69;0$y", "xterm DECRQM";
+    "Margins" "DECSLRM keeps text inside the margins" b"\x1b[?69h\x1b[2;5s\x1b[1;2Habcdef" => screen, " abcd| ef||", "ghostty csi/decslrm", gap 535;
+    "Margins" "DECSLRM moves the cursor home" b"\x1b[3;3H\x1b[?69h\x1b[2;5s" => cursor, "0,0", "ghostty csi/decslrm", gap 535;
+    "Resets" "RIS clears the screen and shows the cursor home" b"abc\x1b[?25l\x1bc" => screen_cursor, "||| @0,0", "ghostty esc/ris";
+    "Resets" "RIS resets SGR" b"\x1b[1;31m\x1bcX" => cell, "default-fg on default-bg", "ghostty esc/ris";
+    "Resets" "RIS resets the scroll region" b"\x1b[1;2r\x1bc\x1b[2;1H\nX" => screen, "||X|", "ghostty esc/ris";
+    "Resets" "DECSTR keeps the screen and shows the cursor" b"abc\x1b[?25l\x1b[!p" => screen_cursor, "abc||| @0,3", "vt510 DECSTR", gap 536;
+    "Resets" "DECSTR resets SGR" b"\x1b[1;31m\x1b[!pX" => cell, "default-fg on default-bg", "vt510 DECSTR", gap 536;
+    "Resets" "DECSTR turns origin mode off" b"\x1b[2;3r\x1b[?6h\x1b[!p\x1b[1;1H" => cursor, "0,0", "vt510 DECSTR", gap 536;
+    "Resets" "DECSTR turns insert mode off" b"abc\x1b[4h\x1b[!p\x1b[HX" => screen, "Xbc|||", "vt510 DECSTR", gap 536;
     "Insert/delete" "ICH inserts blanks" b"abcd\x1b[1;2H\x1b[2@" => screen, "a  bcd|||", "ghostty csi/ich";
     "Insert/delete" "DCH deletes characters" b"abcdef\x1b[1;2H\x1b[2P" => screen, "adef|||", "ghostty csi/dch";
     "Insert/delete" "IL inserts lines" b"a\r\nb\r\nc\x1b[2;1H\x1b[L" => screen, "a||b|c", "ghostty csi/il";
@@ -349,6 +365,7 @@ fn reference(key: &str) -> Option<String> {
     let (_, base) = REFERENCES.iter().find(|(name, _)| *name == source)?;
     Some(match source {
         "ghostty" => format!("[Ghostty {page}]({base}{page})"),
+        "vt510" => format!("[VT510 {page}]({base}{page}.html)"),
         "pinfold" => format!("[{}]({base}{page})", &page[..8]),
         _ if page.is_empty() => format!("[{source}]({base})"),
         _ => format!("[{source}]({base}): {page}"),
