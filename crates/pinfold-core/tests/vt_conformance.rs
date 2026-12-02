@@ -7,7 +7,7 @@
 use std::fmt::Write;
 
 use pinfold_core::vt::{AlacrittyEngine, VtEngine};
-use pinfold_proto::{BOLD, Frame, ITALIC};
+use pinfold_proto::{BOLD, Frame, ITALIC, link};
 
 const MATRIX: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -36,10 +36,12 @@ macro_rules! cases {
 
 const REFERENCES: &[(&str, &str)] = &[
     ("pinfold", "../adr/"),
+    ("threat", "threat-model.md"),
     ("uax11", "https://www.unicode.org/reports/tr11/"),
     ("uts51", "https://www.unicode.org/reports/tr51/"),
     ("unicode", "https://www.unicode.org/versions/latest/"),
     ("vt100", "https://vt100.net/emu/dec_ansi_parser"),
+    ("vt510", "https://vt100.net/docs/vt510-rm/"),
     ("ghostty", "https://ghostty.org/docs/vt/"),
     (
         "xterm",
@@ -49,6 +51,10 @@ const REFERENCES: &[(&str, &str)] = &[
     (
         "ecma48",
         "https://ecma-international.org/publications-and-standards/standards/ecma-48/",
+    ),
+    (
+        "kitty",
+        "https://sw.kovidgoyal.net/kitty/keyboard-protocol/",
     ),
     (
         "osc8",
@@ -121,6 +127,22 @@ fn modes(engine: &mut AlacrittyEngine) -> String {
     )
 }
 
+thread_local! {
+    /// What the case's bytes asked the terminal to answer, for `replies` to show.
+    static REPLIES: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The terminal's answers to the case's bytes, or `none`.
+fn replies(_: &mut AlacrittyEngine) -> String {
+    REPLIES.with_borrow(|replies| {
+        if replies.is_empty() {
+            "none".into()
+        } else {
+            bytes_shown(replies)
+        }
+    })
+}
+
 fn link(engine: &mut AlacrittyEngine) -> String {
     let at = |column| engine.hyperlink(engine.position(0, column));
     format!("{:?} {:?}", at(0), at(1))
@@ -144,6 +166,25 @@ fn osc_colours(engine: &mut AlacrittyEngine) -> String {
     let (cursor, background) = engine.colours();
     let hex = |colour: Option<u32>| colour.map_or("none".into(), |c| format!("{c:06x}"));
     format!("cursor {}, background {}", hex(cursor), hex(background))
+}
+
+fn clipboard(engine: &mut AlacrittyEngine) -> String {
+    format!("{} writes", frame(engine).clipboard_writes)
+}
+
+/// The latest agent signal, and the notification's text; the matrix turns toasts on.
+fn notice(engine: &mut AlacrittyEngine) -> String {
+    let latest = engine.agent_marks().latest;
+    let toast = engine
+        .take_toast()
+        .map_or("none".into(), |toast| toast.text);
+    format!("{latest:?}, toast {toast}")
+}
+
+/// The progress state and percent, then what `notice` shows.
+fn progress(engine: &mut AlacrittyEngine) -> String {
+    let (state, percent) = link::progress_parts(engine.progress());
+    format!("state {state}, {percent}%, {}", notice(engine))
 }
 
 fn widen(engine: &mut AlacrittyEngine) -> String {
@@ -206,6 +247,21 @@ const CASES: &[Case] = &cases! {
     "Scroll" "RI at the top scrolls down" b"a\r\nb\x1b[H\x1bM" => screen, "|a|b|", "ghostty esc/ri";
     "Scroll" "IND at the foot scrolls up" b"a\r\nb\r\nc\r\nd\x1bD" => screen, "b|c|d|", "ghostty esc/ind";
     "Scroll" "NEL is CR and LF" b"ab\x1bEc" => screen_cursor, "ab|c|| @1,1", "xterm NEL";
+    "Margins" "SU scrolls only the region" b"a\r\nb\r\nc\r\nd\x1b[2;3r\x1b[S" => screen, "a|c||d", "ghostty csi/su";
+    "Margins" "SD scrolls only the region" b"a\r\nb\r\nc\r\nd\x1b[2;3r\x1b[T" => screen, "a||b|d", "ghostty csi/sd";
+    "Margins" "DECOM clamps CUP to the region" b"\x1b[2;3r\x1b[?6h\x1b[9;1H" => cursor, "2,0", "xterm DECOM";
+    "Margins" "DECSTBM with DECOM homes to the region" b"\x1b[?6h\x1b[2;3r" => cursor, "1,0", "ghostty csi/decstbm";
+    "Margins" "CSI s without mode 69 saves the cursor" b"\x1b[2;3H\x1b[s\x1b[H\x1b[u" => cursor, "1,2", "ghostty csi/decslrm";
+    "Margins" "DECRQM says mode 69 is not recognised" b"\x1b[?69$p" => replies, "ESC[?69;0$y", "xterm DECRQM";
+    "Margins" "DECSLRM keeps text inside the margins" b"\x1b[?69h\x1b[2;5s\x1b[1;2Habcdef" => screen, " abcd| ef||", "ghostty csi/decslrm", gap 535;
+    "Margins" "DECSLRM moves the cursor home" b"\x1b[3;3H\x1b[?69h\x1b[2;5s" => cursor, "0,0", "ghostty csi/decslrm", gap 535;
+    "Resets" "RIS clears the screen and shows the cursor home" b"abc\x1b[?25l\x1bc" => screen_cursor, "||| @0,0", "ghostty esc/ris";
+    "Resets" "RIS resets SGR" b"\x1b[1;31m\x1bcX" => cell, "default-fg on default-bg", "ghostty esc/ris";
+    "Resets" "RIS resets the scroll region" b"\x1b[1;2r\x1bc\x1b[2;1H\nX" => screen, "||X|", "ghostty esc/ris";
+    "Resets" "DECSTR keeps the screen and shows the cursor" b"abc\x1b[?25l\x1b[!p" => screen_cursor, "abc||| @0,3", "vt510 DECSTR", gap 536;
+    "Resets" "DECSTR resets SGR" b"\x1b[1;31m\x1b[!pX" => cell, "default-fg on default-bg", "vt510 DECSTR", gap 536;
+    "Resets" "DECSTR turns origin mode off" b"\x1b[2;3r\x1b[?6h\x1b[!p\x1b[1;1H" => cursor, "0,0", "vt510 DECSTR", gap 536;
+    "Resets" "DECSTR turns insert mode off" b"abc\x1b[4h\x1b[!p\x1b[HX" => screen, "Xbc|||", "vt510 DECSTR", gap 536;
     "Insert/delete" "ICH inserts blanks" b"abcd\x1b[1;2H\x1b[2@" => screen, "a  bcd|||", "ghostty csi/ich";
     "Insert/delete" "DCH deletes characters" b"abcdef\x1b[1;2H\x1b[2P" => screen, "adef|||", "ghostty csi/dch";
     "Insert/delete" "IL inserts lines" b"a\r\nb\r\nc\x1b[2;1H\x1b[L" => screen, "a||b|c", "ghostty csi/il";
@@ -260,6 +316,19 @@ const CASES: &[Case] = &cases! {
     "OSC" "OSC 133 A B C D;2 marks a finished command" b"\x1b]133;A\x07\x1b]133;B\x07\x1b]133;C\x07\x1b]133;D;2\x07" => marks, "Finished exit Some(2), 1 finished, 1 prompts", "osc133";
     "OSC" "OSC 0 sets the title, not the screen" b"\x1b]0;title\x07x" => screen, "x|||", "ghostty osc/0";
     "OSC" "OSC 11 and 12 set the background and cursor colours" b"\x1b]11;rgb:12/34/56\x07\x1b]12;#abcdef\x07" => osc_colours, "cursor abcdef, background 123456", "xterm OSC";
+    "OSC" "OSC 10 sets the foreground" b"\x1b]10;rgb:01/02/03\x07X" => cell, "010203 on default-bg", "ghostty osc/1x";
+    "OSC" "OSC 110 resets the foreground" b"\x1b]10;rgb:01/02/03\x07\x1b]110\x07X" => cell, "default-fg on default-bg", "ghostty osc/11x";
+    "OSC" "OSC 111 and 112 reset the background and cursor" b"\x1b]11;rgb:12/34/56\x07\x1b]12;#abcdef\x07\x1b]111\x07\x1b]112\x07" => osc_colours, "cursor none, background none", "ghostty osc/11x";
+    "OSC" "OSC 104 resets a palette slot" b"\x1b]4;1;rgb:01/02/03\x07\x1b]104;1\x07\x1b[31mX" => cell, "ff8a8a on default-bg", "ghostty osc/104";
+    "OSC" "OSC 104 with no slot resets every slot" b"\x1b]4;1;rgb:01/02/03\x07\x1b]104\x07\x1b[31mX" => cell, "ff8a8a on default-bg", "ghostty osc/104";
+    "OSC" "an OSC 10 query is not answered" b"\x1b]10;?\x07" => replies, "none", "threat T3";
+    "OSC" "OSC 52 writes are counted" b"\x1b]52;c;aGk=\x07" => clipboard, "1 writes", "ghostty osc/52";
+    "OSC" "an OSC 52 read is not answered" b"\x1b]52;c;?\x07" => replies, "none", "threat T3";
+    "OSC" "OSC 9 is a notification" b"\x1b]9;done\x07" => notice, "Some(Notified), toast done", "ghostty osc/9";
+    "OSC" "OSC 9;4 is progress, not a notification" b"\x1b]9;4;1;100\x07" => progress, "state 1, 100%, None, toast none", "ghostty osc/conemu";
+    "OSC" "OSC 777 notify is a toast, not an agent signal" b"\x1b]777;notify;Build;done\x07" => notice, "None, toast Build: done", "pinfold 0051-needs-you-inbox-and-alerts.md";
+    "OSC" "OSC 7501 blocked is an agent waiting" b"\x1b]7501;state=blocked:app=codex\x07" => notice, "Some(Blocked), toast none", "pinfold 0046-agent-panes-read-needs-you-from-output.md";
+    "OSC" "OSC 7501 working is an agent running" b"\x1b]7501;state=working\x07" => notice, "Some(Working), toast none", "pinfold 0046-agent-panes-read-needs-you-from-output.md";
     "Modes" "DECTCEM hides the cursor" b"\x1b[?25l" => cursor, "hidden", "xterm DECTCEM";
     "Modes" "DECOM counts rows from the region" b"\x1b[2;3r\x1b[?6h\x1b[1;1H" => cursor, "1,0", "vttest 1";
     "Modes" "DECCKM and 2004" b"\x1b[?1h\x1b[?2004h" => modes, "mouse Off Legacy, paste true, app-cursor true, alt-scroll false", "xterm DECSET";
@@ -268,6 +337,9 @@ const CASES: &[Case] = &cases! {
     "Modes" "1003 with 1005 reports motion as UTF-8" b"\x1b[?1003h\x1b[?1005h" => modes, "mouse Motion Utf8, paste false, app-cursor false, alt-scroll false", "xterm Mouse Tracking";
     "Modes" "1007 reset stops the wheel sending arrows" b"\x1b[?1049h\x1b[?1007l" => modes, "mouse Off Legacy, paste false, app-cursor false, alt-scroll false", "xterm Alt and Meta Keys";
     "Modes" "2026 holds output until the update ends" b"\x1b[?2026hX" => ended_sync, "held \"|||\", then \"X|||\"", "sync";
+    "Modes" "DECRQM says focus mode 1004 is set" b"\x1b[?1004h\x1b[?1004$p" => replies, "ESC[?1004;1$y", "xterm DECRQM";
+    "Modes" "the kitty keyboard query gets its flags" b"\x1b[?u" => replies, "ESC[?0u", "kitty Detection of support for this protocol", gap 539;
+    "Modes" "a kitty keyboard push sets its flags" b"\x1b[>1u\x1b[?u" => replies, "ESC[?1u", "kitty Progressive enhancement", gap 539;
     "Hostile" "a parameter past u16 clamps" b"\x1b[3;3H\x1b[99999999999999999999A" => cursor, "0,2", "vt100";
     "Hostile" "REP of 65535 writes 65535 more" b"a\x1b[65535b" => screen, "aaaaaaaaaa|aaaaaaaaaa|aaaaaaaaaa|aaaaaa", "ghostty csi/rep";
     "Hostile" "invalid UTF-8 shows U+FFFD" b"\xffa" => screen, "\u{fffd}a|||", "unicode 3.9 U+FFFD Substitution";
@@ -303,6 +375,7 @@ fn reference(key: &str) -> Option<String> {
     let (_, base) = REFERENCES.iter().find(|(name, _)| *name == source)?;
     Some(match source {
         "ghostty" => format!("[Ghostty {page}]({base}{page})"),
+        "vt510" => format!("[VT510 {page}]({base}{page}.html)"),
         "pinfold" => format!("[{}]({base}{page})", &page[..8]),
         _ if page.is_empty() => format!("[{source}]({base})"),
         _ => format!("[{source}]({base}): {page}"),
@@ -324,7 +397,10 @@ fn matrix() {
     let mut rows = String::new();
     for case in CASES {
         let mut engine = AlacrittyEngine::new(4, 10);
-        engine.feed(case.bytes, &mut Vec::new());
+        engine.set_toasts(true);
+        let mut replies = Vec::new();
+        engine.feed(case.bytes, &mut replies);
+        REPLIES.set(replies);
         let shown = (case.observe)(&mut engine);
         let status = match (shown == case.expected, case.gap) {
             (true, None) => {
