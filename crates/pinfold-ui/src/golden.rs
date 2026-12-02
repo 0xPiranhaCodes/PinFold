@@ -393,10 +393,15 @@ fn themed(file: &str) -> (Frame, u32) {
     (frame, on)
 }
 
-/// One light and one dark bundled theme (ADR-0049, section 7).
+/// One light and one dark bundled theme (ADR-0049, section 7), and one of PinFold's own `PN_`
+/// themes, made for Liquid Glass.
 #[test]
 fn golden_bundled_themes() {
     for (name, file) in [
+        (
+            "theme-pn-neon",
+            include_str!("../../pinfold-config/themes/PN_Neon.toml"),
+        ),
         (
             "theme-github-light",
             include_str!("../../pinfold-config/themes/GitHub Light.toml"),

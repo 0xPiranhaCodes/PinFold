@@ -122,10 +122,10 @@ The [configuration reference](https://0xpiranhacodes.github.io/pinfold.sh/config
 
 ### Themes
 
-Themes are new in `v0.1.0-beta.4`. Eleven
+Themes are new in `v0.1.0-beta.4`. Fifteen
 come with PinFold beside the default, Graphite Grid: GitHub Dark, GitHub Light, Dracula,
-Solarized Dark, Solarized Light, One Dark, Nord, Gruvbox Dark, Tokyo Night, Catppuccin Mocha and
-Catppuccin Latte. Name one in `pinfold.toml`, or one each for the system's light and dark
+Solarized Dark, Solarized Light, One Dark, Nord, Gruvbox Dark, Tokyo Night, Catppuccin Mocha,
+Catppuccin Latte, and PinFold's own PN_Neon, PN_Holo, PN_Orbit and PN_Ion. Name one in `pinfold.toml`, or one each for the system's light and dark
 appearance:
 
 ```toml
