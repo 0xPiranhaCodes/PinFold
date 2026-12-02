@@ -3,6 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-11-10
 - **Accepted by:** coordinator review, 2026-11-10
+- **Amended 2026-11-29** by [ADR-0055](0055-liquid-glass-is-a-property-of-a-theme.md), accepted
+  by the maintainer: section 3's rule that `background_opacity` and `background_blur` work under
+  any theme holds for themes without glass only.
 - **Amended 2026-11-10**, approved by the maintainer, to say what was built and decide nothing
   new. [#415] added six optional `[chrome]` keys, so a theme is 41 colours and 164 bytes
   (sections 1 and 9). [#418] converts Solarized from `xresources/solarized`, bundles Dracula
@@ -135,7 +138,8 @@ needs_you = "#f5b544"
 - The window keeps **one theme**: the palette, the cursor and selection colours, the chrome and
   the states. Every chrome constant becomes a read from it. The renderer takes the background
   from it for the clear, the padding and the test for the default background, so
-  `background_opacity` and `background_blur` work under any theme and the padding matches. A
+  `background_opacity` and `background_blur` work under any theme without a `[glass]` table and
+  the padding matches. Under a glass theme ADR-0055 section 3 decides both keys. A
   cell is default background when its colour equals the theme's, as it equals the constant
   today. A frame already on its way when the theme changes can show the old background opaque
   for one frame.
