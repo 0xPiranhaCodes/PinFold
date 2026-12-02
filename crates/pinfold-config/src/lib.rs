@@ -38,11 +38,13 @@ pub struct Config {
     /// a bad one means the bundled font.
     #[serde(deserialize_with = "font_path")]
     pub font_path: Option<PathBuf>,
-    /// How opaque the default background is on macOS, from 0 to 1. Text and coloured cells
-    /// stay opaque. Ignored elsewhere.
+    /// How opaque the default background is on macOS, from 0 to 1, or none where the file
+    /// does not say: 1 under most themes, and a glass theme's own opacity under one
+    /// (ADR-0055). Text and coloured cells stay opaque. Ignored elsewhere.
     #[serde(deserialize_with = "background_opacity")]
-    pub background_opacity: f32,
-    /// Whether to blur what shows through a translucent background on macOS. Ignored elsewhere.
+    pub background_opacity: Option<f32>,
+    /// Whether to blur what shows through a translucent background on macOS. Not read under a
+    /// glass theme (ADR-0055). Ignored elsewhere.
     pub background_blur: bool,
     /// The `theme` key, which is only allowed here: [`theme::load`] reads it from the file, so
     /// a bad theme leaves the other keys applied and the core carries no theme code.
@@ -354,7 +356,7 @@ impl Default for Config {
             font_size: 13.0,
             font_path: None,
             // Opaque, because memory is the first goal.
-            background_opacity: 1.0,
+            background_opacity: None,
             background_blur: false,
             theme: de::IgnoredAny,
             colors: de::IgnoredAny,
@@ -382,11 +384,11 @@ fn font_size<'de, D: Deserializer<'de>>(deserializer: D) -> Result<f32, D::Error
     }
 }
 
-fn background_opacity<'de, D: Deserializer<'de>>(deserializer: D) -> Result<f32, D::Error> {
+fn background_opacity<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<f32>, D::Error> {
     let opacity = f32::deserialize(deserializer)?;
     // Written so that NaN is refused too.
     if (0.0..=1.0).contains(&opacity) {
-        Ok(opacity)
+        Ok(Some(opacity))
     } else {
         Err(de::Error::custom(format!(
             "background_opacity must be from 0 to 1, not {opacity}"
@@ -1130,14 +1132,17 @@ mod tests {
     #[test]
     fn the_background_keys_are_read() {
         let config = parse(b"").unwrap();
-        assert_eq!(config.background_opacity, 1.0);
+        assert_eq!(config.background_opacity, None);
         assert!(!config.background_blur);
         let config = parse(b"background_opacity = 0.85\nbackground_blur = true").unwrap();
-        assert_eq!(config.background_opacity, 0.85);
+        assert_eq!(config.background_opacity, Some(0.85));
         assert!(config.background_blur);
         for (value, opacity) in [("0", 0.0), ("1", 1.0)] {
             let text = format!("background_opacity = {value}");
-            assert_eq!(parse(text.as_bytes()).unwrap().background_opacity, opacity);
+            assert_eq!(
+                parse(text.as_bytes()).unwrap().background_opacity,
+                Some(opacity)
+            );
         }
     }
 
