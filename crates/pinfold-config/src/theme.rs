@@ -113,15 +113,17 @@ pub const GRAPHITE: Theme = Theme {
 };
 
 /// The bundled themes by name (ADR-0049, section 7). `themes/convert.py` writes each from its
-/// MIT source, and the licence texts sit beside them. Only the theme in use is parsed.
-const BUNDLED: [(&str, &str); 11] = {
+/// MIT source, and the licence texts sit beside them, except the `PN_` themes, which are
+/// PinFold's own. Only the theme in use is parsed.
+const BUNDLED: [(&str, &str); 15] = {
     macro_rules! bundled {
         ($($name:literal)*) => {
             [$(($name, include_str!(concat!("../themes/", $name, ".toml")))),*]
         };
     }
     bundled!("Catppuccin Latte" "Catppuccin Mocha" "Dracula" "GitHub Dark" "GitHub Light"
-        "Gruvbox Dark" "Nord" "One Dark" "Solarized Dark" "Solarized Light" "Tokyo Night")
+        "Gruvbox Dark" "Nord" "One Dark" "PN_Holo" "PN_Ion" "PN_Neon" "PN_Orbit" "Solarized Dark"
+        "Solarized Light" "Tokyo Night")
 };
 
 /// How far each chrome text added with the window (#399) sits from the foreground towards the
@@ -1119,8 +1121,8 @@ mod tests {
         // The contrast of each one's text, as `docs/configuration.md` lists it. Two are under
         // 4.5, which is only reported.
         let texts = [
-            "7.06", "11.34", "13.11", "6.10", "15.80", "10.75", "9.25", "7.22", "4.75", "4.13",
-            "4.40",
+            "7.06", "11.34", "13.11", "6.10", "15.80", "10.75", "9.25", "7.22", "16.59", "17.97",
+            "16.23", "16.05", "4.75", "4.13", "4.40",
         ];
         for ((name, text), ratio) in BUNDLED.into_iter().zip(texts) {
             let config = Path::new("/nowhere/pinfold.toml");
@@ -1146,7 +1148,12 @@ mod tests {
                 "{name}"
             );
             // The header names where the file comes from, and each licence text it names sits
-            // beside the file.
+            // beside the file. A `PN_` theme is PinFold's own, under PinFold's licence.
+            if name.starts_with("PN_") {
+                assert!(text.contains("\n# Original to PinFold"), "{name}");
+                assert!(text.contains("\n# Licence: MIT OR Apache-2.0"), "{name}");
+                continue;
+            }
             for line in [
                 "# Source: ",
                 "# Commit: ",
@@ -1163,6 +1170,32 @@ mod tests {
                 assert!(beside.join(licence).is_file(), "{name}: {licence}");
             }
             assert!(licences.count() >= 1, "{name}");
+        }
+    }
+
+    /// The `PN_` themes are made for Liquid Glass (docs/spikes/liquid-glass): their text and
+    /// states hold 4.5 on the background moved 20% towards white, which is the worst ground at
+    /// opacity 0.8 over anything behind the window, with the glass or with today's blur.
+    #[test]
+    fn the_pn_themes_are_legible_over_glass_at_opacity_0_8() {
+        let config = Path::new("/nowhere/pinfold.toml");
+        let glass: Vec<_> = BUNDLED
+            .iter()
+            .filter(|(name, _)| name.starts_with("PN_"))
+            .collect();
+        assert_eq!(glass.len(), 4);
+        for (name, text) in glass {
+            let (theme, notes) = named(config, Some(name), Colors::default()).unwrap();
+            assert!(notes.is_empty(), "{name}: {notes:?}");
+            // Drawn as the file sets them: no state needed a step to be legible.
+            let file: Colors = crate::parse_as(text.as_bytes()).unwrap();
+            assert_eq!(Ok(theme.states), file.states.all(), "{name}");
+            let ground = mix(theme.background, 0x00ff_ffff, 0.2);
+            assert!(contrast(theme.foreground, ground) >= LEGIBLE, "{name}");
+            for (state, colour) in theme.states() {
+                let ratio = contrast(colour, ground);
+                assert!(ratio >= LEGIBLE, "{name}: {state} {ratio:.2}");
+            }
         }
     }
 
