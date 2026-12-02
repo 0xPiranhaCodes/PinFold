@@ -392,17 +392,17 @@ impl Open {
         }
         let translucent = self.renderer.set_background_opacity(behind.opacity);
         self.window.set_transparent(translucent);
-        let mut blur = translucent && behind.blur;
+        let blur = translucent && behind.blur;
         #[cfg(target_os = "macos")]
-        if translucent && behind.glass {
-            if self.glass.is_none() {
+        let blur = {
+            if !(translucent && behind.glass) {
+                self.glass = None;
+            } else if self.glass.is_none() {
                 self.glass = pinfold_sys::glass::attach(&*self.window);
             }
             // Before macOS 26 there is none, and the blur stands in for it.
-            blur &= self.glass.is_none();
-        } else {
-            self.glass = None;
-        }
+            blur && self.glass.is_none()
+        };
         // shortcut: winit fixes the radius at 80 through a private CoreGraphics call, take over
         // that call if a user needs another radius, as WezTerm's 30 is out of reach here.
         self.window.set_blur(blur);
