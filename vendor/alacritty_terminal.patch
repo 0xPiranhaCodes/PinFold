@@ -1,6 +1,6 @@
 diff -ruN a/Cargo.toml b/Cargo.toml
 --- a/Cargo.toml	2006-07-24 06:51:28
-+++ b/Cargo.toml	2026-11-02 17:07:19
++++ b/Cargo.toml	2026-12-02 20:02:02
 @@ -43,10 +43,6 @@
  name = "alacritty_terminal"
  path = "src/lib.rs"
@@ -14,7 +14,7 @@ diff -ruN a/Cargo.toml b/Cargo.toml
  
 diff -ruN a/src/grid/mod.rs b/src/grid/mod.rs
 --- a/src/grid/mod.rs	2006-07-24 06:51:28
-+++ b/src/grid/mod.rs	2026-11-02 17:07:19
++++ b/src/grid/mod.rs	2026-12-02 20:02:02
 @@ -1,7 +1,9 @@
  //! A specialized 2D grid implementation optimized for use in a terminal.
  
@@ -130,7 +130,7 @@ diff -ruN a/src/grid/mod.rs b/src/grid/mod.rs
          self.display_offset = 0;
 diff -ruN a/src/grid/resize.rs b/src/grid/resize.rs
 --- a/src/grid/resize.rs	2006-07-24 06:51:28
-+++ b/src/grid/resize.rs	2026-11-02 17:07:19
++++ b/src/grid/resize.rs	2026-12-02 20:02:02
 @@ -57,7 +57,10 @@
          // Move existing lines up for every line that couldn't be pulled from history.
          if from_history != lines_added {
@@ -155,7 +155,7 @@ diff -ruN a/src/grid/resize.rs b/src/grid/resize.rs
          // Clamp display offset in case some lines went off.
 diff -ruN a/src/grid/storage.rs b/src/grid/storage.rs
 --- a/src/grid/storage.rs	2006-07-24 06:51:28
-+++ b/src/grid/storage.rs	2026-11-02 17:07:19
++++ b/src/grid/storage.rs	2026-12-02 20:02:02
 @@ -1,4 +1,3 @@
 -use std::cmp::max;
  use std::mem;
@@ -201,7 +201,7 @@ diff -ruN a/src/grid/storage.rs b/src/grid/storage.rs
          assert_eq!(storage.len, expected_storage.len);
 diff -ruN a/src/term/mod.rs b/src/term/mod.rs
 --- a/src/term/mod.rs	2006-07-24 06:51:28
-+++ b/src/term/mod.rs	2026-11-02 17:07:19
++++ b/src/term/mod.rs	2026-12-02 20:02:02
 @@ -39,13 +39,19 @@
  pub const MIN_SCREEN_LINES: usize = 1;
  
@@ -224,7 +224,17 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
  
  /// Default tab interval, corresponding to terminfo `it` value.
  const INITIAL_TABSTOPS: usize = 8;
-@@ -316,6 +322,12 @@
+@@ -283,7 +289,8 @@
+     /// Currently inactive grid.
+     ///
+     /// Opposite of the active grid. While the alternate screen buffer is active, this will be the
+-    /// primary grid. Otherwise it is the alternate screen buffer.
++    /// primary grid. Otherwise it is the alternate screen buffer, which holds one cell until
++    /// the screen is entered, as entering clears it.
+     inactive_grid: Grid<Cell>,
+ 
+     /// Index into `charsets`, pointing to what ASCII is currently being mapped to.
+@@ -316,6 +323,12 @@
      /// term is set.
      title_stack: Vec<Option<String>>,
  
@@ -237,7 +247,7 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
      /// The stack for the keyboard modes.
      keyboard_mode_stack: Vec<KeyboardModes>,
  
-@@ -385,6 +397,34 @@
+@@ -385,6 +398,34 @@
  }
  
  impl<T> Term<T> {
@@ -272,7 +282,16 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
      #[inline]
      pub fn scroll_display(&mut self, scroll: Scroll)
      where
-@@ -437,6 +477,8 @@
+@@ -413,7 +454,7 @@
+ 
+         let history_size = config.scrolling_history;
+         let grid = Grid::new(num_lines, num_cols, history_size);
+-        let inactive_grid = Grid::new(num_lines, num_cols, 0);
++        let inactive_grid = unused_alt();
+ 
+         let tabs = TabStops::new(grid.columns());
+ 
+@@ -437,6 +478,8 @@
              cursor_style: Default::default(),
              colors: color::Colors::default(),
              title_stack: Default::default(),
@@ -281,7 +300,38 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
              is_focused: Default::default(),
              selection: Default::default(),
              title: Default::default(),
-@@ -1149,6 +1191,10 @@
+@@ -675,7 +718,9 @@
+ 
+         let is_alt = self.mode.contains(TermMode::ALT_SCREEN);
+         self.grid.resize(!is_alt, num_lines, num_cols);
+-        self.inactive_grid.resize(is_alt, num_lines, num_cols);
++        if is_alt {
++            self.inactive_grid.resize(true, num_lines, num_cols);
++        }
+ 
+         // Invalidate selection and tabs only when necessary.
+         if old_cols != num_cols {
+@@ -713,6 +758,9 @@
+     /// Swap primary and alternate screen buffer.
+     pub fn swap_alt(&mut self) {
+         if !self.mode.contains(TermMode::ALT_SCREEN) {
++            // A fresh alt screen, as entering clears it.
++            self.inactive_grid = Grid::new(self.grid.screen_lines(), self.grid.columns(), 0);
++
+             // Set alt screen cursor to the current primary screen cursor.
+             self.inactive_grid.cursor = self.grid.cursor.clone();
+ 
+@@ -730,6 +778,9 @@
+ 
+         mem::swap(&mut self.grid, &mut self.inactive_grid);
+         self.mode ^= TermMode::ALT_SCREEN;
++        if !self.mode.contains(TermMode::ALT_SCREEN) {
++            self.inactive_grid = unused_alt();
++        }
+         self.selection = None;
+         self.mark_fully_damaged();
+     }
+@@ -1149,6 +1200,10 @@
              }
          }
  
@@ -292,7 +342,7 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
          self.mark_fully_damaged();
      }
  
-@@ -1757,8 +1803,8 @@
+@@ -1757,8 +1812,8 @@
              ansi::ClearMode::Above => {
                  let cursor = self.grid.cursor.point;
  
@@ -303,7 +353,7 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
                      // Fully clear all lines before the current line.
                      self.grid.reset_region(..cursor.line);
                  }
-@@ -1802,7 +1848,7 @@
+@@ -1802,7 +1857,7 @@
  
                  self.selection = None;
              },
@@ -312,7 +362,7 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
                  self.grid.clear_history();
  
                  self.vi_mode_cursor.point.line =
-@@ -1810,8 +1856,6 @@
+@@ -1810,8 +1865,6 @@
  
                  self.selection = self.selection.take().filter(|s| !s.intersects_range(..Line(0)));
              },
@@ -321,7 +371,16 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
          }
  
          self.mark_fully_damaged();
-@@ -1873,6 +1917,7 @@
+@@ -1839,7 +1892,7 @@
+         self.active_charset = Default::default();
+         self.cursor_style = None;
+         self.grid.reset();
+-        self.inactive_grid.reset();
++        self.inactive_grid = unused_alt();
+         self.scroll_region = Line(0)..Line(self.screen_lines() as i32);
+         self.tabs = TabStops::new(self.columns());
+         self.title_stack = Vec::new();
+@@ -1873,6 +1926,7 @@
      #[inline]
      fn set_hyperlink(&mut self, hyperlink: Option<Hyperlink>) {
          trace!("Setting hyperlink: {hyperlink:?}");
@@ -329,7 +388,7 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
          self.grid.cursor.template.set_hyperlink(hyperlink.map(|e| e.into()));
      }
  
-@@ -2221,6 +2266,13 @@
+@@ -2221,6 +2275,13 @@
      fn set_title(&mut self, title: Option<String>) {
          trace!("Setting title to '{title:?}'");
  
@@ -343,3 +402,16 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
          self.title.clone_from(&title);
  
          let title_event = match title {
+@@ -2291,6 +2352,12 @@
+ 
+ /// Terminal version for escape sequence reports.
+ ///
++/// The alternate screen while it is not shown: one cell, so a pane that never enters it does not
++/// keep a second screen of cells.
++fn unused_alt() -> Grid<Cell> {
++    Grid::new(1, 1, 0)
++}
++
+ /// This returns the current terminal version as a unique number based on alacritty_terminal's
+ /// semver version. The different versions are padded to ensure that a higher semver version will
+ /// always report a higher version number.
