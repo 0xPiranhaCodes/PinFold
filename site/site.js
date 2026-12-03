@@ -16,9 +16,9 @@ const cmds = {
   keys: () => "⌘T new tab\n⌘D split right\n⇧⌘D split down\nCtrl+a, then c · | · -   tab · right · down",
   states: () => '<span class="st-needs">◆ needs you</span>  <span class="st-run">● running</span>  <span class="st-done">✓ done</span>  <span class="st-err">✕ error</span>  <span class="st-idle">○ idle</span>',
   mem: () => [...document.querySelectorAll("#memory tbody tr")].map((tr) => { const c = tr.cells; return `${c[0].textContent.padEnd(26)}${c[2].textContent.padStart(9)} / ${c[3].textContent.padEnd(9)} (${c[1].textContent})`; }).join("\n") + "\nreproduce: cargo xtask mem-gate",
-  themes: () => [...document.querySelectorAll("#themes .swatches b")].map((b) => b.textContent).join("\n") + '\nin pinfold.toml: theme = "Nord"   (since v0.1.0-beta.4)',
+  themes: () => [...document.querySelectorAll("#themes .swatches b")].map((b) => b.textContent).join("\n") + '\nin pinfold.toml: theme = "Nord"',
   config: () => '~/.config/pinfold/pinfold.toml, applied on save\nfont_size = 14\n[keys]\nprefix = "C-b"\n<a href="configuration.html">open every key, default and limit →</a>',
-  install: () => "macOS beta: PinFold.dmg from github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v0.1.0-beta.5\nfrom source: cargo build --release -p pinfold-cli",
+  install: () => "macOS 1.0.0: PinFold.dmg from github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v1.0.0\nLinux: coming soon; build from source until then\nfrom source: cargo build --release -p pinfold-cli",
   about: () => "PinFold: a memory-first terminal for agentic coding, written in Rust.",
   ls: () => "why/  memory/  agents/  try/  themes/  configure/  install/",
   whoami: () => "you, the one the ◆ prompt is for",
@@ -93,8 +93,8 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     if (i >= lines.length) return void setTimeout(() => { term.innerHTML = `${finalHTML}\n${cursor}`; }, 300);
     const [pre, typed] = lines[i];
     if (j === 0) buf += pre;
-    if (j < typed.length) { buf += esc(typed[j++]); term.innerHTML = buf + cursor; return void setTimeout(tick, 65); }
-    buf += "\n"; i++; j = 0; term.innerHTML = buf + cursor; setTimeout(tick, typed ? 380 : 120);
+    if (j < typed.length) { buf += esc(typed[j++]); term.innerHTML = buf + cursor; return void setTimeout(tick, 38); }
+    buf += "\n"; i++; j = 0; term.innerHTML = buf + cursor; setTimeout(tick, typed ? 320 : 24); // output lands at once, as in a real terminal
   };
-  setTimeout(tick, 450);
+  setTimeout(tick, 250);
 }

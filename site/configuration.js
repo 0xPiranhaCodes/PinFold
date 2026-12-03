@@ -3,11 +3,12 @@
 
 document.querySelectorAll("[data-js]").forEach((element) => { element.hidden = false; });
 
+// The doc pages share this script and have no key filter.
 const filter = document.getElementById("key-filter");
 const rows = [...document.querySelectorAll("[data-config-key]")];
 const status = document.getElementById("filter-status");
-filter.disabled = false;
-filter.addEventListener("input", () => {
+if (filter) filter.disabled = false;
+filter?.addEventListener("input", () => {
   const query = filter.value.trim().toLowerCase();
   let shown = 0;
   rows.forEach((row) => {
@@ -16,7 +17,7 @@ filter.addEventListener("input", () => {
   });
   status.textContent = query ? `${shown} of ${rows.length} keys shown.` : `${rows.length} keys shown.`;
 });
-status.textContent = `${rows.length} keys shown.`;
+if (status) status.textContent = `${rows.length} keys shown.`;
 
 document.querySelectorAll(".code-copy").forEach((button) => {
   button.addEventListener("click", async () => {

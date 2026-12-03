@@ -5,9 +5,9 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/configuration.md", ".github/workflows/pages.yml", ".github/scripts/*config-page.py", ".github/scripts/*check-site.py"]
+    paths: ["site/**", "docs/configuration.md", "docs/beta/known-issues.md", "docs/rewind/README.md", "docs/api/README.md", "docs/design/threat-model.md", ".github/workflows/pages.yml", ".github/scripts/*config-page.py", ".github/scripts/*check-site.py"]
   pull_request:
-    paths: ["site/**", "docs/configuration.md", ".github/workflows/pages.yml", ".github/scripts/*config-page.py", ".github/scripts/*check-site.py"]
+    paths: ["site/**", "docs/configuration.md", "docs/beta/known-issues.md", "docs/rewind/README.md", "docs/api/README.md", "docs/design/threat-model.md", ".github/workflows/pages.yml", ".github/scripts/*config-page.py", ".github/scripts/*check-site.py"]
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s .github/scripts
       # Built from this commit's docs/configuration.md, never committed, so no merge can leave it stale.
-      - name: Build the configuration page
+      - name: Build the doc pages
         run: if [ -d site ]; then python3 -B .github/scripts/build-config-page.py; fi
       - name: Check links, assets and origins
         run: .github/scripts/check-site.py site
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build the configuration page
+      - name: Build the doc pages
         run: python3 -B .github/scripts/build-config-page.py
       - name: List the files to publish
         run: find site -type f | sort
