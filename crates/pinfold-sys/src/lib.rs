@@ -21,6 +21,8 @@ pub mod counting;
 #[cfg(all(target_os = "macos", feature = "menu"))]
 pub mod dock_tile;
 pub mod foreground;
+#[cfg(all(target_os = "macos", feature = "metal"))]
+pub mod glass;
 pub mod landlock;
 pub mod malloc;
 pub mod mapped;
