@@ -94,6 +94,11 @@ the window says hello, and exits with an error if the window ends first or says 
 without an X server the window rows fail rather than read an idle core. Run the gate with `XDG_CONFIG_HOME` set to an
 empty directory, as your own config changes what a window costs.
 
+A window draws only while the system says it shows. On macOS, run the gate with the screen
+unlocked and leave its windows in view: a window that never drew fails its row, and one hidden
+part of the way through, by a switch to another Space or a full-screen app, reads a screen that
+is only partly drawn, which can show as `no CJK font`.
+
 Each window has a second row, `with text`, against the same budget. It runs
 `tests/window/heavy-screen.sh` as the window's shell, which fills the screen from
 `heavy-screen.txt` with plain, bold and italic ASCII and CJK, then waits. The row needs a CJK

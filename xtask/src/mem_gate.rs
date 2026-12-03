@@ -23,7 +23,10 @@ pub const PANE_LIMIT: u64 = 250_000;
 /// The window budget on Linux for an inner size of 1920x1080.
 pub const WINDOW_LIMIT_FULL_HD: u64 = 8_000_000 + 2 * 4 * 1920 * 1080;
 /// The window budget on macOS for half a Retina screen, the size M0 measured.
-pub const WINDOW_LIMIT_HALF_RETINA: u64 = 33_000_000 + 2 * 4 * 1512 * 1890;
+pub const WINDOW_LIMIT_HALF_RETINA: u64 = 33_000_000 + DRAWABLES_HALF_RETINA;
+/// The two drawables of that window. A macOS window that reads less never drew: one that the
+/// system has not shown, as behind a locked screen, draws nothing (#454).
+const DRAWABLES_HALF_RETINA: u64 = 2 * 4 * 1512 * 1890;
 /// 10k lines of typical text, on top of an idle pane of the same size.
 pub const TYPICAL_TEXT_LIMIT: u64 = if cfg!(target_os = "macos") {
     1_500_000
@@ -244,8 +247,23 @@ fn measure_once(budget: &Budget, args: &[&str]) -> io::Result<Reading> {
     let bytes = measured.map(|(bytes, _)| bytes);
     match bytes {
         Ok(0) => Err(io::Error::other("measured zero bytes")),
+        // Not on a GitHub-hosted runner: its virtual GPU's drawables are not counted as a Mac's,
+        // and a window that draws there read 23.46 MB before ADR-0057's allocator setting and
+        // under the 22.86 MB of two drawables after it.
+        Ok(bytes) if std::env::var_os("GITHUB_ACTIONS").is_none() && never_drew(budget, bytes) => {
+            Err(io::Error::other(
+                "the window never drew, as one that is hidden or behind a locked screen",
+            ))
+        }
         other => Ok((other?, no_font)),
     }
+}
+
+/// Whether a macOS window's reading is too small to hold its drawables.
+fn never_drew(budget: &Budget, bytes: u64) -> bool {
+    budget.window == Some(Side::Window)
+        && budget.limit == WINDOW_LIMIT_HALF_RETINA
+        && bytes < DRAWABLES_HALF_RETINA
 }
 
 fn median(budget: &Budget, args: &[&str]) -> io::Result<Reading> {
@@ -758,6 +776,28 @@ mod tests {
     fn the_cjk_font_names_match_the_renderer() {
         let fonts = include_str!("../../crates/pinfold-render/src/font.rs");
         assert!(CJK_FONTS.iter().all(|name| fonts.contains(name)));
+    }
+
+    /// #454: a window behind a locked screen reads about 19 MB, under any budget, and proves
+    /// nothing. Other rows, and a window that drew, are judged by their budgets alone.
+    #[test]
+    fn a_macos_window_that_holds_no_drawables_never_drew() {
+        let window = Budget {
+            window: Some(Side::Window),
+            ..sleep(WINDOW_LIMIT_HALF_RETINA, &[])
+        };
+        assert!(never_drew(&window, 19_000_000));
+        assert!(!never_drew(&window, 50_000_000));
+        let core = Budget {
+            window: Some(Side::Core),
+            ..sleep(WINDOW_LIMIT_HALF_RETINA, &[])
+        };
+        assert!(!never_drew(&core, 3_000_000));
+        let tool = Budget {
+            window: Some(Side::Window),
+            ..sleep(4_000_000, &[])
+        };
+        assert!(!never_drew(&tool, 3_000_000));
     }
 
     #[test]

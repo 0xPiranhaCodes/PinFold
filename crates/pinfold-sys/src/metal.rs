@@ -1,10 +1,14 @@
 //! A safe layer over the Metal calls the renderer needs (ADR-0022).
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::ffi::c_void;
 use std::mem::{size_of, size_of_val};
 use std::ptr::NonNull;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
+use block2::RcBlock;
 use objc2::msg_send;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, ProtocolObject};
@@ -93,9 +97,59 @@ pub struct Instance {
     pub textured: u32,
 }
 
+/// How long a frame may wait to be shown before the next is drawn anyway, so a frame the
+/// system never reports cannot stop the window for good. `nextDrawable` gives up after as long.
+const LOST: Duration = Duration::from_secs(1);
+
+/// The frame last presented, shared with the block Metal calls when it is shown.
+struct Presented {
+    /// Whether that frame has been shown, or none was presented yet.
+    shown: AtomicBool,
+    /// Whether a frame was skipped while waiting for that.
+    skipped: AtomicBool,
+    /// Asks the window to draw the skipped frame. Metal calls it from a thread of its own.
+    wake: Box<dyn Fn() + Send + Sync>,
+}
+
+impl Default for Presented {
+    fn default() -> Self {
+        Self {
+            shown: AtomicBool::new(true),
+            skipped: AtomicBool::new(false),
+            wake: Box::new(|| ()),
+        }
+    }
+}
+
+impl Presented {
+    /// Metal says the frame is shown, or dropped.
+    fn shown(&self) {
+        self.shown.store(true, Ordering::Release);
+        if self.skipped.swap(false, Ordering::AcqRel) {
+            (self.wake)();
+        }
+    }
+
+    /// Whether the next frame must wait, which notes that one was skipped.
+    fn waits(&self) -> bool {
+        // Noted first, so a frame shown between the two lines still wakes the window.
+        self.skipped.store(true, Ordering::Release);
+        if self.shown.load(Ordering::Acquire) {
+            self.skipped.store(false, Ordering::Release);
+            return false;
+        }
+        true
+    }
+}
+
 /// A window's Metal layer, with one 8-bit atlas texture.
 pub struct Gpu {
     layer: Retained<CAMetalLayer>,
+    presented: Arc<Presented>,
+    /// When the last frame was presented to a window. Offscreen, where nothing is ever shown,
+    /// this stays empty and no frame waits.
+    presented_at: Cell<Option<Instant>>,
+    in_window: bool,
     instances: RefCell<Option<Retained<ProtocolObject<dyn MTLBuffer>>>>,
     device: Retained<ProtocolObject<dyn MTLDevice>>,
     queue: Retained<ProtocolObject<dyn MTLCommandQueue>>,
@@ -110,8 +164,20 @@ pub struct Gpu {
 impl Gpu {
     /// Attaches a Metal layer to `window`. Returns nothing if this Mac has no Metal device
     /// or the window is not an AppKit window, so the caller can fall back.
-    pub fn new(window: &impl HasWindowHandle, atlas_size: usize) -> Option<Self> {
-        let gpu = Self::offscreen(atlas_size)?;
+    ///
+    /// [`Gpu::draw`] skips a frame while the one before it waits to be shown, and `wake` is
+    /// then called, from another thread, once it is shown, so the caller can draw again.
+    pub fn new(
+        window: &impl HasWindowHandle,
+        atlas_size: usize,
+        wake: impl Fn() + Send + Sync + 'static,
+    ) -> Option<Self> {
+        let mut gpu = Self::offscreen(atlas_size)?;
+        gpu.presented = Arc::new(Presented {
+            wake: Box::new(wake),
+            ..Presented::default()
+        });
+        gpu.in_window = true;
         let handle = window.window_handle().ok()?;
         let RawWindowHandle::AppKit(appkit) = handle.as_raw() else {
             return None;
@@ -170,6 +236,9 @@ impl Gpu {
         layer.setOpaque(true);
         Some(Self {
             layer,
+            presented: Arc::default(),
+            presented_at: Cell::new(None),
+            in_window: false,
             instances: RefCell::new(None),
             device,
             queue,
@@ -223,8 +292,15 @@ impl Gpu {
         };
     }
 
-    /// Clears to `background` and draws `instances`. Skips the frame if no drawable is free.
+    /// Clears to `background` and draws `instances`. Skips the frame if no drawable is free,
+    /// or while the frame before it waits to be shown: the window server takes no frame from
+    /// a window it is hiding, and asking for a drawable then blocks until Metal makes a third,
+    /// 11.4 MB at 1512x1890, which it keeps (#454).
     pub fn draw(&self, background: u32, instances: &[Instance]) {
+        let recent = (self.presented_at.get()).is_some_and(|at| at.elapsed() < LOST);
+        if recent && self.presented.waits() {
+            return;
+        }
         let Some(drawable) = self.layer.nextDrawable() else {
             return;
         };
@@ -236,6 +312,14 @@ impl Gpu {
             .encode(&commands, &target, background, instances)
             .is_some()
         {
+            let presented = self.presented.clone();
+            presented.shown.store(false, Ordering::Release);
+            self.presented_at.set(self.in_window.then(Instant::now));
+            let shown = RcBlock::new(move |_: NonNull<ProtocolObject<dyn MTLDrawable>>| {
+                presented.shown();
+            });
+            // SAFETY: Metal copies the block, which owns all it uses and may run on any thread.
+            unsafe { drawable.addPresentedHandler(RcBlock::as_ptr(&shown)) };
             commands.presentDrawable(ProtocolObject::<dyn MTLDrawable>::from_ref(&*drawable));
             commands.commit();
             // The next frame writes the same instance buffer. This waits for the GPU, not vsync.
@@ -438,6 +522,31 @@ mod tests {
                 "{pixel:#010x} is not {expected:?}"
             );
         }
+    }
+
+    /// #454: a frame is skipped while the one before it waits to be shown, and the window is
+    /// woken once, when it is shown, and only if a frame was skipped.
+    #[test]
+    fn a_frame_waits_for_the_one_before_it_and_then_wakes_the_window() {
+        let woken = Arc::new(std::sync::atomic::AtomicU32::new(0));
+        let count = woken.clone();
+        let presented = Presented {
+            wake: Box::new(move || {
+                count.fetch_add(1, Ordering::Relaxed);
+            }),
+            ..Presented::default()
+        };
+        assert!(!presented.waits(), "nothing was presented yet");
+        presented.shown.store(false, Ordering::Release);
+        presented.shown();
+        assert_eq!(woken.load(Ordering::Relaxed), 0, "no frame was skipped");
+        presented.shown.store(false, Ordering::Release);
+        assert!(presented.waits());
+        assert!(presented.waits());
+        presented.shown();
+        presented.shown();
+        assert_eq!(woken.load(Ordering::Relaxed), 1);
+        assert!(!presented.waits());
     }
 
     #[test]
