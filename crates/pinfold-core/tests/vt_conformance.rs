@@ -199,6 +199,21 @@ fn narrow(engine: &mut AlacrittyEngine) -> String {
     screen(engine)
 }
 
+/// The alternate screen holds one cell until it is entered (#547), so it must come at the size
+/// the pane has then.
+fn alt_after_widen(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(4, 20);
+    engine.feed(b"\x1b[?1049h\r01234567890123456789", &mut Vec::new());
+    screen(engine)
+}
+
+/// Leaving the alternate screen keeps nothing of it, and the main screen takes a resize there.
+fn alt_resized_then_left(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(4, 20);
+    engine.feed(b"\x1b[?1049l", &mut Vec::new());
+    screen(engine)
+}
+
 fn shrink_to_nothing(engine: &mut AlacrittyEngine) -> String {
     engine.resize(0, 0);
     format!("{:?} {}", engine.size(), screen(engine))
@@ -347,6 +362,9 @@ const CASES: &[Case] = &cases! {
     "Wrap" "a line reflows when narrowed, keeping its text" b"abcdefgh" => narrow, "abcde|fgh||", "pinfold 0029-history-reflows-at-read-time.md";
     "Alternate screen" "1049 shows a clear alternate screen, keeping the cursor" b"main\x1b[?1049halt" => screen, "    alt|||", "xterm Alternate Screen Buffer";
     "Alternate screen" "1049 reset restores the screen and cursor" b"main\x1b[?1049halt\x1b[?1049l" => screen_cursor, "main||| @0,4", "xterm Alternate Screen Buffer";
+    "Alternate screen" "1049 again shows a clear alternate screen" b"main\x1b[?1049halt\x1b[?1049l\x1b[?1049h" => screen, "|||", "xterm Alternate Screen Buffer";
+    "Alternate screen" "1049 after a resize shows a screen of the new size" b"main" => alt_after_widen, "01234567890123456789|||", "xterm Alternate Screen Buffer";
+    "Alternate screen" "a resize on the alternate screen reaches the main one" b"0123456789ab\x1b[?1049halt" => alt_resized_then_left, "0123456789ab|||", "pinfold 0029-history-reflows-at-read-time.md";
     "OSC" "OSC 7 reports the working directory" b"\x1b]7;file://host/tmp/a%20b\x07" => cwd, "host:/tmp/a b", "ghostty osc/7";
     "OSC" "OSC 7 refuses a URL that is not file:" b"\x1b]7;http://host/tmp\x07" => cwd, "none", "ghostty osc/7";
     "OSC" "OSC 8 links the text between its marks" b"\x1b]8;;https://e.x\x1b\\L\x1b]8;;\x1b\\M" => link, "Some(\"https://e.x\") None", "osc8";
