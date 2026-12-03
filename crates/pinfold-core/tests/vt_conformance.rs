@@ -38,6 +38,7 @@ const REFERENCES: &[(&str, &str)] = &[
     ("pinfold", "../adr/"),
     ("threat", "threat-model.md"),
     ("uax11", "https://www.unicode.org/reports/tr11/"),
+    ("uts51", "https://www.unicode.org/reports/tr51/"),
     ("unicode", "https://www.unicode.org/versions/latest/"),
     ("vt100", "https://vt100.net/emu/dec_ansi_parser"),
     ("vt510", "https://vt100.net/docs/vt510-rm/"),
@@ -198,6 +199,21 @@ fn narrow(engine: &mut AlacrittyEngine) -> String {
     screen(engine)
 }
 
+/// The alternate screen holds one cell until it is entered (#547), so it must come at the size
+/// the pane has then.
+fn alt_after_widen(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(4, 20);
+    engine.feed(b"\x1b[?1049h\r01234567890123456789", &mut Vec::new());
+    screen(engine)
+}
+
+/// Leaving the alternate screen keeps nothing of it, and the main screen takes a resize there.
+fn alt_resized_then_left(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(4, 20);
+    engine.feed(b"\x1b[?1049l", &mut Vec::new());
+    screen(engine)
+}
+
 fn shrink_to_nothing(engine: &mut AlacrittyEngine) -> String {
     engine.resize(0, 0);
     format!("{:?} {}", engine.size(), screen(engine))
@@ -208,6 +224,43 @@ fn ended_sync(engine: &mut AlacrittyEngine) -> String {
     engine.end_sync(&mut Vec::new());
     format!("held {held:?}, then {:?}", screen(engine))
 }
+
+fn screen_cwd(engine: &mut AlacrittyEngine) -> String {
+    format!("{} cwd {}", screen(engine), cwd(engine))
+}
+
+fn grow_huge(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(u16::MAX, u16::MAX);
+    format!("{:?} {}", engine.size(), engine.line_text(0))
+}
+
+fn grow_huge_and_back(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(u16::MAX, u16::MAX);
+    engine.resize(4, 10);
+    screen(engine)
+}
+
+/// `N` bytes of `fill`, starting with `head` and ending with `tail`.
+const fn filled<const N: usize>(head: &[u8], fill: u8, tail: &[u8]) -> [u8; N] {
+    let mut bytes = [fill; N];
+    let mut index = 0;
+    while index < head.len() {
+        bytes[index] = head[index];
+        index += 1;
+    }
+    let mut index = 0;
+    while index < tail.len() {
+        bytes[N - tail.len() + index] = tail[index];
+        index += 1;
+    }
+    bytes
+}
+
+/// An OSC 7 path past `MAX_SEQUENCE`, then text.
+static LONG_OSC: [u8; pinfold_core::vt::MAX_SEQUENCE + 20] =
+    filled(b"\x1b]7;file://h/", b'a', b"\x07ok");
+/// A synchronized update holding more than `MAX_HELD`, never ended.
+static LONG_SYNC: [u8; pinfold_core::vt::MAX_HELD + 20] = filled(b"\x1b[?2026h", b'x', b"");
 
 #[rustfmt::skip]
 const CASES: &[Case] = &cases! {
@@ -297,12 +350,21 @@ const CASES: &[Case] = &cases! {
     "Unicode" "a wide character takes two columns" "中a".as_bytes() => screen_cursor, "中 a||| @0,3", "uax11";
     "Unicode" "a wide character at the last column wraps" "\x1b[1;10H中".as_bytes() => screen_cursor, "|中|| @1,2", "uax11";
     "Unicode" "a combining mark joins the cell before it" "e\u{301}x".as_bytes() => screen_cursor, "e\u{301}x||| @0,2", "unicode 2.11 Combining Characters", gap 446;
+    "Unicode" "an emoji takes two columns" "😀a".as_bytes() => cursor, "0,3", "uax11";
+    "Unicode" "VS15 keeps a text-default emoji narrow" "❤\u{fe0e}a".as_bytes() => cursor, "0,2", "uts51 Emoji and Text Presentation Sequences";
+    "Unicode" "VS16 makes a text-default emoji wide" "❤\u{fe0f}a".as_bytes() => cursor, "0,3", "uts51 Emoji and Text Presentation Sequences", gap 537;
+    "Unicode" "a regional indicator pair at the last column wraps as one wide flag" "\x1b[1;10H🇺🇸".as_bytes() => cursor, "1,2", "uts51 Emoji Sequences", gap 538;
+    "Unicode" "a ZWJ sequence is one wide emoji" "👨\u{200d}👩\u{200d}👧a".as_bytes() => cursor, "0,3", "uts51 Emoji ZWJ Sequences", gap 538;
+    "Unicode" "a skin-tone modifier joins its base" "👍🏽a".as_bytes() => cursor, "0,3", "uts51 Emoji Modifiers", gap 538;
     "Wrap" "autowrap continues on the next row" b"0123456789ab" => screen_cursor, "0123456789|ab|| @1,2", "vttest 1";
     "Wrap" "DECAWM off overwrites the last column" b"\x1b[?7l0123456789ab" => screen, "012345678b|||", "xterm DECAWM";
     "Wrap" "a wrapped line reflows when widened" b"0123456789ab" => widen, "0123456789ab|||", "pinfold 0029-history-reflows-at-read-time.md";
     "Wrap" "a line reflows when narrowed, keeping its text" b"abcdefgh" => narrow, "abcde|fgh||", "pinfold 0029-history-reflows-at-read-time.md";
     "Alternate screen" "1049 shows a clear alternate screen, keeping the cursor" b"main\x1b[?1049halt" => screen, "    alt|||", "xterm Alternate Screen Buffer";
     "Alternate screen" "1049 reset restores the screen and cursor" b"main\x1b[?1049halt\x1b[?1049l" => screen_cursor, "main||| @0,4", "xterm Alternate Screen Buffer";
+    "Alternate screen" "1049 again shows a clear alternate screen" b"main\x1b[?1049halt\x1b[?1049l\x1b[?1049h" => screen, "|||", "xterm Alternate Screen Buffer";
+    "Alternate screen" "1049 after a resize shows a screen of the new size" b"main" => alt_after_widen, "01234567890123456789|||", "xterm Alternate Screen Buffer";
+    "Alternate screen" "a resize on the alternate screen reaches the main one" b"0123456789ab\x1b[?1049halt" => alt_resized_then_left, "0123456789ab|||", "pinfold 0029-history-reflows-at-read-time.md";
     "OSC" "OSC 7 reports the working directory" b"\x1b]7;file://host/tmp/a%20b\x07" => cwd, "host:/tmp/a b", "ghostty osc/7";
     "OSC" "OSC 7 refuses a URL that is not file:" b"\x1b]7;http://host/tmp\x07" => cwd, "none", "ghostty osc/7";
     "OSC" "OSC 8 links the text between its marks" b"\x1b]8;;https://e.x\x1b\\L\x1b]8;;\x1b\\M" => link, "Some(\"https://e.x\") None", "osc8";
@@ -340,9 +402,14 @@ const CASES: &[Case] = &cases! {
     "Hostile" "an inverted scroll region is ignored" b"a\r\nb\r\nc\r\nd\x1b[3;2r\r\ne" => screen, "b|c|d|e", "ghostty csi/decstbm";
     "Hostile" "a DCS string shows nothing" b"\x1bPq#0;2;0;0;0~-\x1b\\ok" => screen, "ok|||", "vt100";
     "Hostile" "a resize to 0 x 0 clamps to 1 x 2" b"abc" => shrink_to_nothing, "(1, 2) c", "pinfold 0006-vt-engine.md";
+    "Hostile" "an OSC string past MAX_SEQUENCE is dropped, not the text after" &LONG_OSC => screen_cwd, "ok||| cwd none", "threat T3";
+    "Hostile" "an update past MAX_HELD shows without its end" &LONG_SYNC => screen, "xxxxxxxxxx|xxxxxxxxxx|xxxxxxxxxx|xxxxxx", "sync";
+    "Hostile" "a resize past the maximum clamps to 1024 x 1024" b"abc" => grow_huge, "(1024, 1024) abc", "pinfold 0006-vt-engine.md";
+    "Hostile" "a huge resize and back keeps the text" b"abc" => grow_huge_and_back, "abc|||", "pinfold 0006-vt-engine.md";
 };
 
-/// Text as itself, ESC by name, and other controls and invalid UTF-8 as escapes.
+/// Text as itself, ESC by name, and other controls, ZWJ, variation selectors and invalid
+/// UTF-8 as escapes.
 fn bytes_shown(bytes: &[u8]) -> String {
     let mut shown = String::new();
     for chunk in bytes.utf8_chunks() {
@@ -350,11 +417,31 @@ fn bytes_shown(bytes: &[u8]) -> String {
             match character {
                 '\x1b' => shown += "ESC",
                 c if c.is_control() => shown.extend(c.escape_default()),
+                // Invisible, so a reader could not tell the cases apart.
+                c @ ('\u{200d}' | '\u{fe00}'..='\u{fe0f}') => shown.extend(c.escape_unicode()),
                 c => shown.push(c),
             }
         }
         for byte in chunk.invalid() {
             let _ = write!(shown, "\\x{byte:02x}");
+        }
+    }
+    counted(&shown)
+}
+
+/// Runs of more than 16 of a character as the character and its count, so filler stays short.
+fn counted(text: &str) -> String {
+    let mut shown = String::new();
+    let mut characters = text.chars().peekable();
+    while let Some(character) = characters.next() {
+        let mut run = 1;
+        while characters.next_if_eq(&character).is_some() {
+            run += 1;
+        }
+        if run > 16 {
+            let _ = write!(shown, "{character}×{run}");
+        } else {
+            shown.extend(std::iter::repeat_n(character, run));
         }
     }
     shown

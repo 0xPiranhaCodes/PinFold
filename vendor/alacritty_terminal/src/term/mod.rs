@@ -289,7 +289,8 @@ pub struct Term<T> {
     /// Currently inactive grid.
     ///
     /// Opposite of the active grid. While the alternate screen buffer is active, this will be the
-    /// primary grid. Otherwise it is the alternate screen buffer.
+    /// primary grid. Otherwise it is the alternate screen buffer, which holds one cell until
+    /// the screen is entered, as entering clears it.
     inactive_grid: Grid<Cell>,
 
     /// Index into `charsets`, pointing to what ASCII is currently being mapped to.
@@ -453,7 +454,7 @@ impl<T> Term<T> {
 
         let history_size = config.scrolling_history;
         let grid = Grid::new(num_lines, num_cols, history_size);
-        let inactive_grid = Grid::new(num_lines, num_cols, 0);
+        let inactive_grid = unused_alt();
 
         let tabs = TabStops::new(grid.columns());
 
@@ -717,7 +718,9 @@ impl<T> Term<T> {
 
         let is_alt = self.mode.contains(TermMode::ALT_SCREEN);
         self.grid.resize(!is_alt, num_lines, num_cols);
-        self.inactive_grid.resize(is_alt, num_lines, num_cols);
+        if is_alt {
+            self.inactive_grid.resize(true, num_lines, num_cols);
+        }
 
         // Invalidate selection and tabs only when necessary.
         if old_cols != num_cols {
@@ -755,6 +758,9 @@ impl<T> Term<T> {
     /// Swap primary and alternate screen buffer.
     pub fn swap_alt(&mut self) {
         if !self.mode.contains(TermMode::ALT_SCREEN) {
+            // A fresh alt screen, as entering clears it.
+            self.inactive_grid = Grid::new(self.grid.screen_lines(), self.grid.columns(), 0);
+
             // Set alt screen cursor to the current primary screen cursor.
             self.inactive_grid.cursor = self.grid.cursor.clone();
 
@@ -772,6 +778,9 @@ impl<T> Term<T> {
 
         mem::swap(&mut self.grid, &mut self.inactive_grid);
         self.mode ^= TermMode::ALT_SCREEN;
+        if !self.mode.contains(TermMode::ALT_SCREEN) {
+            self.inactive_grid = unused_alt();
+        }
         self.selection = None;
         self.mark_fully_damaged();
     }
@@ -1883,7 +1892,7 @@ impl<T: EventListener> Handler for Term<T> {
         self.active_charset = Default::default();
         self.cursor_style = None;
         self.grid.reset();
-        self.inactive_grid.reset();
+        self.inactive_grid = unused_alt();
         self.scroll_region = Line(0)..Line(self.screen_lines() as i32);
         self.tabs = TabStops::new(self.columns());
         self.title_stack = Vec::new();
@@ -2343,6 +2352,12 @@ impl From<bool> for ModeState {
 
 /// Terminal version for escape sequence reports.
 ///
+/// The alternate screen while it is not shown: one cell, so a pane that never enters it does not
+/// keep a second screen of cells.
+fn unused_alt() -> Grid<Cell> {
+    Grid::new(1, 1, 0)
+}
+
 /// This returns the current terminal version as a unique number based on alacritty_terminal's
 /// semver version. The different versions are padded to ensure that a higher semver version will
 /// always report a higher version number.
