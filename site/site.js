@@ -20,7 +20,7 @@ const cmds = {
   config: () => '~/.config/pinfold/pinfold.toml, applied on save\nfont_size = 14\n[keys]\nprefix = "C-b"\n<a href="configuration.html">open every key, default and limit →</a>',
   install: () => "macOS 1.0.0: PinFold.dmg from github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v1.0.0\nLinux: coming soon; build from source until then\nfrom source: cargo build --release -p pinfold-cli",
   about: () => "PinFold: a memory-first terminal for agentic coding, written in Rust.",
-  ls: () => "why/  memory/  agents/  try/  themes/  configure/  install/",
+  ls: () => "why/  memory/  agents/  replay/  try/  themes/  configure/  install/",
   whoami: () => "you, the one the ◆ prompt is for",
   sudo: () => '<span class="st-err">✕ error</span>  agents ask first. so do you.',
 };
