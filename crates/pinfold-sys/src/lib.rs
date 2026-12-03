@@ -21,6 +21,8 @@ pub mod counting;
 #[cfg(all(target_os = "macos", feature = "menu"))]
 pub mod dock_tile;
 pub mod foreground;
+#[cfg(all(target_os = "macos", feature = "metal"))]
+pub mod glass;
 pub mod landlock;
 pub mod mapped;
 #[cfg(all(target_os = "macos", feature = "menu"))]
@@ -70,8 +72,9 @@ pub fn one_arena() {
 }
 
 /// Hands the heap's free pages back to the system, after work that allocated and freed a
-/// lot, such as a refresh of the inbox. On Linux glibc keeps them resident otherwise; macOS
-/// returns them itself, so there it does nothing.
+/// lot, such as a refresh of the inbox. On Linux glibc keeps them resident otherwise. On macOS
+/// it does nothing: libmalloc returns freed pages on its own schedule and only in part, and
+/// `malloc_zone_pressure_relief` returned none of them when measured (proposed ADR-0054).
 ///
 /// # Examples
 ///
