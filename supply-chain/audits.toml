@@ -103,6 +103,12 @@ criteria = "safe-to-deploy"
 version = "0.11.1"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Pinfold hashes API tokens with it. Read the dispatch in sha256.rs and sha512.rs and every unsafe block in the x86 SHA-NI and AVX2 backends, the aarch64 SHA2 and SHA3 backends and the soft round-constant reads. The intrinsics run only after a cpufeatures check or a compile-time target_feature, and every load and store is an unaligned intrinsic on a fixed-size array reference, in bounds by type. The RISC-V and LoongArch asm backends, which Pinfold does not build, only load from the block and constant arrays they are given. No build script, I/O or FFI."
 
+[[audits.sha2]]
+who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.11.1 -> 0.11.2"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. SHA-256 backends (aarch64_sha2, x86_sha) only rename the round-constant table to SHA256_RK; the soft backends are reorganised with no unsafe. The SHA-512 x86-avx2 backend now also enables bmi1/bmi2, and the runtime check (cpufeatures::new! avx2, bmi1, bmi2) and the compile-time check require all three before the unsafe call; it also drops an unsafe pointer cast (cast_ms) for _mm_extract_epi64. Backend cfg precedence fix and riscv-zknh refactor. No build script, I/O or FFI."
+
 [[audits.signal-hook]]
 who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
@@ -126,6 +132,18 @@ who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.7.2"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read lib.rs, state.rs, worker.rs and mime.rs. Unsafe: Clipboard::new trusts the caller's wl_display pointer, set_non_blocking wraps fcntl with checked returns, and two calloop Generic get_mut calls only read from or write to the pipe they own. The read loop appends another client's offer to a Vec with no cap, so a hostile selection owner can grow the window process's memory; the from_utf8 unwrap follows a from_utf8_lossy Borrowed check and cannot fail. libwayland-client is loaded by wayland-sys (dlopen feature), not read here. No build script."
+
+[[audits.toml]]
+who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "1.2.2+spec-1.1.0 -> 1.2.3+spec-1.1.0"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Version bump only: the crate's own version and its toml_parser requirement (1.1.6 to 1.1.7)."
+
+[[audits.toml_parser]]
+who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "1.1.6+spec-1.1.0 -> 1.1.7+spec-1.1.0"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Extends the recursion-depth limit to dotted keys: a key_depth counter reports 'max recursion depth met' once a dotted key exceeds max_depth and turns the rest into errors, resetting at each key separator. Safe code only, a hardening fix for untrusted input."
 
 [[audits.typenum]]
 who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
