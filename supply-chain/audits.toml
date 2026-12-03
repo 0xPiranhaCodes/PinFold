@@ -109,6 +109,12 @@ criteria = "safe-to-deploy"
 delta = "0.11.1 -> 0.11.2"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. SHA-256 backends (aarch64_sha2, x86_sha) only rename the round-constant table to SHA256_RK; the soft backends are reorganised with no unsafe. The SHA-512 x86-avx2 backend now also enables bmi1/bmi2, and the runtime check (cpufeatures::new! avx2, bmi1, bmi2) and the compile-time check require all three before the unsafe call; it also drops an unsafe pointer cast (cast_ms) for _mm_extract_epi64. Backend cfg precedence fix and riscv-zknh refactor. No build script, I/O or FFI."
 
+[[audits.sha2]]
+who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.11.2 -> 0.11.3"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. 0.11.2 was yanked. aarch64 sha2/sha3 backends now byte-swap only on little-endian targets; the unsafe vld1q_u8 loads are unchanged in shape, now taken from block.as_chunks::<16>() of a fixed 64- or 128-byte block, so each load reads exactly 16 in-bounds bytes and the tail assert cannot fire. riscv_zknh 32-bit asm operand changed from out to inout. No build script, I/O or FFI."
+
 [[audits.signal-hook]]
 who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
