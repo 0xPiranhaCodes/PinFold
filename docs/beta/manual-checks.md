@@ -27,7 +27,7 @@ ends with the results row to paste here. `--list` shows the sections it found.
 4. Quit with `⌘Q` and open PinFold again. Expected: no Gatekeeper prompt this time.
 5. Add the CLI, as the [README](../../README.md#install-the-beta) says, and run `pinfold ctl list`
    in a new Terminal.app window. Expected: the one pane is listed. `pinfold --version` prints
-   `pinfold 0.1.0-beta.5`, and `pinfold --help` lists every command.
+   `pinfold 1.0.0-rc.1`, and `pinfold --help` lists every command.
 
 ## 2. Menu bar
 
@@ -132,7 +132,7 @@ The steps from [#171](https://github.com/0xPiranhaCodes/pinfold.sh/pull/171). In
 
 ## 10. About panel
 
-PinFold > About PinFold. Expected: the icon, the name, `PinFold 0.1.0-beta.5` above the
+PinFold > About PinFold. Expected: the icon, the name, `PinFold 1.0.0-rc.1` above the
 copyright, the getting started text with coloured state glyphs, three working links, and the
 licenses. Check it in light and dark mode.
 
