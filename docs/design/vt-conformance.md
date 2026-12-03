@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**88 pass, 1 known gaps, 89 cases.**
+**124 pass, 18 known gaps, 142 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -49,6 +49,21 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Scroll | RI at the top scrolls down | `a\r\nbESC[HESCM` | `\|a\|b\|` | `\|a\|b\|` | pass | [Ghostty esc/ri](https://ghostty.org/docs/vt/esc/ri) |
 | Scroll | IND at the foot scrolls up | `a\r\nb\r\nc\r\ndESCD` | `b\|c\|d\|` | `b\|c\|d\|` | pass | [Ghostty esc/ind](https://ghostty.org/docs/vt/esc/ind) |
 | Scroll | NEL is CR and LF | `abESCEc` | `ab\|c\|\| @1,1` | `ab\|c\|\| @1,1` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): NEL |
+| Margins | SU scrolls only the region | `a\r\nb\r\nc\r\ndESC[2;3rESC[S` | `a\|c\|\|d` | `a\|c\|\|d` | pass | [Ghostty csi/su](https://ghostty.org/docs/vt/csi/su) |
+| Margins | SD scrolls only the region | `a\r\nb\r\nc\r\ndESC[2;3rESC[T` | `a\|\|b\|d` | `a\|\|b\|d` | pass | [Ghostty csi/sd](https://ghostty.org/docs/vt/csi/sd) |
+| Margins | DECOM clamps CUP to the region | `ESC[2;3rESC[?6hESC[9;1H` | `2,0` | `2,0` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECOM |
+| Margins | DECSTBM with DECOM homes to the region | `ESC[?6hESC[2;3r` | `1,0` | `1,0` | pass | [Ghostty csi/decstbm](https://ghostty.org/docs/vt/csi/decstbm) |
+| Margins | CSI s without mode 69 saves the cursor | `ESC[2;3HESC[sESC[HESC[u` | `1,2` | `1,2` | pass | [Ghostty csi/decslrm](https://ghostty.org/docs/vt/csi/decslrm) |
+| Margins | DECRQM says mode 69 is not recognised | `ESC[?69$p` | `ESC[?69;0$y` | `ESC[?69;0$y` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECRQM |
+| Margins | DECSLRM keeps text inside the margins | `ESC[?69hESC[2;5sESC[1;2Habcdef` | ` abcd\| ef\|\|` | ` abcdef\|\|\|` | gap [#535](https://github.com/0xPiranhaCodes/pinfold.sh/issues/535) | [Ghostty csi/decslrm](https://ghostty.org/docs/vt/csi/decslrm) |
+| Margins | DECSLRM moves the cursor home | `ESC[3;3HESC[?69hESC[2;5s` | `0,0` | `2,2` | gap [#535](https://github.com/0xPiranhaCodes/pinfold.sh/issues/535) | [Ghostty csi/decslrm](https://ghostty.org/docs/vt/csi/decslrm) |
+| Resets | RIS clears the screen and shows the cursor home | `abcESC[?25lESCc` | `\|\|\| @0,0` | `\|\|\| @0,0` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
+| Resets | RIS resets SGR | `ESC[1;31mESCcX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
+| Resets | RIS resets the scroll region | `ESC[1;2rESCcESC[2;1H\nX` | `\|\|X\|` | `\|\|X\|` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
+| Resets | DECSTR keeps the screen and shows the cursor | `abcESC[?25lESC[!p` | `abc\|\|\| @0,3` | `abc\|\|\| @hidden` | gap [#536](https://github.com/0xPiranhaCodes/pinfold.sh/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR resets SGR | `ESC[1;31mESC[!pX` | `default-fg on default-bg` | `ff8a8a on default-bg bold` | gap [#536](https://github.com/0xPiranhaCodes/pinfold.sh/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR turns origin mode off | `ESC[2;3rESC[?6hESC[!pESC[1;1H` | `0,0` | `1,0` | gap [#536](https://github.com/0xPiranhaCodes/pinfold.sh/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR turns insert mode off | `abcESC[4hESC[!pESC[HX` | `Xbc\|\|\|` | `Xabc\|\|\|` | gap [#536](https://github.com/0xPiranhaCodes/pinfold.sh/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
 | Insert/delete | ICH inserts blanks | `abcdESC[1;2HESC[2@` | `a  bcd\|\|\|` | `a  bcd\|\|\|` | pass | [Ghostty csi/ich](https://ghostty.org/docs/vt/csi/ich) |
 | Insert/delete | DCH deletes characters | `abcdefESC[1;2HESC[2P` | `adef\|\|\|` | `adef\|\|\|` | pass | [Ghostty csi/dch](https://ghostty.org/docs/vt/csi/dch) |
 | Insert/delete | IL inserts lines | `a\r\nb\r\ncESC[2;1HESC[L` | `a\|\|b\|c` | `a\|\|b\|c` | pass | [Ghostty csi/il](https://ghostty.org/docs/vt/csi/il) |
@@ -62,6 +77,15 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Tabs | TBC 3 clears every stop | `ESC[3g\tx` | `         x\|\|\|` | `         x\|\|\|` | pass | [Ghostty csi/tbc](https://ghostty.org/docs/vt/csi/tbc) |
 | Tabs | CBT goes back a stop | `ESC[1;10HESC[Z` | `0,8` | `0,8` | pass | [Ghostty csi/cbt](https://ghostty.org/docs/vt/csi/cbt) |
 | Tabs | CHT goes forward stops | `ESC[2I` | `0,9` | `0,9` | pass | [Ghostty csi/cht](https://ghostty.org/docs/vt/csi/cht) |
+| Charsets | ESC ( 0 draws DEC line drawing in G0 | `ESC(0lqkxESC(Bq` | `┌─┐│q\|\|\|` | `┌─┐│q\|\|\|` | pass | [vttest](https://invisible-island.net/vttest/): 3 |
+| Charsets | SO shifts to G1 and SI back to G0 | `ESC)0\u{e}q\u{f}q` | `─q\|\|\|` | `─q\|\|\|` | pass | [vttest](https://invisible-island.net/vttest/): 3 |
+| Charsets | DECRC restores the saved set | `ESC(0ESC7ESC(BESC8q` | `─\|\|\|` | `─\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECSC |
+| Charsets | RIS resets to ASCII | `ESC(0ESCcq` | `q\|\|\|` | `q\|\|\|` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
+| Charsets | LS2 invokes G2 | `ESC*0ESCnq` | `─\|\|\|` | `q\|\|\|` | gap [#533](https://github.com/0xPiranhaCodes/pinfold.sh/issues/533) | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): LS2 |
+| Charsets | LS3 invokes G3 | `ESC+0ESCoq` | `─\|\|\|` | `q\|\|\|` | gap [#533](https://github.com/0xPiranhaCodes/pinfold.sh/issues/533) | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): LS3 |
+| Charsets | SS2 shifts one character to G2 | `ESC*0ESCNqq` | `─q\|\|\|` | `qq\|\|\|` | gap [#533](https://github.com/0xPiranhaCodes/pinfold.sh/issues/533) | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SS2 |
+| Charsets | SS3 shifts one character to G3 | `ESC+0ESCOqq` | `─q\|\|\|` | `qq\|\|\|` | gap [#533](https://github.com/0xPiranhaCodes/pinfold.sh/issues/533) | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SS3 |
+| Charsets | ESC ( A draws # as a pound sign | `ESC(A#` | `£\|\|\|` | `#\|\|\|` | gap [#534](https://github.com/0xPiranhaCodes/pinfold.sh/issues/534) | [vttest](https://invisible-island.net/vttest/): 3 |
 | SGR | 38;2 sets a truecolor foreground | `ESC[38;2;1;2;3mX` | `010203 on default-bg` | `010203 on default-bg` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
 | SGR | 38:2 with colons sets a truecolor foreground | `ESC[38:2::1:2:3mX` | `010203 on default-bg` | `010203 on default-bg` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
 | SGR | 48;2 sets a truecolor background | `ESC[48;2;250;0;9mX` | `default-fg on fa0009` | `default-fg on fa0009` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
@@ -76,18 +100,40 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Unicode | a wide character takes two columns | `中a` | `中 a\|\|\| @0,3` | `中 a\|\|\| @0,3` | pass | [uax11](https://www.unicode.org/reports/tr11/) |
 | Unicode | a wide character at the last column wraps | `ESC[1;10H中` | `\|中\|\| @1,2` | `\|中\|\| @1,2` | pass | [uax11](https://www.unicode.org/reports/tr11/) |
 | Unicode | a combining mark joins the cell before it | `éx` | `éx\|\|\| @0,2` | `ex\|\|\| @0,2` | gap [#446](https://github.com/0xPiranhaCodes/pinfold.sh/issues/446) | [unicode](https://www.unicode.org/versions/latest/): 2.11 Combining Characters |
+| Unicode | an emoji takes two columns | `😀a` | `0,3` | `0,3` | pass | [uax11](https://www.unicode.org/reports/tr11/) |
+| Unicode | VS15 keeps a text-default emoji narrow | `❤\u{fe0e}a` | `0,2` | `0,2` | pass | [uts51](https://www.unicode.org/reports/tr51/): Emoji and Text Presentation Sequences |
+| Unicode | VS16 makes a text-default emoji wide | `❤\u{fe0f}a` | `0,3` | `0,2` | gap [#537](https://github.com/0xPiranhaCodes/pinfold.sh/issues/537) | [uts51](https://www.unicode.org/reports/tr51/): Emoji and Text Presentation Sequences |
+| Unicode | a regional indicator pair at the last column wraps as one wide flag | `ESC[1;10H🇺🇸` | `1,2` | `1,1` | gap [#538](https://github.com/0xPiranhaCodes/pinfold.sh/issues/538) | [uts51](https://www.unicode.org/reports/tr51/): Emoji Sequences |
+| Unicode | a ZWJ sequence is one wide emoji | `👨\u{200d}👩\u{200d}👧a` | `0,3` | `0,7` | gap [#538](https://github.com/0xPiranhaCodes/pinfold.sh/issues/538) | [uts51](https://www.unicode.org/reports/tr51/): Emoji ZWJ Sequences |
+| Unicode | a skin-tone modifier joins its base | `👍🏽a` | `0,3` | `0,5` | gap [#538](https://github.com/0xPiranhaCodes/pinfold.sh/issues/538) | [uts51](https://www.unicode.org/reports/tr51/): Emoji Modifiers |
 | Wrap | autowrap continues on the next row | `0123456789ab` | `0123456789\|ab\|\| @1,2` | `0123456789\|ab\|\| @1,2` | pass | [vttest](https://invisible-island.net/vttest/): 1 |
 | Wrap | DECAWM off overwrites the last column | `ESC[?7l0123456789ab` | `012345678b\|\|\|` | `012345678b\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECAWM |
 | Wrap | a wrapped line reflows when widened | `0123456789ab` | `0123456789ab\|\|\|` | `0123456789ab\|\|\|` | pass | [0029-his](../adr/0029-history-reflows-at-read-time.md) |
 | Wrap | a line reflows when narrowed, keeping its text | `abcdefgh` | `abcde\|fgh\|\|` | `abcde\|fgh\|\|` | pass | [0029-his](../adr/0029-history-reflows-at-read-time.md) |
 | Alternate screen | 1049 shows a clear alternate screen, keeping the cursor | `mainESC[?1049halt` | `    alt\|\|\|` | `    alt\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
 | Alternate screen | 1049 reset restores the screen and cursor | `mainESC[?1049haltESC[?1049l` | `main\|\|\| @0,4` | `main\|\|\| @0,4` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
+| Alternate screen | 1049 again shows a clear alternate screen | `mainESC[?1049haltESC[?1049lESC[?1049h` | `\|\|\|` | `\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
+| Alternate screen | 1049 after a resize shows a screen of the new size | `main` | `01234567890123456789\|\|\|` | `01234567890123456789\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
+| Alternate screen | a resize on the alternate screen reaches the main one | `0123456789abESC[?1049halt` | `0123456789ab\|\|\|` | `0123456789ab\|\|\|` | pass | [0029-his](../adr/0029-history-reflows-at-read-time.md) |
 | OSC | OSC 7 reports the working directory | `ESC]7;file://host/tmp/a%20b\u{7}` | `host:/tmp/a b` | `host:/tmp/a b` | pass | [Ghostty osc/7](https://ghostty.org/docs/vt/osc/7) |
 | OSC | OSC 7 refuses a URL that is not file: | `ESC]7;http://host/tmp\u{7}` | `none` | `none` | pass | [Ghostty osc/7](https://ghostty.org/docs/vt/osc/7) |
 | OSC | OSC 8 links the text between its marks | `ESC]8;;https://e.xESC\LESC]8;;ESC\M` | `Some("https://e.x") None` | `Some("https://e.x") None` | pass | [osc8](https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda) |
 | OSC | OSC 133 A B C D;2 marks a finished command | `ESC]133;A\u{7}ESC]133;B\u{7}ESC]133;C\u{7}ESC]133;D;2\u{7}` | `Finished exit Some(2), 1 finished, 1 prompts` | `Finished exit Some(2), 1 finished, 1 prompts` | pass | [osc133](https://gitlab.freedesktop.org/Per_Bothner/specifications/blob/master/proposals/semantic-prompts.md) |
 | OSC | OSC 0 sets the title, not the screen | `ESC]0;title\u{7}x` | `x\|\|\|` | `x\|\|\|` | pass | [Ghostty osc/0](https://ghostty.org/docs/vt/osc/0) |
 | OSC | OSC 11 and 12 set the background and cursor colours | `ESC]11;rgb:12/34/56\u{7}ESC]12;#abcdef\u{7}` | `cursor abcdef, background 123456` | `cursor abcdef, background 123456` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): OSC |
+| OSC | OSC 10 sets the foreground | `ESC]10;rgb:01/02/03\u{7}X` | `010203 on default-bg` | `010203 on default-bg` | pass | [Ghostty osc/1x](https://ghostty.org/docs/vt/osc/1x) |
+| OSC | OSC 110 resets the foreground | `ESC]10;rgb:01/02/03\u{7}ESC]110\u{7}X` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [Ghostty osc/11x](https://ghostty.org/docs/vt/osc/11x) |
+| OSC | OSC 111 and 112 reset the background and cursor | `ESC]11;rgb:12/34/56\u{7}ESC]12;#abcdef\u{7}ESC]111\u{7}ESC]112\u{7}` | `cursor none, background none` | `cursor none, background none` | pass | [Ghostty osc/11x](https://ghostty.org/docs/vt/osc/11x) |
+| OSC | OSC 104 resets a palette slot | `ESC]4;1;rgb:01/02/03\u{7}ESC]104;1\u{7}ESC[31mX` | `ff8a8a on default-bg` | `ff8a8a on default-bg` | pass | [Ghostty osc/104](https://ghostty.org/docs/vt/osc/104) |
+| OSC | OSC 104 with no slot resets every slot | `ESC]4;1;rgb:01/02/03\u{7}ESC]104\u{7}ESC[31mX` | `ff8a8a on default-bg` | `ff8a8a on default-bg` | pass | [Ghostty osc/104](https://ghostty.org/docs/vt/osc/104) |
+| OSC | an OSC 10 query is not answered | `ESC]10;?\u{7}` | `none` | `none` | pass | [threat](threat-model.md): T3 |
+| OSC | OSC 52 writes are counted | `ESC]52;c;aGk=\u{7}` | `1 writes` | `1 writes` | pass | [Ghostty osc/52](https://ghostty.org/docs/vt/osc/52) |
+| OSC | an OSC 52 read is not answered | `ESC]52;c;?\u{7}` | `none` | `none` | pass | [threat](threat-model.md): T3 |
+| OSC | OSC 9 is a notification | `ESC]9;done\u{7}` | `Some(Notified), toast done` | `Some(Notified), toast done` | pass | [Ghostty osc/9](https://ghostty.org/docs/vt/osc/9) |
+| OSC | OSC 9;4 is progress, not a notification | `ESC]9;4;1;100\u{7}` | `state 1, 100%, None, toast none` | `state 1, 100%, None, toast none` | pass | [Ghostty osc/conemu](https://ghostty.org/docs/vt/osc/conemu) |
+| OSC | OSC 777 notify is a toast, not an agent signal | `ESC]777;notify;Build;done\u{7}` | `None, toast Build: done` | `None, toast Build: done` | pass | [0051-nee](../adr/0051-needs-you-inbox-and-alerts.md) |
+| OSC | OSC 7501 blocked is an agent waiting | `ESC]7501;state=blocked:app=codex\u{7}` | `Some(Blocked), toast none` | `Some(Blocked), toast none` | pass | [0046-age](../adr/0046-agent-panes-read-needs-you-from-output.md) |
+| OSC | OSC 7501 working is an agent running | `ESC]7501;state=working\u{7}` | `Some(Working), toast none` | `Some(Working), toast none` | pass | [0046-age](../adr/0046-agent-panes-read-needs-you-from-output.md) |
 | Modes | DECTCEM hides the cursor | `ESC[?25l` | `hidden` | `hidden` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECTCEM |
 | Modes | DECOM counts rows from the region | `ESC[2;3rESC[?6hESC[1;1H` | `1,0` | `1,0` | pass | [vttest](https://invisible-island.net/vttest/): 1 |
 | Modes | DECCKM and 2004 | `ESC[?1hESC[?2004h` | `mouse Off Legacy, paste true, app-cursor true, alt-scroll false` | `mouse Off Legacy, paste true, app-cursor true, alt-scroll false` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECSET |
@@ -96,10 +142,17 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Modes | 1003 with 1005 reports motion as UTF-8 | `ESC[?1003hESC[?1005h` | `mouse Motion Utf8, paste false, app-cursor false, alt-scroll false` | `mouse Motion Utf8, paste false, app-cursor false, alt-scroll false` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Mouse Tracking |
 | Modes | 1007 reset stops the wheel sending arrows | `ESC[?1049hESC[?1007l` | `mouse Off Legacy, paste false, app-cursor false, alt-scroll false` | `mouse Off Legacy, paste false, app-cursor false, alt-scroll false` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alt and Meta Keys |
 | Modes | 2026 holds output until the update ends | `ESC[?2026hX` | `held "\|\|\|", then "X\|\|\|"` | `held "\|\|\|", then "X\|\|\|"` | pass | [sync](https://contour-terminal.org/vt-extensions/synchronized-output/) |
-| Hostile | a parameter past u16 clamps | `ESC[3;3HESC[99999999999999999999A` | `0,2` | `0,2` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
+| Modes | DECRQM says focus mode 1004 is set | `ESC[?1004hESC[?1004$p` | `ESC[?1004;1$y` | `ESC[?1004;1$y` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECRQM |
+| Modes | the kitty keyboard query gets its flags | `ESC[?u` | `ESC[?0u` | `none` | gap [#539](https://github.com/0xPiranhaCodes/pinfold.sh/issues/539) | [kitty](https://sw.kovidgoyal.net/kitty/keyboard-protocol/): Detection of support for this protocol |
+| Modes | a kitty keyboard push sets its flags | `ESC[>1uESC[?u` | `ESC[?1u` | `none` | gap [#539](https://github.com/0xPiranhaCodes/pinfold.sh/issues/539) | [kitty](https://sw.kovidgoyal.net/kitty/keyboard-protocol/): Progressive enhancement |
+| Hostile | a parameter past u16 clamps | `ESC[3;3HESC[9×20A` | `0,2` | `0,2` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
 | Hostile | REP of 65535 writes 65535 more | `aESC[65535b` | `aaaaaaaaaa\|aaaaaaaaaa\|aaaaaaaaaa\|aaaaaa` | `aaaaaaaaaa\|aaaaaaaaaa\|aaaaaaaaaa\|aaaaaa` | pass | [Ghostty csi/rep](https://ghostty.org/docs/vt/csi/rep) |
 | Hostile | invalid UTF-8 shows U+FFFD | `\xffa` | `�a\|\|\|` | `�a\|\|\|` | pass | [unicode](https://www.unicode.org/versions/latest/): 3.9 U+FFFD Substitution |
 | Hostile | CAN aborts a sequence | `ESC[2\u{18}J` | `J\|\|\|` | `J\|\|\|` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
 | Hostile | an inverted scroll region is ignored | `a\r\nb\r\nc\r\ndESC[3;2r\r\ne` | `b\|c\|d\|e` | `b\|c\|d\|e` | pass | [Ghostty csi/decstbm](https://ghostty.org/docs/vt/csi/decstbm) |
 | Hostile | a DCS string shows nothing | `ESCPq#0;2;0;0;0~-ESC\ok` | `ok\|\|\|` | `ok\|\|\|` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
 | Hostile | a resize to 0 x 0 clamps to 1 x 2 | `abc` | `(1, 2) c` | `(1, 2) c` | pass | [0006-vt-](../adr/0006-vt-engine.md) |
+| Hostile | an OSC string past MAX_SEQUENCE is dropped, not the text after | `ESC]7;file://h/a×4100\u{7}ok` | `ok\|\|\| cwd none` | `ok\|\|\| cwd none` | pass | [threat](threat-model.md): T3 |
+| Hostile | an update past MAX_HELD shows without its end | `ESC[?2026hx×262156` | `xxxxxxxxxx\|xxxxxxxxxx\|xxxxxxxxxx\|xxxxxx` | `xxxxxxxxxx\|xxxxxxxxxx\|xxxxxxxxxx\|xxxxxx` | pass | [sync](https://contour-terminal.org/vt-extensions/synchronized-output/) |
+| Hostile | a resize past the maximum clamps to 1024 x 1024 | `abc` | `(1024, 1024) abc` | `(1024, 1024) abc` | pass | [0006-vt-](../adr/0006-vt-engine.md) |
+| Hostile | a huge resize and back keeps the text | `abc` | `abc\|\|\|` | `abc\|\|\|` | pass | [0006-vt-](../adr/0006-vt-engine.md) |
