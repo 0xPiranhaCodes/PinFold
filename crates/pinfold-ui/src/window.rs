@@ -519,12 +519,24 @@ fn renderer(
     window: &Rc<Window>,
     size: f32,
     font: Option<&Path>,
+    #[cfg_attr(not(target_os = "macos"), expect(unused_variables))] proxy: Option<
+        EventLoopProxy<Notice>,
+    >,
 ) -> Result<Box<dyn Renderer>, Error> {
     #[cfg(target_os = "macos")]
-    if let Some(renderer) =
-        pinfold_render::metal::MetalRenderer::new(window.as_ref(), Font::chosen(font)?, size)
     {
-        return Ok(Box::new(renderer));
+        // Metal skips a frame while the one before it waits to be shown, and asks for it then.
+        let again = move || {
+            if let Some(proxy) = &proxy {
+                let _ = proxy.send_event(Notice::Frame);
+            }
+        };
+        let font = Font::chosen(font)?;
+        if let Some(renderer) =
+            pinfold_render::metal::MetalRenderer::new(window.as_ref(), font, size, again)
+        {
+            return Ok(Box::new(renderer));
+        }
     }
     let font = Font::chosen(font)?;
     Ok(Box::new(CpuRenderer::new(
@@ -598,6 +610,12 @@ struct App {
     over_tab: Option<usize>,
     /// Whether the system says this window has the keyboard.
     has_focus: bool,
+    /// Wakes the event loop from another thread, which Metal does when a frame is shown.
+    proxy: Option<EventLoopProxy<Notice>>,
+    /// Whether the system says no part of this window shows. Nothing is drawn then: the window
+    /// server takes no frame from a hidden window, so Metal makes a third drawable for the
+    /// frame that waits, 11.4 MB at 1512x1890, and keeps it (#454).
+    hidden: bool,
     /// When the clock in the top bar next changes.
     minute: Instant,
     /// Whether the pointer is over the top bar.
@@ -745,6 +763,10 @@ impl App {
             status: None,
             over_tab: None,
             has_focus: true,
+            proxy: None,
+            // macOS says when a new window first shows, and one opened where nothing shows it,
+            // as behind a locked screen, must not draw before that.
+            hidden: cfg!(target_os = "macos"),
             on_title: false,
             minute: Instant::now(),
             on_bar: false,
@@ -813,6 +835,13 @@ impl App {
         self.request(Request::Core(request));
     }
 
+    /// The system says whether any part of the window shows. What changed while it was hidden
+    /// is drawn when it shows again.
+    fn occluded(&mut self, hidden: bool) {
+        self.hidden = hidden;
+        self.redraw_soon();
+    }
+
     fn redraw_soon(&self) {
         if let Some(open) = &self.open {
             open.window.request_redraw();
@@ -836,7 +865,8 @@ impl App {
         self.begin(pinfold_config::path().as_deref(), window.theme());
         window.set_ime_allowed(true);
         let size = self.font_size() * font_scale(self.size, window.scale_factor());
-        let renderer = renderer(&window, size, self.config.font_path.as_deref())?;
+        let font = self.config.font_path.as_deref();
+        let renderer = renderer(&window, size, font, self.proxy.clone())?;
         let mut open = Open {
             window,
             renderer,
@@ -1280,7 +1310,9 @@ impl App {
                 theme,
             };
             top_bar::draw(&mut self.composed, &bar);
-            open.renderer.draw(&self.composed)?;
+            if !self.hidden {
+                open.renderer.draw(&self.composed)?;
+            }
         }
         let size = self.font_size();
         self.menu_bar.update(menu_bar::State {
@@ -2567,6 +2599,7 @@ impl ApplicationHandler<Notice> for App {
                     self.prefix.cancel();
                 }
             }
+            WindowEvent::Occluded(hidden) => self.occluded(hidden),
             WindowEvent::CursorLeft { .. } => self.hover(None),
             WindowEvent::Ime(event) => self.ime(event),
             WindowEvent::CursorMoved { position, .. } => {
@@ -2812,6 +2845,7 @@ pub fn run(link: OwnedFd, size: Option<(u32, u32)>) -> Result<(), Error> {
         notifier,
     );
     app.appearance = appearance;
+    app.proxy = Some(event_loop.create_proxy());
     #[cfg(target_os = "macos")]
     {
         app.tile = dock_menu::Tile::new();
@@ -2938,6 +2972,24 @@ mod tests {
             panic!("a missing opener gave a command");
         };
         assert!(error.contains("/nonexistent/xdg-open"));
+    }
+
+    /// #454: a window draws until the system says it is hidden, so one on a system that never
+    /// says, as Wayland never does through winit, always draws.
+    #[test]
+    fn a_window_is_hidden_only_while_the_system_says_so() {
+        let (mut app, _inbox, _poll) = app();
+        assert_eq!(
+            app.hidden,
+            cfg!(target_os = "macos"),
+            "macOS says when it first shows"
+        );
+        app.occluded(false);
+        assert!(!app.hidden);
+        app.occluded(true);
+        assert!(app.hidden);
+        app.occluded(false);
+        assert!(!app.hidden);
     }
 
     /// A window with one pane, 1, focused, and no event loop. The poll keeps the waker's queue.
