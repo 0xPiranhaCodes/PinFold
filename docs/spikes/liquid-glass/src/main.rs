@@ -256,7 +256,7 @@ impl ApplicationHandler for App {
             .with_title_hidden(true);
         let window = event_loop.create_window(attributes).unwrap();
         let scale = window.scale_factor();
-        let mut renderer = MetalRenderer::new(&window, Font::bundled().unwrap(), 13.0 * scale as f32).unwrap();
+        let mut renderer = MetalRenderer::new(&window, Font::bundled().unwrap(), 13.0 * scale as f32, || ()).unwrap();
         renderer.set_colours(self.theme.background, None);
         let translucent = renderer.set_background_opacity(self.args.opacity);
         window.set_transparent(translucent);

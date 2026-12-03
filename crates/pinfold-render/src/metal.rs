@@ -171,8 +171,17 @@ pub struct MetalRenderer {
 impl MetalRenderer {
     /// Creates a renderer. `size` is the font size in physical pixels. Returns nothing if
     /// Metal is unavailable.
-    pub fn new(window: &impl HasWindowHandle, font: Font, size: f32) -> Option<Self> {
-        Some(Self::with_gpu(Gpu::new(window, ATLAS_SIZE)?, font, size))
+    ///
+    /// A frame drawn while the one before it waits to be shown is skipped, and `wake` is then
+    /// called, from another thread, once it is shown: draw the frame again then.
+    pub fn new(
+        window: &impl HasWindowHandle,
+        font: Font,
+        size: f32,
+        wake: impl Fn() + Send + Sync + 'static,
+    ) -> Option<Self> {
+        let gpu = Gpu::new(window, ATLAS_SIZE, wake)?;
+        Some(Self::with_gpu(gpu, font, size))
     }
 
     fn with_gpu(gpu: Gpu, font: Font, size: f32) -> Self {
