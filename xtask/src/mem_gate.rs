@@ -247,9 +247,14 @@ fn measure_once(budget: &Budget, args: &[&str]) -> io::Result<Reading> {
     let bytes = measured.map(|(bytes, _)| bytes);
     match bytes {
         Ok(0) => Err(io::Error::other("measured zero bytes")),
-        Ok(bytes) if never_drew(budget, bytes) => Err(io::Error::other(
-            "the window never drew, as one that is hidden or behind a locked screen",
-        )),
+        // Not on a GitHub-hosted runner: its virtual GPU's drawables are not counted as a Mac's,
+        // and a window that draws there read 23.46 MB before ADR-0057's allocator setting and
+        // under the 22.86 MB of two drawables after it.
+        Ok(bytes) if std::env::var_os("GITHUB_ACTIONS").is_none() && never_drew(budget, bytes) => {
+            Err(io::Error::other(
+                "the window never drew, as one that is hidden or behind a locked screen",
+            ))
+        }
         other => Ok((other?, no_font)),
     }
 }
