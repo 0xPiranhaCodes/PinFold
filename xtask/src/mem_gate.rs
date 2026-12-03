@@ -8,12 +8,15 @@ use std::time::Duration;
 
 /// Budgets use MB of 10^6 bytes, the unit of the M0 measurements behind them.
 pub const CORE_LIMIT: u64 = 4_000_000;
-/// A ceiling on the core after 64 agent launches, which keeps about 1 MB more with or without
-/// checkpoints (#476): freed pages macOS's allocator keeps. The live heap grows 77 KB, 64 KiB
-/// of it the audit ring.
-/// Not a core allowance: it returns to [`CORE_LIMIT`] once proposed ADR-0054 or another fix
-/// for #476 lands.
-pub const LAUNCH_LIMIT: u64 = 5_000_000;
+/// The ceiling on the core after 64 agent launches and with full timelines. On macOS it is
+/// [`CORE_LIMIT`] again: ADR-0054 returns the freed pages behind #476. On Linux it stays 5 MB,
+/// as the full-timelines row read 3.93 MB in CI after #557, too near 4.00 to gate on; it
+/// returns there once that row has headroom.
+pub const LAUNCH_LIMIT: u64 = if cfg!(target_os = "macos") {
+    CORE_LIMIT
+} else {
+    5_000_000
+};
 /// A row that is shown with no budget, never failed.
 pub const INFORMATION: u64 = u64::MAX;
 pub const PANE_LIMIT: u64 = 250_000;

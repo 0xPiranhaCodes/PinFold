@@ -830,6 +830,35 @@ fn under_strip_secrets_a_panes_shell_gets_no_secret_looking_variable() {
     assert!(kept.contains("PINFOLD_MARK_PLAIN=y"), "{kept}");
 }
 
+/// ADR-0054: whatever allocator setting the core runs with, a pane's shell gets the caller's,
+/// or none, and never the core's marker.
+#[test]
+fn a_panes_shell_gets_the_callers_allocator_setting_and_no_marker() {
+    let marker = pinfold_sys::malloc::MARKER;
+    let variable = pinfold_sys::malloc::VARIABLE;
+    for (name, vars) in [("ma", &[(variable, "0")][..]), ("mb", &[][..])] {
+        let session = Session::new(name, None).unwrap();
+        let shell = format!("{}\nexec sleep 60", into("env", "env"));
+        let state = session.directory.join("state");
+        let mut core = session
+            .start_core_at(&["--idle", "1"], &shell, &state, vars)
+            .unwrap();
+        let started = session.wait_beside("env", Some(&mut core));
+        core.kill().unwrap();
+        core.wait().unwrap();
+        assert!(started, "{}", session.read_log());
+        let env = session.read("env");
+        assert!(!env.contains(marker), "{env}");
+        let expected = vars.first().map(|(_, value)| format!("{variable}={value}"));
+        let got = env
+            .lines()
+            .find(|line| line.starts_with(&format!("{variable}=")));
+        if !vars.is_empty() || std::env::var_os(variable).is_none() {
+            assert_eq!(got.map(str::to_owned), expected, "{env}");
+        }
+    }
+}
+
 #[test]
 fn hardening_closes_the_core_and_leaves_its_panes_open() {
     let session = Session::new("j", None).unwrap();
