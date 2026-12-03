@@ -110,12 +110,6 @@ still welcome if it adds a case not listed here. Report bugs with the
 Rewind ([how to use it](../rewind/README.md), [#442](https://github.com/0xPiranhaCodes/pinfold.sh/issues/442))
 is new in this beta.
 
-- **The fix for the core's memory after many agent launches is measured on unsigned builds
-  only.** On macOS the core now runs with `MallocSpaceEfficient=1`
-  ([ADR-0054](../adr/0054-core-runs-with-space-efficient-malloc-on-macos.md)), which brings it
-  back under 4 MB after 64 launches in a `cargo` build. Whether the signed app gets the same
-  saving is checked on this release candidate
-  ([#562](https://github.com/0xPiranhaCodes/pinfold.sh/issues/562)).
 - **The checkpoint time targets are not yet met on a measured quiet host.** On the Linux kernel
   tree a first take should finish within 10 s and an unchanged one within 1 s. On a loaded host
   `docs/spikes/rewind/measure.sh --real` measured medians of 10.51 s and 16.70 s for a first
