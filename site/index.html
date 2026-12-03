@@ -35,10 +35,11 @@
           <li><a href="#why" data-key="2">why <kbd>⌘2</kbd></a></li>
           <li><a href="#memory" data-key="3">memory <kbd>⌘3</kbd></a></li>
           <li><a href="#agents" data-key="4">agents <kbd>⌘4</kbd></a></li>
-          <li><a href="#try" data-key="5">try it <kbd>⌘5</kbd></a></li>
-          <li><a href="#themes" data-key="6">themes <kbd>⌘6</kbd></a></li>
-          <li><a href="#configure" data-key="7">configure <kbd>⌘7</kbd></a></li>
-          <li><a href="#install" data-key="8">install <kbd>⌘8</kbd></a></li>
+          <li><a href="#replay" data-key="5">replay <kbd>⌘5</kbd></a></li>
+          <li><a href="#try" data-key="6">try it <kbd>⌘6</kbd></a></li>
+          <li><a href="#themes" data-key="7">themes <kbd>⌘7</kbd></a></li>
+          <li><a href="#configure" data-key="8">configure <kbd>⌘8</kbd></a></li>
+          <li><a href="#install" data-key="9">install <kbd>⌘9</kbd></a></li>
         </ul>
       </nav>
       <span class="title">~/code/pinfold · zsh · 1 agent</span>
@@ -167,6 +168,36 @@ $ pinfold  <span class="st-run">reopens the session</span></pre>
     </div>
   </section>
 
+  <section id="replay" class="block" aria-labelledby="rp-h">
+    <div class="section-head"><h2 id="rp-h">replay</h2><span class="rule" aria-hidden="true"></span><span class="meta">what an agent did, in order</span></div>
+    <div class="replay">
+      <div class="replay-text">
+        <p class="replay-lede">Every agent run keeps a <b>timeline</b>: each command with its exit code and time, each approval and refusal, each state the agent reported, the files it changed since launch, and how its program ended.</p>
+        <p>It records numbers, never pane text: <b>16-byte records</b> in a 0600 file that is emptied when the core starts. Command names are read from the scrollback while it still holds them.</p>
+        <dl class="replay-keys">
+          <div><dt><kbd class="k"><i>Ctrl+a</i><i>t</i></kbd></dt><dd>open the focused pane's run</dd></div>
+          <div><dt><kbd class="k"><i>⏎</i></kbd></dt><dd>jump to that command's output</dd></div>
+          <div><dt><kbd class="k"><i>d</i></kbd></dt><dd>diff the files at that checkpoint</dd></div>
+          <div><dt><kbd class="k"><i>n</i><i>p</i></kbd></dt><dd>next or previous error</dd></div>
+        </dl>
+        <p class="hint">The inbox shows each run as one line, and after a restart a restored agent's pane says what its run did. <code>pinfold ctl timeline</code> and the <a href="api.html">API</a> read the same record (<a href="configuration.html#timelines">configuration</a>, <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/adr/0052-session-replay-a-timeline-per-agent-run.md">ADR-0052</a>).</p>
+      </div>
+      <div class="replay-view" role="img" aria-label="PinFold's timeline overlay for an agent in tab 2, pane 7: 4 commands, 2 approvals, 8 files changed, 2 errors. Rows show cargo build exiting 0 in 2.3 s, a pane.send allowed once, cargo test failing with exit 2, a pane.read denied, needs you from output, and 8 files changed since launch.">
+<pre><span class="rv-head"><span class="p">timeline</span> · api · tab 2 · pane 7 · <span class="st-run">● running</span></span>
+<span class="rv-sum">4 commands · 2 approvals · 8 files changed · 2 errors</span>
+<span class="m">09:00:00</span>  files  0 changed since launch  <span class="m">launch</span>
+<span class="m">09:00:00</span>  <span class="st-run">● running</span>  <span class="m">reported</span>
+<span class="m">09:00:02</span>  cmd    exit 0 · 2.3 s   $ cargo build
+<span class="m">09:00:09</span>  ask    pane.send → pane 3  <span class="p">allowed once</span>
+<span class="m">09:00:15</span>  cmd    <span class="st-err">failed · exit 2 · 0.4 s</span>   $ cargo test
+<span class="m">09:00:30</span>  ask    pane.read → pane 5  <span class="st-err">denied</span>
+<span class="rv-sel"><span class="m">09:00:42</span>  <span class="st-needs">◆ needs you</span>  <span class="m">from output</span></span>
+<span class="m">09:02:10</span>  files  8 changed since launch  <span class="m">done</span>
+<span class="rv-foot">⏎ jump · d diff at checkpoint · a api calls · n/p next/previous error · esc</span></pre>
+      </div>
+    </div>
+  </section>
+
   <section id="new" class="block" aria-labelledby="new-h">
     <div class="section-head"><h2 id="new-h">new</h2><span class="rule" aria-hidden="true"></span><span class="meta">in 1.0.0</span></div>
     <div class="grid3">
@@ -185,7 +216,7 @@ y undo once · n/Esc keep the files</pre>
 Ctrl+a w   <span class="st-needs">next pane that needs you</span></pre>
       </article>
       <article class="box hover">
-        <h3>timeline <span>/ replay a run</span></h3>
+        <h3>timeline <span>/ <a href="#replay">replay a run</a></span></h3>
         <p>Each agent run keeps a <b>timeline</b> on disk: its commands with exit codes and times, approvals, calls that act and checkpoints. It holds 16-byte records and <b>no pane text</b>.</p>
         <pre>Ctrl+a t   <span class="m">the run's timeline</span>
 Enter      <span class="st-run">jump to that output</span>
