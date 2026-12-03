@@ -63,3 +63,12 @@ ADR-0030 measured 54.15 to 54.8 MB, so about 1.2 MB of margin has gone since.
 
 Revisit if the presented handler proves late on a display with a variable refresh rate, or if
 a Mac holds a third drawable while its window shows.
+
+## Amendment, 2026-12-04
+
+Decision 4 does not apply on GitHub-hosted runners. There a macOS window row read 23.46 MB on
+`main` before this ADR, barely over the 22.86 MB of two drawables, as the runner's virtual GPU
+does not count drawables as a Mac's does: a drawn window reads about 46 MB on an M1 Pro.
+Decision 3's allocator setting takes about 3 MB off, so every row fell under the line and
+failed as "never drew" on `main` after #567. The check stays on for local runs, where it
+catches a hidden window, and the gate skips it when `GITHUB_ACTIONS` is set.
