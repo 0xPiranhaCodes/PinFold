@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**115 pass, 14 known gaps, 129 cases.**
+**124 pass, 18 known gaps, 142 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -100,12 +100,21 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Unicode | a wide character takes two columns | `中a` | `中 a\|\|\| @0,3` | `中 a\|\|\| @0,3` | pass | [uax11](https://www.unicode.org/reports/tr11/) |
 | Unicode | a wide character at the last column wraps | `ESC[1;10H中` | `\|中\|\| @1,2` | `\|中\|\| @1,2` | pass | [uax11](https://www.unicode.org/reports/tr11/) |
 | Unicode | a combining mark joins the cell before it | `éx` | `éx\|\|\| @0,2` | `ex\|\|\| @0,2` | gap [#446](https://github.com/0xPiranhaCodes/pinfold.sh/issues/446) | [unicode](https://www.unicode.org/versions/latest/): 2.11 Combining Characters |
+| Unicode | an emoji takes two columns | `😀a` | `0,3` | `0,3` | pass | [uax11](https://www.unicode.org/reports/tr11/) |
+| Unicode | VS15 keeps a text-default emoji narrow | `❤\u{fe0e}a` | `0,2` | `0,2` | pass | [uts51](https://www.unicode.org/reports/tr51/): Emoji and Text Presentation Sequences |
+| Unicode | VS16 makes a text-default emoji wide | `❤\u{fe0f}a` | `0,3` | `0,2` | gap [#537](https://github.com/0xPiranhaCodes/pinfold.sh/issues/537) | [uts51](https://www.unicode.org/reports/tr51/): Emoji and Text Presentation Sequences |
+| Unicode | a regional indicator pair at the last column wraps as one wide flag | `ESC[1;10H🇺🇸` | `1,2` | `1,1` | gap [#538](https://github.com/0xPiranhaCodes/pinfold.sh/issues/538) | [uts51](https://www.unicode.org/reports/tr51/): Emoji Sequences |
+| Unicode | a ZWJ sequence is one wide emoji | `👨\u{200d}👩\u{200d}👧a` | `0,3` | `0,7` | gap [#538](https://github.com/0xPiranhaCodes/pinfold.sh/issues/538) | [uts51](https://www.unicode.org/reports/tr51/): Emoji ZWJ Sequences |
+| Unicode | a skin-tone modifier joins its base | `👍🏽a` | `0,3` | `0,5` | gap [#538](https://github.com/0xPiranhaCodes/pinfold.sh/issues/538) | [uts51](https://www.unicode.org/reports/tr51/): Emoji Modifiers |
 | Wrap | autowrap continues on the next row | `0123456789ab` | `0123456789\|ab\|\| @1,2` | `0123456789\|ab\|\| @1,2` | pass | [vttest](https://invisible-island.net/vttest/): 1 |
 | Wrap | DECAWM off overwrites the last column | `ESC[?7l0123456789ab` | `012345678b\|\|\|` | `012345678b\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECAWM |
 | Wrap | a wrapped line reflows when widened | `0123456789ab` | `0123456789ab\|\|\|` | `0123456789ab\|\|\|` | pass | [0029-his](../adr/0029-history-reflows-at-read-time.md) |
 | Wrap | a line reflows when narrowed, keeping its text | `abcdefgh` | `abcde\|fgh\|\|` | `abcde\|fgh\|\|` | pass | [0029-his](../adr/0029-history-reflows-at-read-time.md) |
 | Alternate screen | 1049 shows a clear alternate screen, keeping the cursor | `mainESC[?1049halt` | `    alt\|\|\|` | `    alt\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
 | Alternate screen | 1049 reset restores the screen and cursor | `mainESC[?1049haltESC[?1049l` | `main\|\|\| @0,4` | `main\|\|\| @0,4` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
+| Alternate screen | 1049 again shows a clear alternate screen | `mainESC[?1049haltESC[?1049lESC[?1049h` | `\|\|\|` | `\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
+| Alternate screen | 1049 after a resize shows a screen of the new size | `main` | `01234567890123456789\|\|\|` | `01234567890123456789\|\|\|` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): Alternate Screen Buffer |
+| Alternate screen | a resize on the alternate screen reaches the main one | `0123456789abESC[?1049halt` | `0123456789ab\|\|\|` | `0123456789ab\|\|\|` | pass | [0029-his](../adr/0029-history-reflows-at-read-time.md) |
 | OSC | OSC 7 reports the working directory | `ESC]7;file://host/tmp/a%20b\u{7}` | `host:/tmp/a b` | `host:/tmp/a b` | pass | [Ghostty osc/7](https://ghostty.org/docs/vt/osc/7) |
 | OSC | OSC 7 refuses a URL that is not file: | `ESC]7;http://host/tmp\u{7}` | `none` | `none` | pass | [Ghostty osc/7](https://ghostty.org/docs/vt/osc/7) |
 | OSC | OSC 8 links the text between its marks | `ESC]8;;https://e.xESC\LESC]8;;ESC\M` | `Some("https://e.x") None` | `Some("https://e.x") None` | pass | [osc8](https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda) |
@@ -136,10 +145,14 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Modes | DECRQM says focus mode 1004 is set | `ESC[?1004hESC[?1004$p` | `ESC[?1004;1$y` | `ESC[?1004;1$y` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECRQM |
 | Modes | the kitty keyboard query gets its flags | `ESC[?u` | `ESC[?0u` | `none` | gap [#539](https://github.com/0xPiranhaCodes/pinfold.sh/issues/539) | [kitty](https://sw.kovidgoyal.net/kitty/keyboard-protocol/): Detection of support for this protocol |
 | Modes | a kitty keyboard push sets its flags | `ESC[>1uESC[?u` | `ESC[?1u` | `none` | gap [#539](https://github.com/0xPiranhaCodes/pinfold.sh/issues/539) | [kitty](https://sw.kovidgoyal.net/kitty/keyboard-protocol/): Progressive enhancement |
-| Hostile | a parameter past u16 clamps | `ESC[3;3HESC[99999999999999999999A` | `0,2` | `0,2` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
+| Hostile | a parameter past u16 clamps | `ESC[3;3HESC[9×20A` | `0,2` | `0,2` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
 | Hostile | REP of 65535 writes 65535 more | `aESC[65535b` | `aaaaaaaaaa\|aaaaaaaaaa\|aaaaaaaaaa\|aaaaaa` | `aaaaaaaaaa\|aaaaaaaaaa\|aaaaaaaaaa\|aaaaaa` | pass | [Ghostty csi/rep](https://ghostty.org/docs/vt/csi/rep) |
 | Hostile | invalid UTF-8 shows U+FFFD | `\xffa` | `�a\|\|\|` | `�a\|\|\|` | pass | [unicode](https://www.unicode.org/versions/latest/): 3.9 U+FFFD Substitution |
 | Hostile | CAN aborts a sequence | `ESC[2\u{18}J` | `J\|\|\|` | `J\|\|\|` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
 | Hostile | an inverted scroll region is ignored | `a\r\nb\r\nc\r\ndESC[3;2r\r\ne` | `b\|c\|d\|e` | `b\|c\|d\|e` | pass | [Ghostty csi/decstbm](https://ghostty.org/docs/vt/csi/decstbm) |
 | Hostile | a DCS string shows nothing | `ESCPq#0;2;0;0;0~-ESC\ok` | `ok\|\|\|` | `ok\|\|\|` | pass | [vt100](https://vt100.net/emu/dec_ansi_parser) |
 | Hostile | a resize to 0 x 0 clamps to 1 x 2 | `abc` | `(1, 2) c` | `(1, 2) c` | pass | [0006-vt-](../adr/0006-vt-engine.md) |
+| Hostile | an OSC string past MAX_SEQUENCE is dropped, not the text after | `ESC]7;file://h/a×4100\u{7}ok` | `ok\|\|\| cwd none` | `ok\|\|\| cwd none` | pass | [threat](threat-model.md): T3 |
+| Hostile | an update past MAX_HELD shows without its end | `ESC[?2026hx×262156` | `xxxxxxxxxx\|xxxxxxxxxx\|xxxxxxxxxx\|xxxxxx` | `xxxxxxxxxx\|xxxxxxxxxx\|xxxxxxxxxx\|xxxxxx` | pass | [sync](https://contour-terminal.org/vt-extensions/synchronized-output/) |
+| Hostile | a resize past the maximum clamps to 1024 x 1024 | `abc` | `(1024, 1024) abc` | `(1024, 1024) abc` | pass | [0006-vt-](../adr/0006-vt-engine.md) |
+| Hostile | a huge resize and back keeps the text | `abc` | `abc\|\|\|` | `abc\|\|\|` | pass | [0006-vt-](../adr/0006-vt-engine.md) |
