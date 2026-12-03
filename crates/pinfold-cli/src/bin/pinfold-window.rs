@@ -12,6 +12,10 @@ fn parse_size(text: &str) -> Option<(u32, u32)> {
 }
 
 fn main() -> ExitCode {
+    // ADR-0057: before any thread or window, as it may re-execute this binary.
+    if let Err(error) = pinfold_sys::malloc::space_efficient() {
+        eprintln!("pinfold-window: running with the default allocator: {error}");
+    }
     pinfold_cli::panics_name_no_text();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
