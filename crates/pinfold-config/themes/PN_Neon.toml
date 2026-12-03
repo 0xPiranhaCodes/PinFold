@@ -1,8 +1,8 @@
 # PN_Neon, a theme bundled with PinFold: violet night with magenta and cyan light.
 # Original to PinFold, drawn for it, and after no film's or game's look.
 # Licence: MIT OR Apache-2.0, as PinFold's own code
-# Every state passes ADR-0049's check, and on the background moved 20% towards
-# white, the worst ground at opacity 0.8 (docs/spikes/liquid-glass).
+# Liquid Glass at opacity 0.8 (ADR-0055). Every state passes ADR-0049's check, and on
+# the background moved 20% towards white, the worst ground at that opacity.
 background = "#0b0a14"
 foreground = "#ece6ff"
 black = "#1a1826"
@@ -35,3 +35,6 @@ running = "#82b1ff"
 done = "#6ef2b4"
 error = "#ff8fa8"
 idle = "#b3b0c6"
+
+[glass]
+opacity = 0.8

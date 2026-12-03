@@ -24,8 +24,10 @@ clipboard = ["dep:copypasta", "dep:raw-window-handle", "dep:x11-clipboard", "dep
 # The macOS menu bar. Off in the core, which has no window.
 menu = ["dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation"]
 # Off in the core, so it never loads Apple's graphics frameworks.
+# Also Liquid Glass (ADR-0055), which sits behind the Metal view.
 metal = [
   "dep:objc2",
+  "dep:objc2-app-kit",
   "dep:objc2-foundation",
   "dep:objc2-metal",
   "dep:objc2-quartz-core",
@@ -36,10 +38,13 @@ metal = [
 objc2 = { version = "0.6.5", optional = true }
 objc2-app-kit = { version = "0.3.2", optional = true, default-features = false, features = [
   "std",
+  "NSAppearance",
   "NSApplication",
   "NSControl",
   "NSDockTile",
   "NSEvent",
+  "NSGlassEffectView",
+  "NSGraphics",
   "NSImage",
   "NSImageView",
   "NSMenu",
@@ -47,6 +52,7 @@ objc2-app-kit = { version = "0.3.2", optional = true, default-features = false, 
   "NSProgressIndicator",
   "NSResponder",
   "NSView",
+  "objc2-core-foundation",
 ] }
 objc2-foundation = { version = "0.3.2", optional = true }
 objc2-metal = { version = "0.3.2", optional = true }

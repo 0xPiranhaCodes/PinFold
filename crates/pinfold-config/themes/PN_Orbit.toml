@@ -1,8 +1,8 @@
 # PN_Orbit, a theme bundled with PinFold: graphite with a warm amber console.
 # Original to PinFold, drawn for it, and after no film's or game's look.
 # Licence: MIT OR Apache-2.0, as PinFold's own code
-# Every state passes ADR-0049's check, and on the background moved 20% towards
-# white, the worst ground at opacity 0.8 (docs/spikes/liquid-glass).
+# Liquid Glass at opacity 0.8 (ADR-0055). Every state passes ADR-0049's check, and on
+# the background moved 20% towards white, the worst ground at that opacity.
 background = "#0c0d10"
 foreground = "#f4e8d4"
 black = "#1b1c21"
@@ -35,3 +35,6 @@ running = "#8fb8ff"
 done = "#8fe39a"
 error = "#ff9580"
 idle = "#b8b2a7"
+
+[glass]
+opacity = 0.8

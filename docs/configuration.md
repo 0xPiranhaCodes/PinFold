@@ -9,8 +9,8 @@ variable is unset. Saving the file applies it to the running window within about
 | `font_size`           | number | `13`    | In points, from 6 to 72                                  |
 | `font_path`           | string | none    | Absolute path to a monospace font file to use            |
 | `macos_option_as_alt` | bool   | `false` | Option sends Alt instead of composing text. macOS only   |
-| `background_opacity`  | number | `1`     | Default background opacity, from 0 to 1. macOS only      |
-| `background_blur`     | bool   | `false` | Blur what shows through the background. macOS only       |
+| `background_opacity`  | number | `1`, or a glass theme's | Default background opacity, from 0 to 1. macOS only |
+| `background_blur`     | bool   | `false` | Blur what shows through the background. Not read under a glass theme. macOS only |
 | `theme`               | string or table | none | A [theme](#themes) by name, or [one each](#light-and-dark) for light and dark. Without it, Graphite Grid |
 | `colors`              | table  | none    | Single [colours](#themes) on top of the theme            |
 | `keys.prefix`         | string | `"C-a"` | Prefix, `C-` and a lowercase letter                      |
@@ -77,6 +77,13 @@ window (link version 13), OSC 11 stays an opaque cell colour and OSC 12 does not
 `background_blur` does nothing
 at opacity 1. Its radius is fixed at 80, because winit sets it through a private CoreGraphics
 call that takes no radius from callers, and macOS may change that call.
+
+Under one of PinFold's own `PN_` themes, which have [Liquid Glass](#original-themes), both keys
+work differently ([ADR-0055](adr/0055-liquid-glass-is-a-property-of-a-theme.md)). Left out,
+`background_opacity` is the theme's, 0.8. Set lower, it is raised to the theme's, and the
+[log](#where-problems-are-reported) says so. Set from there to under 1, it is yours. Set to 1,
+the panes are opaque and there is no glass. `background_blur` is not read: on macOS 26 and later
+the glass is drawn instead, and before 26 the blur stands in for it whatever the key says.
 
 On Linux, and on a Mac with no Metal device, the window draws with the CPU and stays opaque:
 PinFold accepts both keys and ignores them.
@@ -737,10 +744,11 @@ look like a terminal in a science-fiction film without copying any film's or gam
 
 Each sets its accent and its five agent-state colours itself, still amber for needs you, blue
 for running, green for done, red for error and grey for idle, each with its glyph and word.
-They are made for Liquid Glass (`docs/spikes/liquid-glass`), which they do not use
-yet: today they are ordinary themes, and `background_opacity` and `background_blur` act on them
-as on any other. Their text and states hold 4.5 on their background moved 20% towards white,
-which is the worst ground at `background_opacity = 0.8`, whatever is behind the window.
+On macOS 26 and later they draw Liquid Glass behind their panes, at opacity 0.8 unless you
+[set another](#window), and before 26 today's blur. Their text and states hold 4.5 on their
+background moved 20% towards white, which is the worst ground at that opacity, whatever is
+behind the window. No other theme has glass, and a copy of one in your own `themes/` is an
+ordinary theme.
 
 ### Ghostty themes
 
