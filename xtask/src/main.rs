@@ -793,7 +793,7 @@ fn mem_gate_task() -> ExitCode {
         agents: Some(&idle_hook),
     };
     // ADR-0050 section 7 and slice 5: 64 run records over 8 agent panes, and no checkpoint list
-    // kept, under #476's ceiling. The same launches with `[rewind]` off, paced and back to back,
+    // kept, under `LAUNCH_LIMIT`. The same launches with `[rewind]` off, paced and back to back,
     // are shown, not gated: off minus on was -0.85 and -0.90 MB in CI, too noisy to bound 3 KiB.
     let (records_on, records_off) = (
         "Core, 8 agent panes plus 64 run records",
@@ -813,9 +813,9 @@ fn mem_gate_task() -> ExitCode {
         ..webhook
     };
     // ADR-0052 slice 1: 8 agent runs whose rings each wrapped, live and after their programs
-    // exited, under #476's launch ceiling, as the run-record row: main without timelines reads
-    // 4.38 MB here. Off is the same output with no timeline, shown beside them: 56 B a run is far
-    // under a sample's noise, so the type sizes are asserted in the code.
+    // exited, under `LAUNCH_LIMIT`, as the run-record row. Off is the same output with no
+    // timeline, shown beside them: 56 B a run is far under a sample's noise, so the type sizes
+    // are asserted in the code.
     let timeline_inputs = inputs.join("timeline");
     let (timeline_on, timeline_exited, timeline_off) = (
         timeline_inputs.join("on"),
