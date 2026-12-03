@@ -2096,6 +2096,10 @@ fn run(args: &[&str]) -> io::Result<()> {
 }
 
 fn main() -> ExitCode {
+    // ADR-0054: before any thread, socket or PTY, as it may re-execute the core.
+    if let Err(error) = pinfold_sys::malloc::space_efficient() {
+        eprintln!("pinfold-core: warn running with the default allocator: {error}");
+    }
     pinfold_sys::one_arena();
     pinfold_cli::panics_name_no_text();
     let args: Vec<String> = env::args().skip(1).collect();
