@@ -346,17 +346,25 @@ keep_env = ["ANTHROPIC_API_KEY"]</pre>
 
   <section id="install" class="block" aria-labelledby="in-h">
     <div class="section-head"><h2 id="in-h">install</h2><span class="rule" aria-hidden="true"></span><span class="meta">macOS now, Linux soon</span></div>
-    <div class="grid3">
+    <div class="grid3 install">
       <article class="box hover">
         <h3>macOS <span>/ 1.0.0</span></h3>
-        <p>Download the signed, notarized <b>PinFold.dmg</b> and <b>SHA256SUMS</b> from the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v1.0.0">1.0.0 release</a>, check one against the other, then drag PinFold to Applications. One app for Apple silicon and Intel: macOS 11 or later on Apple silicon, 10.13.4 or later on Intel. It has been run by hand only on macOS 27 on Apple silicon, so older versions are untested (<a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/190">#190</a>), and Intel is only partly checked until <a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/213">#213</a> is done. Read the <a href="known-issues.html">known issues</a>.</p>
+        <dl class="spec">
+          <div><dt>version</dt><dd>1.0.0 · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v1.0.0">release notes</a></dd></div>
+          <div><dt>download</dt><dd><a href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/download/v1.0.0/PinFold.dmg">PinFold.dmg</a>, about 7 MB · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/download/v1.0.0/SHA256SUMS">SHA256SUMS</a></dd></div>
+          <div><dt>runs on</dt><dd>one app for Apple silicon and Intel</dd></div>
+          <div><dt>needs</dt><dd>macOS 11 or later on Apple silicon, 10.13.4 or later on Intel</dd></div>
+          <div><dt>trust</dt><dd>signed with a Developer ID, notarized by Apple, hardened runtime</dd></div>
+          <div><dt>tested on</dt><dd>macOS 27; older versions untested (<a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/190">#190</a>)</dd></div>
+        </dl>
+        <p>Check the download against SHA256SUMS, then drag PinFold to Applications. Read the <a href="known-issues.html">known issues</a> first.</p>
         <pre>shasum -a 256 -c SHA256SUMS --ignore-missing
 <span class="m"># optional: the pinfold command</span>
 sudo mkdir -p /usr/local/bin
 sudo ln -sf /Applications/PinFold.app/Contents/MacOS/pinfold /usr/local/bin/pinfold</pre>
       </article>
       <article class="box hover">
-        <h3>from source <span>/ today</span></h3>
+        <h3>from source <span>/ any platform</span></h3>
         <p>Rust toolchain pinned in the repo. Build, then run <b>pinfold</b>. A build from source lacks the hardened runtime, so another program running as you can read its memory; the signed app has it.</p>
         <pre>git clone https://github.com/0xPiranhaCodes/pinfold.sh.git
 cd pinfold.sh
