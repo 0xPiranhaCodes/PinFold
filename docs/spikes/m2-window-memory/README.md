@@ -19,7 +19,12 @@ idle screen each time. All runs are on one Mac with a 5K display, on
 
 Everything else stayed within about 1 MB, including `Malloc Small` at 12 MiB.
 
-- **Extra drawables.** 9 of the first 24 runs held 3 or 4 drawables, all at 1512x1890, despite
+- **Extra drawables, explained later
+  ([#454](https://github.com/0xPiranhaCodes/pinfold.sh/issues/454)).** The window server takes
+  no frame from a window it is hiding, as during a switch to another Space or behind a locked
+  screen, and a frame drawn then blocks until Metal makes one more drawable, which it keeps. The
+  window no longer draws while hidden, or while the frame before waits to be shown. What follows
+  is as it was written. 9 of the first 24 runs held 3 or 4 drawables, all at 1512x1890, despite
   `maximumDrawableCount` of 2. The next 58 runs held 2, on builds with and without the changes
   tried here, so nothing in this PR is shown to affect them. An autorelease pool around the
   frame did not stop them: 3 of 12 runs with it still had extras. No resize differs: every logged
