@@ -1,0 +1,23 @@
+[package]
+name = "spike-liquid-glass"
+description = "Spike: an NSGlassEffectView behind PinFold's Metal view, clear where GLASS cells are."
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+pinfold-config = { path = "../../../crates/pinfold-config" }
+pinfold-proto = { path = "../../../crates/pinfold-proto" }
+pinfold-render = { path = "../../../crates/pinfold-render" }
+pinfold-sys = { path = "../../../crates/pinfold-sys" }
+winit = { version = "=0.30.13", default-features = false, features = ["rwh_06"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "=0.6.5"
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSColor", "NSGlassEffectView", "NSResponder", "NSView", "objc2-core-foundation"] }
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSGeometry"] }
+
+# Throwaway spike code, kept out of the product workspace (ADR-0019).
+[workspace]
