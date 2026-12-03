@@ -1,6 +1,6 @@
 # ADR-0057: A window draws only while it shows, and runs with libmalloc's space-efficient mode
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-03
 
 ## Context
