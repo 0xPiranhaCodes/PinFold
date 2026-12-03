@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build site/configuration.html from docs/configuration.md using only Python."""
+"""Build the site's doc pages, site/configuration.html and the PAGES below, from docs/ using only Python."""
 
 from __future__ import annotations
 
@@ -14,6 +14,16 @@ HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 LIST_ITEM = re.compile(r"^([-+*]|\d+\.)\s+(.+)$")
 TABLE_RULE = re.compile(r"^:?-{3,}:?$")
 RAW_CODE = re.compile(r"<code>(.*?)</code>", re.DOTALL)
+
+# Docs the home page links, built into the site so a reader stays on it: repo path -> (page, title, description).
+PAGES = {
+    "docs/beta/known-issues.md": ("known-issues.html", "Known issues", "What to know about PinFold before reporting a bug."),
+    "docs/rewind/README.md": ("rewind.html", "Rewind", "How to undo an agent's changes with PinFold's checkpoints."),
+    "docs/api/README.md": ("api.html", "Agent API", "The local API and MCP tools agents use to drive PinFold panes."),
+    "docs/design/threat-model.md": ("threat-model.html", "Threat model", "What PinFold defends against, how, and the tests that check it."),
+}
+# Every repo doc with a page on the site; a link to any other file goes to GitHub.
+SITE = {"docs/configuration.md": "configuration.html", **{path: page[0] for path, page in PAGES.items()}}
 
 
 def plain(text: str) -> str:
@@ -55,7 +65,7 @@ class Renderer:
         repo_path = (self.source_path.parent / path).as_posix()
         while repo_path.startswith("../"):
             repo_path = repo_path[3:]
-        url = f"{REPO}/blob/main/{repo_path}"
+        url = SITE.get(repo_path, f"{REPO}/blob/main/{repo_path}")
         return f"{url}{marker}{fragment}" if marker else url
 
     def inline(self, text: str) -> str:
@@ -232,7 +242,7 @@ def page(markdown: str) -> str:
     <div class="config-hero">
       <p class="eyebrow"><span class="dot"></span> full reference · generated from docs/configuration.md</p>
       <h1>Configure <em>PinFold</em>.</h1>
-      <p class="lede">One TOML file, every key optional, applied on save. Themes are new <strong>in v0.1.0-beta.4</strong>.</p>
+      <p class="lede">One TOML file, every key optional, applied on save.</p>
       <div class="config-path" aria-label="Configuration directories"><span>~/.config/pinfold/</span><b>pinfold.toml</b><span class="path-branch">└─ themes/</span></div>
     </div>
   </header>
@@ -254,13 +264,59 @@ def page(markdown: str) -> str:
 """
 
 
+def doc_page(markdown: str, source: str) -> str:
+    """One of PAGES: the configuration page's frame, with its table of contents and no key filter."""
+    output, title, description = PAGES[source]
+    renderer = Renderer(PurePosixPath(source))
+    renderer.first_table = False
+    article = renderer.render(markdown)
+    tab, esc = PurePosixPath(source).name, html.escape
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0D11">
+<meta name="description" content="{esc(description, quote=True)}">
+<link rel="canonical" href="https://0xpiranhacodes.github.io/pinfold.sh/{output}">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="stylesheet" href="style.css">
+<title>{esc(title)} — PinFold</title>
+<script src="configuration.js" defer></script>
+</head>
+<body class="config-page">
+<a class="skip" href="#doc">Skip to {esc(title.lower())}</a>
+<div class="config-wrap">
+  <header class="window config-window">
+    <nav class="titlebar" aria-label="Site">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <ul class="tabs"><li><a href="index.html">~/pinfold.sh</a></li><li><a href="#doc" aria-current="page">{esc(tab)}</a></li></ul>
+      <span class="title">PinFold · {esc(title.lower())}</span>
+    </nav>
+  </header>
+  <div class="config-layout">
+    <aside class="config-sidebar" aria-label="{esc(title, quote=True)} navigation">
+      <nav aria-label="On this page"><p class="toc-label">on this page</p><ol>{toc(renderer.headings)}</ol></nav>
+    </aside>
+    <main id="doc" class="config-content">{article}</main>
+  </div>
+  <footer><span>Generated from <a href="{REPO}/blob/main/{source}">{esc(source)}</a></span><span><a href="index.html">home</a> · <a href="configuration.html">configuration</a> · <a href="{REPO}">source</a></span></footer>
+</div>
+</body>
+</html>
+"""
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("docs/configuration.md"))
-    parser.add_argument("--output", type=Path, default=Path("site/configuration.html"))
+    parser.add_argument("--root", type=Path, default=Path("."), help="repository root")
     args = parser.parse_args()
-    args.output.write_text(page(args.source.read_text(encoding="utf-8")), encoding="utf-8")
-    print(f"built {args.output} from {args.source}")
+    built = {"docs/configuration.md": page((args.root / "docs/configuration.md").read_text(encoding="utf-8"))}
+    built.update({source: doc_page((args.root / source).read_text(encoding="utf-8"), source) for source in PAGES})
+    for source, text in built.items():
+        output = args.root / "site" / SITE[source]
+        output.write_text(text, encoding="utf-8")
+        print(f"built {output} from {source}")
     return 0
 
 

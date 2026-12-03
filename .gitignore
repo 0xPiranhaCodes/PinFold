@@ -5,3 +5,7 @@
 /docs/book/book
 __pycache__/
 /site/configuration.html
+/site/known-issues.html
+/site/rewind.html
+/site/api.html
+/site/threat-model.html

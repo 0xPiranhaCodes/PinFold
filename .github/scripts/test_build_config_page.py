@@ -42,6 +42,19 @@ class BuildConfigPage(unittest.TestCase):
         rendered = self.render("- **Safe** and *local* [jump](#themes)\n")
         self.assertIn('<ul><li><strong>Safe</strong> and <em>local</em> <a href="#themes">jump</a></li></ul>', rendered)
 
+    def test_a_link_to_a_doc_built_into_the_site_stays_on_the_site(self):
+        renderer = BUILD.Renderer(BUILD.PurePosixPath("docs/configuration.md"))
+        self.assertEqual(renderer.link("beta/known-issues.md#memory"), "known-issues.html#memory")
+        self.assertEqual(renderer.link("design/threat-model.md"), "threat-model.html")
+        self.assertEqual(renderer.link("adr/0052-x.md"), BUILD.REPO + "/blob/main/docs/adr/0052-x.md")
+
+    def test_every_doc_page_is_built_with_its_title_and_no_key_filter(self):
+        for source, (_, title, _) in BUILD.PAGES.items():
+            built = BUILD.doc_page("# Heading\n\n| a | b |\n|---|---|\n| c | d |\n", source)
+            self.assertIn(f"<title>{title} — PinFold</title>", built)
+            self.assertNotIn("key-filter", built)
+            self.assertNotIn("data-config-key", built)
+
 
 if __name__ == "__main__":
     unittest.main()

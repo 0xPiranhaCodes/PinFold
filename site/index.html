@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PinFold: a memory-first terminal for agentic coding</title>
-<meta name="description" content="PinFold is a terminal written in Rust, in beta on macOS with Linux to follow, with tabs, splits and sessions built in, a local API for coding agents, and prompts no program can fake.">
+<meta name="description" content="PinFold 1.0 is a terminal written in Rust for macOS, with Linux coming soon, with tabs, splits and sessions built in, a local API for coding agents, and prompts no program can fake.">
 <link rel="canonical" href="https://pinfold.sh/">
 <meta name="theme-color" content="#0B0D11">
 <link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pinfold.sh/">
 <meta property="og:title" content="PinFold: a memory-first terminal for agentic coding">
-<meta property="og:description" content="In beta on macOS, with Linux to follow. Tabs, splits and sessions built in. Agents drive panes through a scoped, audited API, and when one needs you, PinFold says so.">
+<meta property="og:description" content="PinFold 1.0 for macOS, with Linux coming soon. Tabs, splits and sessions built in. Agents drive panes through a scoped, audited API, and when one needs you, PinFold says so.">
 <meta property="og:image" content="https://pinfold.sh/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -47,7 +47,7 @@
     <div class="hero" id="top">
       <section class="pane" aria-labelledby="h1">
         <span class="pane-label">1 · about</span>
-        <div class="eyebrow"><span class="dot" aria-hidden="true"></span> macOS beta out · <b>◆ 0.1.0-beta.5</b> · Rust</div>
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span> <b>1.0.0</b> for macOS · Linux coming soon · Rust</div>
 <pre class="logo" aria-hidden="true">
  ██████╗ ██╗███╗   ██╗███████╗ ██████╗ ██╗     ██████╗
  ██╔══██╗██║████╗  ██║██╔════╝██╔═══██╗██║     ██╔══██╗
@@ -58,8 +58,7 @@
         <h1 id="h1">A memory-first terminal for <em>agentic coding</em>.</h1>
         <p class="lede">Tabs, splits and sessions built in. Agents drive panes through a <b>scoped, audited API</b>, and when one needs you, PinFold asks with a prompt <b>no program can fake</b>.</p>
         <div class="cta">
-          <a class="btn" href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/download/v0.1.0-beta.5/PinFold.dmg">↓ macOS beta · PinFold.dmg</a>
-          <a class="btn ghost" href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/beta/known-issues.md">known issues ↗</a>
+          <a class="btn" href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/download/v1.0.0/PinFold.dmg">↓ Download 1.0.0 for macOS</a>
           <a class="btn ghost" href="https://github.com/0xPiranhaCodes/pinfold.sh">GitHub ↗</a>
         </div>
         <div class="copy"><span class="m">$</span><code id="src-cmd">cargo build --release -p pinfold-cli</code><button type="button" id="copy-btn" aria-label="Copy build command" hidden data-js>copy</button></div>
@@ -106,7 +105,7 @@ run 2: claude
       </article>
       <article class="box hover">
         <h3>security <span>/ prompts you can trust</span></h3>
-        <p>Agents get a <b>scoped, permissioned</b> channel into panes. Approvals are drawn by PinFold <b>outside pane text</b>, so output can't impersonate them. These are guardrails, not a security boundary: only a sandboxed agent is contained. Read the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/design/threat-model.md">threat model</a>.</p>
+        <p>Agents get a <b>scoped, permissioned</b> channel into panes. Approvals are drawn by PinFold <b>outside pane text</b>, so output can't impersonate them. These are guardrails, not a security boundary: only a sandboxed agent is contained. Read the <a href="threat-model.html">threat model</a>.</p>
         <pre><span class="st-needs">◆ needs you  Pane 1 asks to send to pane 2, 1 text(s):</span>
 text 1 (11 bytes): cargo test⏎
 y allow once · a allow 30 min · n/Esc deny</pre>
@@ -124,7 +123,7 @@ $ pinfold  <span class="st-run">reopens the session</span></pre>
     <div class="section-head"><h2 id="mem-h">memory</h2><span class="rule" aria-hidden="true"></span><span class="meta">measured, not promised</span></div>
     <div class="box table-wrap">
       <table>
-        <thead><tr><th scope="col">process</th><th scope="col">platform</th><th scope="col" class="num">measured</th><th scope="col" class="num">budget</th><th scope="col">headroom</th></tr></thead>
+        <thead><tr><th scope="col">process</th><th scope="col">platform</th><th scope="col" class="num">measured</th><th scope="col" class="num">budget</th><th scope="col">of budget</th></tr></thead>
         <tbody>
           <tr><td>core, 8 idle panes</td><td>macOS</td><td class="num"><b>2.87 MB</b></td><td class="num">4.00 MB</td><td><span class="bar"><span class="track"><i style="width:72%"></i></span><span class="pct">72%</span></span></td></tr>
           <tr><td>each idle pane</td><td>macOS</td><td class="num"><b>0.17 MB</b></td><td class="num">0.25 MB</td><td><span class="bar"><span class="track"><i style="width:68%"></i></span><span class="pct">68%</span></span></td></tr>
@@ -169,7 +168,7 @@ $ pinfold  <span class="st-run">reopens the session</span></pre>
   </section>
 
   <section id="new" class="block" aria-labelledby="new-h">
-    <div class="section-head"><h2 id="new-h">new</h2><span class="rule" aria-hidden="true"></span><span class="meta">in v0.1.0-beta.5</span></div>
+    <div class="section-head"><h2 id="new-h">new</h2><span class="rule" aria-hidden="true"></span><span class="meta">in 1.0.0</span></div>
     <div class="grid3">
       <article class="box hover">
         <h3>rewind <span>/ undo an agent</span></h3>
@@ -193,7 +192,7 @@ Enter      <span class="st-run">jump to that output</span>
 d          <span class="m">diff since that checkpoint</span></pre>
       </article>
     </div>
-    <p class="hint">See the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/rewind/README.md">rewind how-to</a>, the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/configuration.md">configuration</a> and the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/beta/known-issues.md">known issues</a>.</p>
+    <p class="hint">See the <a href="rewind.html">rewind how-to</a>, the <a href="configuration.html">configuration</a> and the <a href="known-issues.html">known issues</a>.</p>
   </section>
 
   <section id="try" class="block" aria-labelledby="try-h">
@@ -249,7 +248,7 @@ Docs: https://github.com/0xPiranhaCodes/pinfold.sh#readme
   </section>
 
   <section id="themes" class="block" aria-labelledby="th-h">
-    <div class="section-head"><h2 id="th-h">themes</h2><span class="rule" aria-hidden="true"></span><span class="meta">in v0.1.0-beta.4</span></div>
+    <div class="section-head"><h2 id="th-h">themes</h2><span class="rule" aria-hidden="true"></span><span class="meta">eleven built in</span></div>
     <div class="box">
       <ul class="swatches" aria-label="The default theme and the eleven bundled themes">
         <li><span class="sw" aria-hidden="true" style="background:#121212;color:#e2e5ea">❯ ls<span><i style="background:#12151a"></i><i style="background:#ff8a8a"></i><i style="background:#63d29a"></i><i style="background:#f5b544"></i><i style="background:#7aa7ff"></i><i style="background:#d9a7e0"></i><i style="background:#9cc0ff"></i><i style="background:#c9cdd4"></i></span></span><b>Graphite Grid</b><small>default</small></li>
@@ -265,7 +264,7 @@ Docs: https://github.com/0xPiranhaCodes/pinfold.sh#readme
         <li><span class="sw" aria-hidden="true" style="background:#1e1e2e;color:#cdd6f4">❯ ls<span><i style="background:#45475a"></i><i style="background:#f38ba8"></i><i style="background:#a6e3a1"></i><i style="background:#f9e2af"></i><i style="background:#89b4fa"></i><i style="background:#f5c2e7"></i><i style="background:#94e2d5"></i><i style="background:#bac2de"></i></span></span><b>Catppuccin Mocha</b><small>dark</small></li>
         <li><span class="sw" aria-hidden="true" style="background:#eff1f5;color:#4c4f69">❯ ls<span><i style="background:#bcc0cc"></i><i style="background:#d20f39"></i><i style="background:#40a02b"></i><i style="background:#df8e1d"></i><i style="background:#1e66f5"></i><i style="background:#ea76cb"></i><i style="background:#179299"></i><i style="background:#5c5f77"></i></span></span><b>Catppuccin Latte</b><small>light</small></li>
       </ul>
-      <div class="caption"><span>Each swatch is that theme's own background, text and eight ANSI colours, from <a href="https://github.com/0xPiranhaCodes/pinfold.sh/tree/main/crates/pinfold-config/themes">crates/pinfold-config/themes</a>. The eleven are converted from their authors' MIT-licensed sources; the <a href="configuration.html#bundled-themes">configuration reference</a> names each source, commit and copyright.</span><span>in v0.1.0-beta.4</span></div>
+      <div class="caption"><span>Each swatch is that theme's own background, text and eight ANSI colours, from <a href="https://github.com/0xPiranhaCodes/pinfold.sh/tree/main/crates/pinfold-config/themes">crates/pinfold-config/themes</a>. The eleven are converted from their authors' MIT-licensed sources; the <a href="configuration.html#bundled-themes">configuration reference</a> names each source, commit and copyright.</span></div>
     </div>
     <div class="grid3">
       <article class="box hover">
@@ -291,7 +290,7 @@ needs_you = "#f5b544"</pre>
 cp ~/Downloads/Nord.itermcolors ~/.config/pinfold/themes/</pre>
       </article>
     </div>
-    <p class="hint">Saving pinfold.toml, or the theme file in use, recolours the window within about a second, history included. A theme sets colours only: the agent states keep their glyph and word, and PinFold steps each state's colour until it contrasts at least 4.5:1 with the theme's background, tabs and overlay. Themes are new in v0.1.0-beta.4.</p>
+    <p class="hint">Saving pinfold.toml, or the theme file in use, recolours the window within about a second, history included. A theme sets colours only: the agent states keep their glyph and word, and PinFold steps each state's colour until it contrasts at least 4.5:1 with the theme's background, tabs and overlay.</p>
   </section>
 
   <section id="configure" class="block" aria-labelledby="cf-h">
@@ -315,11 +314,11 @@ keep_env = ["ANTHROPIC_API_KEY"]</pre>
   </section>
 
   <section id="install" class="block" aria-labelledby="in-h">
-    <div class="section-head"><h2 id="in-h">install</h2><span class="rule" aria-hidden="true"></span><span class="meta">macOS first, Linux next</span></div>
+    <div class="section-head"><h2 id="in-h">install</h2><span class="rule" aria-hidden="true"></span><span class="meta">macOS now, Linux soon</span></div>
     <div class="grid3">
       <article class="box hover">
-        <h3>macOS beta <span>/ available now</span></h3>
-        <p>Download the signed, notarized <b>PinFold.dmg</b> and <b>SHA256SUMS</b> from the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v0.1.0-beta.5">v0.1.0-beta.5 release</a>, check one against the other, then drag PinFold to Applications. One app for Apple silicon and Intel: macOS 11 or later on Apple silicon, 10.13.4 or later on Intel. It has been run by hand only on macOS 27 on Apple silicon, so older versions are untested (<a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/190">#190</a>), and Intel is only partly checked until <a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/213">#213</a> is done. Read the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/beta/known-issues.md">known issues</a> and the <a href="https://github.com/0xPiranhaCodes/pinfold.sh#install-the-beta">install guide</a>.</p>
+        <h3>macOS <span>/ 1.0.0</span></h3>
+        <p>Download the signed, notarized <b>PinFold.dmg</b> and <b>SHA256SUMS</b> from the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v1.0.0">1.0.0 release</a>, check one against the other, then drag PinFold to Applications. One app for Apple silicon and Intel: macOS 11 or later on Apple silicon, 10.13.4 or later on Intel. It has been run by hand only on macOS 27 on Apple silicon, so older versions are untested (<a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/190">#190</a>), and Intel is only partly checked until <a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/213">#213</a> is done. Read the <a href="known-issues.html">known issues</a>.</p>
         <pre>shasum -a 256 -c SHA256SUMS --ignore-missing
 <span class="m"># optional: the pinfold command</span>
 sudo mkdir -p /usr/local/bin
@@ -334,8 +333,8 @@ cargo build --release -p pinfold-cli
 ./target/release/pinfold</pre>
       </article>
       <article class="box hover">
-        <h3>Linux <span>/ v0.1</span></h3>
-        <p>X11 and Wayland, with tarballs and a Homebrew formula, after the macOS beta (<a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/47">#47</a>).</p>
+        <h3>Linux <span>/ coming soon</span></h3>
+        <p>Tarballs for x86-64 and Arm and a Homebrew formula. They ship once input is checked on real X11 and Wayland desktops (<a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/47">#47</a>). Until then, build from source.</p>
       </article>
     </div>
   </section>
@@ -343,7 +342,7 @@ cargo build --release -p pinfold-cli
 
   <footer>
     <span>PinFold · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/LICENSE-MIT">MIT</a> OR <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/LICENSE-APACHE">Apache-2.0</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/TRADEMARK.md">trademark</a> · set in Consolas, or JetBrains Mono (<a href="fonts/OFL.txt">OFL</a>) · no cookies, trackers or third-party requests</span>
-    <span><a href="https://github.com/0xPiranhaCodes/pinfold.sh">source</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues">issues</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/CHANGELOG.md">changelog</a> · <a href="configuration.html">config</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/api/README.md">agent API</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/SECURITY.md">security</a></span>
+    <span><a href="https://github.com/0xPiranhaCodes/pinfold.sh">source</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues">issues</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/CHANGELOG.md">changelog</a> · <a href="configuration.html">config</a> · <a href="api.html">agent API</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/SECURITY.md">security</a></span>
   </footer>
 </div>
 </body>
