@@ -1,8 +1,8 @@
 # PN_Holo, a theme bundled with PinFold: blue-black with cyan, as light in the air.
 # Original to PinFold, drawn for it, and after no film's or game's look.
 # Licence: MIT OR Apache-2.0, as PinFold's own code
-# Every state passes ADR-0049's check, and on the background moved 20% towards
-# white, the worst ground at opacity 0.8 (docs/spikes/liquid-glass).
+# Liquid Glass at opacity 0.8 (ADR-0055). Every state passes ADR-0049's check, and on
+# the background moved 20% towards white, the worst ground at that opacity.
 background = "#050c16"
 foreground = "#d2f1ff"
 black = "#0f1a28"
@@ -35,3 +35,6 @@ running = "#7cc4ff"
 done = "#74f0c4"
 error = "#ff9b9b"
 idle = "#a9b8c8"
+
+[glass]
+opacity = 0.8
