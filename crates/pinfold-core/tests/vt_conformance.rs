@@ -7,7 +7,7 @@
 use std::fmt::Write;
 
 use pinfold_core::vt::{AlacrittyEngine, VtEngine};
-use pinfold_proto::{BOLD, Frame, ITALIC};
+use pinfold_proto::{BOLD, Frame, ITALIC, link};
 
 const MATRIX: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -36,9 +36,12 @@ macro_rules! cases {
 
 const REFERENCES: &[(&str, &str)] = &[
     ("pinfold", "../adr/"),
+    ("threat", "threat-model.md"),
     ("uax11", "https://www.unicode.org/reports/tr11/"),
+    ("uts51", "https://www.unicode.org/reports/tr51/"),
     ("unicode", "https://www.unicode.org/versions/latest/"),
     ("vt100", "https://vt100.net/emu/dec_ansi_parser"),
+    ("vt510", "https://vt100.net/docs/vt510-rm/"),
     ("ghostty", "https://ghostty.org/docs/vt/"),
     (
         "xterm",
@@ -48,6 +51,10 @@ const REFERENCES: &[(&str, &str)] = &[
     (
         "ecma48",
         "https://ecma-international.org/publications-and-standards/standards/ecma-48/",
+    ),
+    (
+        "kitty",
+        "https://sw.kovidgoyal.net/kitty/keyboard-protocol/",
     ),
     (
         "osc8",
@@ -120,6 +127,22 @@ fn modes(engine: &mut AlacrittyEngine) -> String {
     )
 }
 
+thread_local! {
+    /// What the case's bytes asked the terminal to answer, for `replies` to show.
+    static REPLIES: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// The terminal's answers to the case's bytes, or `none`.
+fn replies(_: &mut AlacrittyEngine) -> String {
+    REPLIES.with_borrow(|replies| {
+        if replies.is_empty() {
+            "none".into()
+        } else {
+            bytes_shown(replies)
+        }
+    })
+}
+
 fn link(engine: &mut AlacrittyEngine) -> String {
     let at = |column| engine.hyperlink(engine.position(0, column));
     format!("{:?} {:?}", at(0), at(1))
@@ -145,6 +168,25 @@ fn osc_colours(engine: &mut AlacrittyEngine) -> String {
     format!("cursor {}, background {}", hex(cursor), hex(background))
 }
 
+fn clipboard(engine: &mut AlacrittyEngine) -> String {
+    format!("{} writes", frame(engine).clipboard_writes)
+}
+
+/// The latest agent signal, and the notification's text; the matrix turns toasts on.
+fn notice(engine: &mut AlacrittyEngine) -> String {
+    let latest = engine.agent_marks().latest;
+    let toast = engine
+        .take_toast()
+        .map_or("none".into(), |toast| toast.text);
+    format!("{latest:?}, toast {toast}")
+}
+
+/// The progress state and percent, then what `notice` shows.
+fn progress(engine: &mut AlacrittyEngine) -> String {
+    let (state, percent) = link::progress_parts(engine.progress());
+    format!("state {state}, {percent}%, {}", notice(engine))
+}
+
 fn widen(engine: &mut AlacrittyEngine) -> String {
     engine.resize(4, 20);
     screen(engine)
@@ -154,6 +196,21 @@ fn widen(engine: &mut AlacrittyEngine) -> String {
 fn narrow(engine: &mut AlacrittyEngine) -> String {
     engine.resize(4, 5);
     engine.scroll(1);
+    screen(engine)
+}
+
+/// The alternate screen holds one cell until it is entered (#547), so it must come at the size
+/// the pane has then.
+fn alt_after_widen(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(4, 20);
+    engine.feed(b"\x1b[?1049h\r01234567890123456789", &mut Vec::new());
+    screen(engine)
+}
+
+/// Leaving the alternate screen keeps nothing of it, and the main screen takes a resize there.
+fn alt_resized_then_left(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(4, 20);
+    engine.feed(b"\x1b[?1049l", &mut Vec::new());
     screen(engine)
 }
 
@@ -167,6 +224,43 @@ fn ended_sync(engine: &mut AlacrittyEngine) -> String {
     engine.end_sync(&mut Vec::new());
     format!("held {held:?}, then {:?}", screen(engine))
 }
+
+fn screen_cwd(engine: &mut AlacrittyEngine) -> String {
+    format!("{} cwd {}", screen(engine), cwd(engine))
+}
+
+fn grow_huge(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(u16::MAX, u16::MAX);
+    format!("{:?} {}", engine.size(), engine.line_text(0))
+}
+
+fn grow_huge_and_back(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(u16::MAX, u16::MAX);
+    engine.resize(4, 10);
+    screen(engine)
+}
+
+/// `N` bytes of `fill`, starting with `head` and ending with `tail`.
+const fn filled<const N: usize>(head: &[u8], fill: u8, tail: &[u8]) -> [u8; N] {
+    let mut bytes = [fill; N];
+    let mut index = 0;
+    while index < head.len() {
+        bytes[index] = head[index];
+        index += 1;
+    }
+    let mut index = 0;
+    while index < tail.len() {
+        bytes[N - tail.len() + index] = tail[index];
+        index += 1;
+    }
+    bytes
+}
+
+/// An OSC 7 path past `MAX_SEQUENCE`, then text.
+static LONG_OSC: [u8; pinfold_core::vt::MAX_SEQUENCE + 20] =
+    filled(b"\x1b]7;file://h/", b'a', b"\x07ok");
+/// A synchronized update holding more than `MAX_HELD`, never ended.
+static LONG_SYNC: [u8; pinfold_core::vt::MAX_HELD + 20] = filled(b"\x1b[?2026h", b'x', b"");
 
 #[rustfmt::skip]
 const CASES: &[Case] = &cases! {
@@ -205,6 +299,21 @@ const CASES: &[Case] = &cases! {
     "Scroll" "RI at the top scrolls down" b"a\r\nb\x1b[H\x1bM" => screen, "|a|b|", "ghostty esc/ri";
     "Scroll" "IND at the foot scrolls up" b"a\r\nb\r\nc\r\nd\x1bD" => screen, "b|c|d|", "ghostty esc/ind";
     "Scroll" "NEL is CR and LF" b"ab\x1bEc" => screen_cursor, "ab|c|| @1,1", "xterm NEL";
+    "Margins" "SU scrolls only the region" b"a\r\nb\r\nc\r\nd\x1b[2;3r\x1b[S" => screen, "a|c||d", "ghostty csi/su";
+    "Margins" "SD scrolls only the region" b"a\r\nb\r\nc\r\nd\x1b[2;3r\x1b[T" => screen, "a||b|d", "ghostty csi/sd";
+    "Margins" "DECOM clamps CUP to the region" b"\x1b[2;3r\x1b[?6h\x1b[9;1H" => cursor, "2,0", "xterm DECOM";
+    "Margins" "DECSTBM with DECOM homes to the region" b"\x1b[?6h\x1b[2;3r" => cursor, "1,0", "ghostty csi/decstbm";
+    "Margins" "CSI s without mode 69 saves the cursor" b"\x1b[2;3H\x1b[s\x1b[H\x1b[u" => cursor, "1,2", "ghostty csi/decslrm";
+    "Margins" "DECRQM says mode 69 is not recognised" b"\x1b[?69$p" => replies, "ESC[?69;0$y", "xterm DECRQM";
+    "Margins" "DECSLRM keeps text inside the margins" b"\x1b[?69h\x1b[2;5s\x1b[1;2Habcdef" => screen, " abcd| ef||", "ghostty csi/decslrm", gap 535;
+    "Margins" "DECSLRM moves the cursor home" b"\x1b[3;3H\x1b[?69h\x1b[2;5s" => cursor, "0,0", "ghostty csi/decslrm", gap 535;
+    "Resets" "RIS clears the screen and shows the cursor home" b"abc\x1b[?25l\x1bc" => screen_cursor, "||| @0,0", "ghostty esc/ris";
+    "Resets" "RIS resets SGR" b"\x1b[1;31m\x1bcX" => cell, "default-fg on default-bg", "ghostty esc/ris";
+    "Resets" "RIS resets the scroll region" b"\x1b[1;2r\x1bc\x1b[2;1H\nX" => screen, "||X|", "ghostty esc/ris";
+    "Resets" "DECSTR keeps the screen and shows the cursor" b"abc\x1b[?25l\x1b[!p" => screen_cursor, "abc||| @0,3", "vt510 DECSTR", gap 536;
+    "Resets" "DECSTR resets SGR" b"\x1b[1;31m\x1b[!pX" => cell, "default-fg on default-bg", "vt510 DECSTR", gap 536;
+    "Resets" "DECSTR turns origin mode off" b"\x1b[2;3r\x1b[?6h\x1b[!p\x1b[1;1H" => cursor, "0,0", "vt510 DECSTR", gap 536;
+    "Resets" "DECSTR turns insert mode off" b"abc\x1b[4h\x1b[!p\x1b[HX" => screen, "Xbc|||", "vt510 DECSTR", gap 536;
     "Insert/delete" "ICH inserts blanks" b"abcd\x1b[1;2H\x1b[2@" => screen, "a  bcd|||", "ghostty csi/ich";
     "Insert/delete" "DCH deletes characters" b"abcdef\x1b[1;2H\x1b[2P" => screen, "adef|||", "ghostty csi/dch";
     "Insert/delete" "IL inserts lines" b"a\r\nb\r\nc\x1b[2;1H\x1b[L" => screen, "a||b|c", "ghostty csi/il";
@@ -241,18 +350,40 @@ const CASES: &[Case] = &cases! {
     "Unicode" "a wide character takes two columns" "中a".as_bytes() => screen_cursor, "中 a||| @0,3", "uax11";
     "Unicode" "a wide character at the last column wraps" "\x1b[1;10H中".as_bytes() => screen_cursor, "|中|| @1,2", "uax11";
     "Unicode" "a combining mark joins the cell before it" "e\u{301}x".as_bytes() => screen_cursor, "e\u{301}x||| @0,2", "unicode 2.11 Combining Characters", gap 446;
+    "Unicode" "an emoji takes two columns" "😀a".as_bytes() => cursor, "0,3", "uax11";
+    "Unicode" "VS15 keeps a text-default emoji narrow" "❤\u{fe0e}a".as_bytes() => cursor, "0,2", "uts51 Emoji and Text Presentation Sequences";
+    "Unicode" "VS16 makes a text-default emoji wide" "❤\u{fe0f}a".as_bytes() => cursor, "0,3", "uts51 Emoji and Text Presentation Sequences", gap 537;
+    "Unicode" "a regional indicator pair at the last column wraps as one wide flag" "\x1b[1;10H🇺🇸".as_bytes() => cursor, "1,2", "uts51 Emoji Sequences", gap 538;
+    "Unicode" "a ZWJ sequence is one wide emoji" "👨\u{200d}👩\u{200d}👧a".as_bytes() => cursor, "0,3", "uts51 Emoji ZWJ Sequences", gap 538;
+    "Unicode" "a skin-tone modifier joins its base" "👍🏽a".as_bytes() => cursor, "0,3", "uts51 Emoji Modifiers", gap 538;
     "Wrap" "autowrap continues on the next row" b"0123456789ab" => screen_cursor, "0123456789|ab|| @1,2", "vttest 1";
     "Wrap" "DECAWM off overwrites the last column" b"\x1b[?7l0123456789ab" => screen, "012345678b|||", "xterm DECAWM";
     "Wrap" "a wrapped line reflows when widened" b"0123456789ab" => widen, "0123456789ab|||", "pinfold 0029-history-reflows-at-read-time.md";
     "Wrap" "a line reflows when narrowed, keeping its text" b"abcdefgh" => narrow, "abcde|fgh||", "pinfold 0029-history-reflows-at-read-time.md";
     "Alternate screen" "1049 shows a clear alternate screen, keeping the cursor" b"main\x1b[?1049halt" => screen, "    alt|||", "xterm Alternate Screen Buffer";
     "Alternate screen" "1049 reset restores the screen and cursor" b"main\x1b[?1049halt\x1b[?1049l" => screen_cursor, "main||| @0,4", "xterm Alternate Screen Buffer";
+    "Alternate screen" "1049 again shows a clear alternate screen" b"main\x1b[?1049halt\x1b[?1049l\x1b[?1049h" => screen, "|||", "xterm Alternate Screen Buffer";
+    "Alternate screen" "1049 after a resize shows a screen of the new size" b"main" => alt_after_widen, "01234567890123456789|||", "xterm Alternate Screen Buffer";
+    "Alternate screen" "a resize on the alternate screen reaches the main one" b"0123456789ab\x1b[?1049halt" => alt_resized_then_left, "0123456789ab|||", "pinfold 0029-history-reflows-at-read-time.md";
     "OSC" "OSC 7 reports the working directory" b"\x1b]7;file://host/tmp/a%20b\x07" => cwd, "host:/tmp/a b", "ghostty osc/7";
     "OSC" "OSC 7 refuses a URL that is not file:" b"\x1b]7;http://host/tmp\x07" => cwd, "none", "ghostty osc/7";
     "OSC" "OSC 8 links the text between its marks" b"\x1b]8;;https://e.x\x1b\\L\x1b]8;;\x1b\\M" => link, "Some(\"https://e.x\") None", "osc8";
     "OSC" "OSC 133 A B C D;2 marks a finished command" b"\x1b]133;A\x07\x1b]133;B\x07\x1b]133;C\x07\x1b]133;D;2\x07" => marks, "Finished exit Some(2), 1 finished, 1 prompts", "osc133";
     "OSC" "OSC 0 sets the title, not the screen" b"\x1b]0;title\x07x" => screen, "x|||", "ghostty osc/0";
     "OSC" "OSC 11 and 12 set the background and cursor colours" b"\x1b]11;rgb:12/34/56\x07\x1b]12;#abcdef\x07" => osc_colours, "cursor abcdef, background 123456", "xterm OSC";
+    "OSC" "OSC 10 sets the foreground" b"\x1b]10;rgb:01/02/03\x07X" => cell, "010203 on default-bg", "ghostty osc/1x";
+    "OSC" "OSC 110 resets the foreground" b"\x1b]10;rgb:01/02/03\x07\x1b]110\x07X" => cell, "default-fg on default-bg", "ghostty osc/11x";
+    "OSC" "OSC 111 and 112 reset the background and cursor" b"\x1b]11;rgb:12/34/56\x07\x1b]12;#abcdef\x07\x1b]111\x07\x1b]112\x07" => osc_colours, "cursor none, background none", "ghostty osc/11x";
+    "OSC" "OSC 104 resets a palette slot" b"\x1b]4;1;rgb:01/02/03\x07\x1b]104;1\x07\x1b[31mX" => cell, "ff8a8a on default-bg", "ghostty osc/104";
+    "OSC" "OSC 104 with no slot resets every slot" b"\x1b]4;1;rgb:01/02/03\x07\x1b]104\x07\x1b[31mX" => cell, "ff8a8a on default-bg", "ghostty osc/104";
+    "OSC" "an OSC 10 query is not answered" b"\x1b]10;?\x07" => replies, "none", "threat T3";
+    "OSC" "OSC 52 writes are counted" b"\x1b]52;c;aGk=\x07" => clipboard, "1 writes", "ghostty osc/52";
+    "OSC" "an OSC 52 read is not answered" b"\x1b]52;c;?\x07" => replies, "none", "threat T3";
+    "OSC" "OSC 9 is a notification" b"\x1b]9;done\x07" => notice, "Some(Notified), toast done", "ghostty osc/9";
+    "OSC" "OSC 9;4 is progress, not a notification" b"\x1b]9;4;1;100\x07" => progress, "state 1, 100%, None, toast none", "ghostty osc/conemu";
+    "OSC" "OSC 777 notify is a toast, not an agent signal" b"\x1b]777;notify;Build;done\x07" => notice, "None, toast Build: done", "pinfold 0051-needs-you-inbox-and-alerts.md";
+    "OSC" "OSC 7501 blocked is an agent waiting" b"\x1b]7501;state=blocked:app=codex\x07" => notice, "Some(Blocked), toast none", "pinfold 0046-agent-panes-read-needs-you-from-output.md";
+    "OSC" "OSC 7501 working is an agent running" b"\x1b]7501;state=working\x07" => notice, "Some(Working), toast none", "pinfold 0046-agent-panes-read-needs-you-from-output.md";
     "Modes" "DECTCEM hides the cursor" b"\x1b[?25l" => cursor, "hidden", "xterm DECTCEM";
     "Modes" "DECOM counts rows from the region" b"\x1b[2;3r\x1b[?6h\x1b[1;1H" => cursor, "1,0", "vttest 1";
     "Modes" "DECCKM and 2004" b"\x1b[?1h\x1b[?2004h" => modes, "mouse Off Legacy, paste true, app-cursor true, alt-scroll false", "xterm DECSET";
@@ -261,6 +392,9 @@ const CASES: &[Case] = &cases! {
     "Modes" "1003 with 1005 reports motion as UTF-8" b"\x1b[?1003h\x1b[?1005h" => modes, "mouse Motion Utf8, paste false, app-cursor false, alt-scroll false", "xterm Mouse Tracking";
     "Modes" "1007 reset stops the wheel sending arrows" b"\x1b[?1049h\x1b[?1007l" => modes, "mouse Off Legacy, paste false, app-cursor false, alt-scroll false", "xterm Alt and Meta Keys";
     "Modes" "2026 holds output until the update ends" b"\x1b[?2026hX" => ended_sync, "held \"|||\", then \"X|||\"", "sync";
+    "Modes" "DECRQM says focus mode 1004 is set" b"\x1b[?1004h\x1b[?1004$p" => replies, "ESC[?1004;1$y", "xterm DECRQM";
+    "Modes" "the kitty keyboard query gets its flags" b"\x1b[?u" => replies, "ESC[?0u", "kitty Detection of support for this protocol", gap 539;
+    "Modes" "a kitty keyboard push sets its flags" b"\x1b[>1u\x1b[?u" => replies, "ESC[?1u", "kitty Progressive enhancement", gap 539;
     "Hostile" "a parameter past u16 clamps" b"\x1b[3;3H\x1b[99999999999999999999A" => cursor, "0,2", "vt100";
     "Hostile" "REP of 65535 writes 65535 more" b"a\x1b[65535b" => screen, "aaaaaaaaaa|aaaaaaaaaa|aaaaaaaaaa|aaaaaa", "ghostty csi/rep";
     "Hostile" "invalid UTF-8 shows U+FFFD" b"\xffa" => screen, "\u{fffd}a|||", "unicode 3.9 U+FFFD Substitution";
@@ -268,9 +402,14 @@ const CASES: &[Case] = &cases! {
     "Hostile" "an inverted scroll region is ignored" b"a\r\nb\r\nc\r\nd\x1b[3;2r\r\ne" => screen, "b|c|d|e", "ghostty csi/decstbm";
     "Hostile" "a DCS string shows nothing" b"\x1bPq#0;2;0;0;0~-\x1b\\ok" => screen, "ok|||", "vt100";
     "Hostile" "a resize to 0 x 0 clamps to 1 x 2" b"abc" => shrink_to_nothing, "(1, 2) c", "pinfold 0006-vt-engine.md";
+    "Hostile" "an OSC string past MAX_SEQUENCE is dropped, not the text after" &LONG_OSC => screen_cwd, "ok||| cwd none", "threat T3";
+    "Hostile" "an update past MAX_HELD shows without its end" &LONG_SYNC => screen, "xxxxxxxxxx|xxxxxxxxxx|xxxxxxxxxx|xxxxxx", "sync";
+    "Hostile" "a resize past the maximum clamps to 1024 x 1024" b"abc" => grow_huge, "(1024, 1024) abc", "pinfold 0006-vt-engine.md";
+    "Hostile" "a huge resize and back keeps the text" b"abc" => grow_huge_and_back, "abc|||", "pinfold 0006-vt-engine.md";
 };
 
-/// Text as itself, ESC by name, and other controls and invalid UTF-8 as escapes.
+/// Text as itself, ESC by name, and other controls, ZWJ, variation selectors and invalid
+/// UTF-8 as escapes.
 fn bytes_shown(bytes: &[u8]) -> String {
     let mut shown = String::new();
     for chunk in bytes.utf8_chunks() {
@@ -278,11 +417,31 @@ fn bytes_shown(bytes: &[u8]) -> String {
             match character {
                 '\x1b' => shown += "ESC",
                 c if c.is_control() => shown.extend(c.escape_default()),
+                // Invisible, so a reader could not tell the cases apart.
+                c @ ('\u{200d}' | '\u{fe00}'..='\u{fe0f}') => shown.extend(c.escape_unicode()),
                 c => shown.push(c),
             }
         }
         for byte in chunk.invalid() {
             let _ = write!(shown, "\\x{byte:02x}");
+        }
+    }
+    counted(&shown)
+}
+
+/// Runs of more than 16 of a character as the character and its count, so filler stays short.
+fn counted(text: &str) -> String {
+    let mut shown = String::new();
+    let mut characters = text.chars().peekable();
+    while let Some(character) = characters.next() {
+        let mut run = 1;
+        while characters.next_if_eq(&character).is_some() {
+            run += 1;
+        }
+        if run > 16 {
+            let _ = write!(shown, "{character}×{run}");
+        } else {
+            shown.extend(std::iter::repeat_n(character, run));
         }
     }
     shown
@@ -293,6 +452,7 @@ fn reference(key: &str) -> Option<String> {
     let (_, base) = REFERENCES.iter().find(|(name, _)| *name == source)?;
     Some(match source {
         "ghostty" => format!("[Ghostty {page}]({base}{page})"),
+        "vt510" => format!("[VT510 {page}]({base}{page}.html)"),
         "pinfold" => format!("[{}]({base}{page})", &page[..8]),
         _ if page.is_empty() => format!("[{source}]({base})"),
         _ => format!("[{source}]({base}): {page}"),
@@ -314,7 +474,10 @@ fn matrix() {
     let mut rows = String::new();
     for case in CASES {
         let mut engine = AlacrittyEngine::new(4, 10);
-        engine.feed(case.bytes, &mut Vec::new());
+        engine.set_toasts(true);
+        let mut replies = Vec::new();
+        engine.feed(case.bytes, &mut replies);
+        REPLIES.set(replies);
         let shown = (case.observe)(&mut engine);
         let status = match (shown == case.expected, case.gap) {
             (true, None) => {

@@ -16,6 +16,11 @@ The patch does what history outside the grid needs (ADR-0006, #24):
   grids at 80 columns. Freed pages still count on macOS, so the peak stayed in the footprint.
 - `CSI 3J` no longer depends on the grid holding history. The guard would otherwise skip
   the clear, and a shell's `clear` would leave its rows in the store.
+- The alternate screen holds one cell while it is not shown, and is made at the pane's size
+  when it is entered, which clears it anyway. Stock keeps a second screen of cells for every
+  pane and grows it on each resize, about 0.6 MB live across 8 panes beside a 1920x1080
+  window (#547). One change: a DECRC on a re-entered alternate screen with no DECSC there goes
+  to the origin, not to a cursor saved during an earlier visit.
 
 It also fixes VT bugs that `crates/pinfold-core/tests/vt_conformance.rs` found, each marked
 with a `PinFold #` comment:
