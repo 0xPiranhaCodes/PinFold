@@ -425,4 +425,4 @@ snapshot and spill-file rules are in the Security design section of
 | M3         | Scopes, approvals, protected panes, newline splitting, redaction, audit log, sandbox, API fuzzing  |
 | M4         | Filename and markdown sanitizing, hardened git invocation, tool size and time caps                 |
 | M5         | Workspace trust, encrypted spill files, snapshot redaction, signed and notarized releases          |
-| Before 1.0 | External penetration test focused on the agent API and escape-sequence handling                    |
+| Before 1.1 | External penetration test focused on the agent API and escape-sequence handling, after 1.0.0 ([ADR-0056](../adr/0056-1.0-ships-before-the-external-penetration-test.md))                    |
