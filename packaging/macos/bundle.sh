@@ -10,19 +10,20 @@ window=$3
 app=$4/PinFold.app
 identity=${5:--}
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
-# Apple reads at most three integers in each key: CFBundleVersion is 1.2.(300+N) for 1.2.3-beta.N, 1.2.399 for 1.2.3.
+# Apple reads at most three integers in each key: CFBundleVersion is 1.2.(300+N) for 1.2.3-beta.N,
+# 1.2.(390+N) for 1.2.3-rc.N and 1.2.399 for 1.2.3, so each sorts above the one before.
 short=${version%%-*}
 case $version in
-  "$short") beta=99 ;;
-  "$short"-beta.99) beta= ;;
-  "$short"-beta.[1-9] | "$short"-beta.[1-9][0-9]) beta=${version#"$short"-beta.} ;;
-  *) beta= ;;
+  "$short") pre=99 ;;
+  "$short"-beta.[1-9] | "$short"-beta.[1-8][0-9]) pre=${version#"$short"-beta.} ;;
+  "$short"-rc.[1-8]) pre=$((90 + ${version#"$short"-rc.})) ;;
+  *) pre= ;;
 esac
-if [ -z "$beta" ] || ! printf '%s\n' "$short" | grep -Eqx '(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'; then
-  echo "version $version is not MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-beta.N, N from 1 to 98" >&2
+if [ -z "$pre" ] || ! printf '%s\n' "$short" | grep -Eqx '(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'; then
+  echo "version $version is not MAJOR.MINOR.PATCH, -beta.N with N from 1 to 89, or -rc.N with N from 1 to 8" >&2
   exit 1
 fi
-build=${short%.*}.$((${short##*.} * 100 + beta))
+build=${short%.*}.$((${short##*.} * 100 + pre))
 
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
