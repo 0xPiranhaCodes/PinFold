@@ -225,6 +225,43 @@ fn ended_sync(engine: &mut AlacrittyEngine) -> String {
     format!("held {held:?}, then {:?}", screen(engine))
 }
 
+fn screen_cwd(engine: &mut AlacrittyEngine) -> String {
+    format!("{} cwd {}", screen(engine), cwd(engine))
+}
+
+fn grow_huge(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(u16::MAX, u16::MAX);
+    format!("{:?} {}", engine.size(), engine.line_text(0))
+}
+
+fn grow_huge_and_back(engine: &mut AlacrittyEngine) -> String {
+    engine.resize(u16::MAX, u16::MAX);
+    engine.resize(4, 10);
+    screen(engine)
+}
+
+/// `N` bytes of `fill`, starting with `head` and ending with `tail`.
+const fn filled<const N: usize>(head: &[u8], fill: u8, tail: &[u8]) -> [u8; N] {
+    let mut bytes = [fill; N];
+    let mut index = 0;
+    while index < head.len() {
+        bytes[index] = head[index];
+        index += 1;
+    }
+    let mut index = 0;
+    while index < tail.len() {
+        bytes[N - tail.len() + index] = tail[index];
+        index += 1;
+    }
+    bytes
+}
+
+/// An OSC 7 path past `MAX_SEQUENCE`, then text.
+static LONG_OSC: [u8; pinfold_core::vt::MAX_SEQUENCE + 20] =
+    filled(b"\x1b]7;file://h/", b'a', b"\x07ok");
+/// A synchronized update holding more than `MAX_HELD`, never ended.
+static LONG_SYNC: [u8; pinfold_core::vt::MAX_HELD + 20] = filled(b"\x1b[?2026h", b'x', b"");
+
 #[rustfmt::skip]
 const CASES: &[Case] = &cases! {
     "Cursor" "CUP moves to row;column" b"\x1b[2;3H" => cursor, "1,2", "ghostty csi/cup";
@@ -365,6 +402,10 @@ const CASES: &[Case] = &cases! {
     "Hostile" "an inverted scroll region is ignored" b"a\r\nb\r\nc\r\nd\x1b[3;2r\r\ne" => screen, "b|c|d|e", "ghostty csi/decstbm";
     "Hostile" "a DCS string shows nothing" b"\x1bPq#0;2;0;0;0~-\x1b\\ok" => screen, "ok|||", "vt100";
     "Hostile" "a resize to 0 x 0 clamps to 1 x 2" b"abc" => shrink_to_nothing, "(1, 2) c", "pinfold 0006-vt-engine.md";
+    "Hostile" "an OSC string past MAX_SEQUENCE is dropped, not the text after" &LONG_OSC => screen_cwd, "ok||| cwd none", "threat T3";
+    "Hostile" "an update past MAX_HELD shows without its end" &LONG_SYNC => screen, "xxxxxxxxxx|xxxxxxxxxx|xxxxxxxxxx|xxxxxx", "sync";
+    "Hostile" "a resize past the maximum clamps to 1024 x 1024" b"abc" => grow_huge, "(1024, 1024) abc", "pinfold 0006-vt-engine.md";
+    "Hostile" "a huge resize and back keeps the text" b"abc" => grow_huge_and_back, "abc|||", "pinfold 0006-vt-engine.md";
 };
 
 /// Text as itself, ESC by name, and other controls, ZWJ, variation selectors and invalid
@@ -383,6 +424,24 @@ fn bytes_shown(bytes: &[u8]) -> String {
         }
         for byte in chunk.invalid() {
             let _ = write!(shown, "\\x{byte:02x}");
+        }
+    }
+    counted(&shown)
+}
+
+/// Runs of more than 16 of a character as the character and its count, so filler stays short.
+fn counted(text: &str) -> String {
+    let mut shown = String::new();
+    let mut characters = text.chars().peekable();
+    while let Some(character) = characters.next() {
+        let mut run = 1;
+        while characters.next_if_eq(&character).is_some() {
+            run += 1;
+        }
+        if run > 16 {
+            let _ = write!(shown, "{character}×{run}");
+        } else {
+            shown.extend(std::iter::repeat_n(character, run));
         }
     }
     shown
