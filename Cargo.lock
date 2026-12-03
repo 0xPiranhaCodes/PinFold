@@ -1464,6 +1464,7 @@ dependencies = [
 name = "pinfold-sys"
 version = "1.0.0-rc.1"
 dependencies = [
+ "block2 0.6.2",
  "copypasta",
  "libc",
  "objc2 0.6.5",
