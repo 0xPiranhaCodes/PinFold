@@ -315,3 +315,10 @@ footer { color: var(--faint); font-size: 13px; display: flex; gap: 16px; flex-wr
   .config-hero { padding: 24px 18px 28px; }
   .config-content .table-wrap { border-left: 0; border-right: 0; border-radius: 0; }
 }
+
+/* the release's facts in the install card: a label column and a value column */
+.spec { margin: 0 0 16px; display: grid; gap: 8px; font-size: 13px; }
+.spec div { display: grid; grid-template-columns: 76px 1fr; gap: 12px; }
+.spec dt { color: var(--muted); }
+.spec dd { margin: 0; color: var(--text); }
+@media (min-width: 900px) { .grid3.install { grid-template-columns: 3fr 2fr 2fr; } }
