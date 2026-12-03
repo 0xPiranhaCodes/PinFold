@@ -50,8 +50,9 @@ where they give one. `pinfold-render` reaches Metal only through `pinfold-sys`.
 
 The app's version comes from the workspace `Cargo.toml`. Apple reads at most three integers in
 `CFBundleShortVersionString` and `CFBundleVersion`, so for `0.1.0-beta.1` the first is `0.1.0`
-and the second `0.1.1`: `1.2.(300+N)` for `1.2.3-beta.N` and `1.2.399` for `1.2.3`, so each beta
-and then the release sorts above the last. The About panel shows the full version in its
+and the second `0.1.1`: `1.2.(300+N)` for `1.2.3-beta.N` (N up to 89), `1.2.(390+N)` for
+`1.2.3-rc.N` (N up to 8) and `1.2.399` for `1.2.3`, so each beta, then each release candidate,
+then the release sorts above the last. The About panel shows the full version in its
 copyright line. `bundle.sh` refuses any other version form.
 
 `pinfold`, `pinfold-core` and `pinfold-window` must sit in one directory: the launcher and the

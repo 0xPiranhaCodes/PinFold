@@ -1,14 +1,15 @@
-# Known issues in the macOS beta
+# Known issues in the 1.0.0 release candidate
 
-What testers of `0.1.0-beta.5` should know before reporting a bug. A report about any of these is
+What testers of `1.0.0-rc.1` should know before reporting a bug. A report about any of these is
 still welcome if it adds a case not listed here. Report bugs with the
 [beta bug form](https://github.com/0xPiranhaCodes/pinfold.sh/issues/new?template=beta-bug.yml).
 
 ## Platforms
 
-- **macOS only.** Linux builds and CI tests exist, but the beta is for macOS, and Linux desktop
-  checks wait for v0.1 ([ADR-0031](../adr/0031-macos-beta-first.md),
-  [#47](https://github.com/0xPiranhaCodes/pinfold.sh/issues/47)).
+- **Linux input on real desktops is not yet checked.** 1.0.0 is for macOS and Linux, and the
+  Linux tarballs pass CI, but typing, IME and the clipboard have not yet been tried on a real X11
+  or Wayland desktop. That check blocks 1.0.0
+  ([#47](https://github.com/0xPiranhaCodes/pinfold.sh/issues/47)).
 - **macOS 10.13.4 or later on Intel, macOS 11 or later on Apple Silicon.** That is the oldest
   macOS with every system call PinFold makes, and macOS refuses to open the app on anything
   older. But the automated tests run only on macOS 26.6 on Apple Silicon and on Intel, and the
@@ -109,11 +110,12 @@ still welcome if it adds a case not listed here. Report bugs with the
 Rewind ([how to use it](../rewind/README.md), [#442](https://github.com/0xPiranhaCodes/pinfold.sh/issues/442))
 is new in this beta.
 
-- **The core keeps about 1 MB after many agent launches, with rewind on or off.** After 64
-  launches it holds 1.0 to 1.3 MB more than with 8 agent panes alone, within its own 5 MB budget
-  until this is fixed. Nothing leaks: the live heap grows only about 77 KB, mostly the audit
-  log, and the rest is freed pages that macOS's allocator keeps. [ADR-0054](../adr/0054-core-runs-with-space-efficient-malloc-on-macos.md)
-  proposes a fix ([#476](https://github.com/0xPiranhaCodes/pinfold.sh/issues/476)).
+- **The fix for the core's memory after many agent launches is measured on unsigned builds
+  only.** On macOS the core now runs with `MallocSpaceEfficient=1`
+  ([ADR-0054](../adr/0054-core-runs-with-space-efficient-malloc-on-macos.md)), which brings it
+  back under 4 MB after 64 launches in a `cargo` build. Whether the signed app gets the same
+  saving is checked on this release candidate
+  ([#562](https://github.com/0xPiranhaCodes/pinfold.sh/issues/562)).
 - **The checkpoint time targets are not yet met on a measured quiet host.** On the Linux kernel
   tree a first take should finish within 10 s and an unchanged one within 1 s. On a loaded host
   `docs/spikes/rewind/measure.sh --real` measured medians of 10.51 s and 16.70 s for a first
@@ -161,6 +163,10 @@ the appearance in System Settings switches the theme
 versions are not yet checked, and an OSC 11 background staying translucent under
 `background_opacity` below 1 is still tested only by reading pixels back from the GPU. The
 [manual checks](manual-checks.md) cover them.
+
+Liquid Glass ([ADR-0055](../adr/0055-liquid-glass-is-a-property-of-a-theme.md)) is new in this
+release candidate: on macOS 26 or later the `PN_` themes draw macOS glass behind the panes. It is
+checked by reading back captures over test backdrops, not yet by eye on an installed build.
 
 ## Builds from source
 
