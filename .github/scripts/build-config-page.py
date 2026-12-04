@@ -214,6 +214,34 @@ def toc(headings: list[tuple[int, str, str]]) -> str:
     )
 
 
+DOCS_NAV = [("configuration.html", "Configuration"), ("api.html", "Agent API"), ("rewind.html", "Rewind"),
+            ("threat-model.html", "Threat model"), ("known-issues.html", "Known issues")]
+
+
+def site_header(current: str) -> str:
+    """The home page's navigation, with the docs as its links and the current page marked."""
+    mark = ' aria-current="page"'
+    links = "".join(
+        f'<li><a href="{href}"{mark if href == current else ""}>{label}</a></li>' for href, label in DOCS_NAV
+    )
+    return f"""<header class="nav">
+  <div class="container nav-row">
+    <a class="brand" href="index.html" aria-label="PinFold home"><img src="img/icon-32.png" width="28" height="28" alt=""><span>PinFold</span></a>
+    <nav aria-label="Docs"><ul class="nav-links">{links}</ul></nav>
+    <div class="nav-cta"><a class="link-quiet" href="{REPO}">GitHub</a><a class="btn btn-small" href="{REPO}/releases/latest/download/PinFold.dmg">Download</a></div>
+  </div>
+</header>"""
+
+
+def site_footer(source: str) -> str:
+    return f"""<footer class="footer doc-footer">
+  <div class="container footer-legal">
+    <span>Generated from <a href="{REPO}/blob/main/{html.escape(source, quote=True)}">{html.escape(source)}</a>. PinFold is a <a href="https://github.com/Rabbit-Creators">Rabbit Creators</a> project.</span>
+    <span><a href="index.html">Home</a> · <a href="{REPO}">Source</a></span>
+  </div>
+</footer>"""
+
+
 def page(markdown: str) -> str:
     renderer = Renderer()
     article = renderer.render(markdown)
@@ -222,43 +250,37 @@ def page(markdown: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0B0D11">
+<meta name="theme-color" content="#291B39">
 <meta name="description" content="The complete PinFold configuration reference: every key, default, theme, shortcut and path.">
 <link rel="canonical" href="https://pinfold.rabbitcreator.com/configuration.html">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="docs.css">
 <title>Configuration — PinFold</title>
 <script src="configuration.js" defer></script>
 </head>
-<body class="config-page">
+<body class="doc-page">
 <a class="skip" href="#configuration">Skip to configuration</a>
-<div class="config-wrap">
-  <header class="window config-window">
-    <nav class="titlebar" aria-label="Site">
-      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-      <ul class="tabs"><li><a href="index.html">~/pinfold.sh</a></li><li><a href="#configuration" aria-current="page">configuration.md</a></li></ul>
-      <span class="title">PinFold · config</span>
-    </nav>
-    <div class="config-hero">
-      <p class="eyebrow"><span class="dot"></span> full reference · generated from docs/configuration.md</p>
-      <h1>Configure <em>PinFold</em>.</h1>
-      <p class="lede">One TOML file, every key optional, applied on save.</p>
-      <div class="config-path" aria-label="Configuration directories"><span>~/.config/pinfold/</span><b>pinfold.toml</b><span class="path-branch">└─ themes/</span></div>
-    </div>
+{site_header("configuration.html")}
+<div class="doc-wrap">
+  <header class="doc-hero">
+    <p class="doc-crumb"><a href="index.html">PinFold</a> / Docs</p>
+    <h1>Configuration</h1>
+    <p class="lede">One TOML file, every key optional, applied on save: <code>~/.config/pinfold/pinfold.toml</code>, with themes beside it in <code>themes/</code>.</p>
   </header>
   <div class="config-layout">
     <aside class="config-sidebar" aria-label="Configuration navigation">
       <div class="filter-box">
-        <label for="key-filter">filter configuration keys</label>
+        <label for="key-filter">Filter configuration keys</label>
         <input id="key-filter" type="search" placeholder="font, api, theme…" autocomplete="off" aria-controls="configuration-keys" disabled>
         <p id="filter-status" aria-live="polite">JavaScript optional; the full reference is shown.</p>
       </div>
-      <nav aria-label="On this page"><p class="toc-label">on this page</p><ol>{toc(renderer.headings)}</ol></nav>
+      <nav aria-label="On this page"><p class="toc-label">On this page</p><ol>{toc(renderer.headings)}</ol></nav>
     </aside>
     <main id="configuration" class="config-content">{article}</main>
   </div>
-  <footer><span>PinFold configuration · generated from the repository's single source of truth</span><span><a href="index.html">home</a> · <a href="{REPO}">source</a></span></footer>
 </div>
+{site_footer("docs/configuration.md")}
 </body>
 </html>
 """
@@ -270,38 +292,38 @@ def doc_page(markdown: str, source: str) -> str:
     renderer = Renderer(PurePosixPath(source))
     renderer.first_table = False
     article = renderer.render(markdown)
-    tab, esc = PurePosixPath(source).name, html.escape
+    esc = html.escape
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0B0D11">
+<meta name="theme-color" content="#291B39">
 <meta name="description" content="{esc(description, quote=True)}">
 <link rel="canonical" href="https://pinfold.rabbitcreator.com/{output}">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="docs.css">
 <title>{esc(title)} — PinFold</title>
 <script src="configuration.js" defer></script>
 </head>
-<body class="config-page">
+<body class="doc-page">
 <a class="skip" href="#doc">Skip to {esc(title.lower())}</a>
-<div class="config-wrap">
-  <header class="window config-window">
-    <nav class="titlebar" aria-label="Site">
-      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-      <ul class="tabs"><li><a href="index.html">~/pinfold.sh</a></li><li><a href="#doc" aria-current="page">{esc(tab)}</a></li></ul>
-      <span class="title">PinFold · {esc(title.lower())}</span>
-    </nav>
+{site_header(output)}
+<div class="doc-wrap">
+  <header class="doc-hero">
+    <p class="doc-crumb"><a href="index.html">PinFold</a> / Docs</p>
+    <h1>{esc(title)}</h1>
+    <p class="lede">{esc(description)}</p>
   </header>
   <div class="config-layout">
     <aside class="config-sidebar" aria-label="{esc(title, quote=True)} navigation">
-      <nav aria-label="On this page"><p class="toc-label">on this page</p><ol>{toc(renderer.headings)}</ol></nav>
+      <nav aria-label="On this page"><p class="toc-label">On this page</p><ol>{toc(renderer.headings)}</ol></nav>
     </aside>
     <main id="doc" class="config-content">{article}</main>
   </div>
-  <footer><span>Generated from <a href="{REPO}/blob/main/{source}">{esc(source)}</a></span><span><a href="index.html">home</a> · <a href="configuration.html">configuration</a> · <a href="{REPO}">source</a></span></footer>
 </div>
+{site_footer(source)}
 </body>
 </html>
 """
