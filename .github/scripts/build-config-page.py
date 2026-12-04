@@ -224,7 +224,7 @@ def page(markdown: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B0D11">
 <meta name="description" content="The complete PinFold configuration reference: every key, default, theme, shortcut and path.">
-<link rel="canonical" href="https://0xpiranhacodes.github.io/pinfold.sh/configuration.html">
+<link rel="canonical" href="https://pinfold.rabbitcreator.com/configuration.html">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="stylesheet" href="style.css">
 <title>Configuration — PinFold</title>
@@ -278,7 +278,7 @@ def doc_page(markdown: str, source: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B0D11">
 <meta name="description" content="{esc(description, quote=True)}">
-<link rel="canonical" href="https://0xpiranhacodes.github.io/pinfold.sh/{output}">
+<link rel="canonical" href="https://pinfold.rabbitcreator.com/{output}">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="stylesheet" href="style.css">
 <title>{esc(title)} — PinFold</title>
