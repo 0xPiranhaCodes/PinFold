@@ -60,7 +60,8 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/28px
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; }
+h1, h2 { letter-spacing: -0.01em; }
 h3 { font-size: 22px; line-height: 28px; }
 code, kbd, pre { font-family: var(--mono); font-size: 0.875em; }
 code { background: var(--surface); padding: 1px 6px; border-radius: 4px; }
@@ -114,7 +115,6 @@ p { margin: 0; }
 /* Sections */
 .section { padding: 96px 0; }
 .section-alt { background: var(--surface); }
-.kicker { color: var(--link); font-size: 14px; font-weight: 600; margin-bottom: 12px; }
 .section h2, .final h2 { font-size: 40px; line-height: 46px; max-width: 22em; }
 .section-lede { font-size: 19px; line-height: 30px; color: var(--muted); margin-top: 16px; max-width: 40em; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px; }
@@ -124,7 +124,19 @@ p { margin: 0; }
 .card p { color: var(--muted); }
 .more { display: flex; gap: 32px; margin-top: 32px; }
 
-/* Feature rows alternate sides. */
+/* The three reasons: unboxed columns on a hairline, so they read apart from the cards below. */
+.points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 48px; }
+.points article { border-top: 1px solid var(--line); padding-top: 24px; }
+.points h3 { margin-bottom: 12px; }
+.points p { color: var(--muted); }
+
+/* Feature rows alternate sides; the last two sit as a pair. */
+.feature-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 80px; }
+.feature-pair-item { display: flex; flex-direction: column; gap: 28px; }
+.feature-pair-item .feature-text { flex: 1; }
+.feature-pair-item .feature-text > p { color: var(--muted); }
+.feature-pair-item h3 { font-size: 28px; line-height: 34px; margin-bottom: 16px; }
+.feature-pair-item p + p { margin-top: 16px; }
 .feature { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center; margin-top: 80px; }
 .feature-flip .feature-text { order: 2; }
 .feature-text h3 { font-size: 28px; line-height: 34px; margin-bottom: 16px; }
@@ -133,7 +145,9 @@ p { margin: 0; }
 .feature-text .note { font-size: 15px; line-height: 24px; }
 .ticks { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; }
 .ticks li { padding-left: 28px; position: relative; }
-.ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--done); font-family: var(--mono); }
+.ticks li::before { content: ""; position: absolute; left: 4px; top: 13px; width: 12px; height: 2px; background: var(--muted); opacity: .5; }
+/* Grid items shrink below their pre blocks' width; the blocks scroll inside instead. */
+.hero-grid > *, .feature > *, .feature-pair > *, .final-grid > * { min-width: 0; }
 .feature-media { margin: 0; }
 .feature-media img { border-radius: 8px; box-shadow: 0 12px 40px rgba(41, 27, 57, 0.18); }
 .timeline { background: #121212; color: #E2E5EA; border-radius: 8px; padding: 28px; box-shadow: 0 12px 40px rgba(41, 27, 57, 0.18); overflow-x: auto; }
@@ -202,7 +216,7 @@ tr:last-child td { border-bottom: 0; }
   .hero-grid, .feature, .final-grid { grid-template-columns: 1fr; gap: 40px; }
   .feature-flip .feature-text { order: 0; }
   .hero h1 { font-size: 40px; line-height: 46px; }
-  .cards, .stats { grid-template-columns: 1fr; }
+  .cards, .stats, .points, .feature-pair { grid-template-columns: 1fr; }
   .trust-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .final-mark { display: none; }

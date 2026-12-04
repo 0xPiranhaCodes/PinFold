@@ -53,7 +53,7 @@
   <div class="container hero-grid">
     <div class="hero-copy">
       <p class="endorse"><img src="img/rabbit-creators-64.png" width="20" height="20" alt=""> A Rabbit Creators project · free and open source</p>
-      <h1 id="hero-h">Run your coding agents side by side. Know the moment one needs you.</h1>
+      <h1 id="hero-h">Run your coding agents side by side. Know the moment one needs you</h1>
       <p class="lede">PinFold is a terminal for macOS built for Claude Code, Codex and every agent you run in a shell. Each pane says whether its agent is running, done, failed or waiting on you, so no agent sits stuck while you work in another tab.</p>
       <div class="cta">
         <a class="btn" href="https://github.com/Rabbit-Creators/PinFold/releases/latest/download/PinFold.dmg">Download for macOS</a>
@@ -78,19 +78,18 @@
 
 <section class="section" aria-labelledby="why-h">
   <div class="container">
-    <p class="kicker">Why PinFold</p>
     <h2 id="why-h">Agents wait for you more often than you notice</h2>
     <p class="section-lede">An agent asks for approval in a tab you are not watching, a fake prompt hides in its output, or the window crashes and takes an hour of work with it. PinFold is built around those three moments.</p>
-    <div class="cards">
-      <article class="card">
+    <div class="points">
+      <article>
         <h3>See who is waiting</h3>
         <p>A pane that needs you turns amber on its tab, in the title bar and on the Dock. A macOS notification takes you straight to it, and the inbox lists every agent that is waiting, first.</p>
       </article>
-      <article class="card">
+      <article>
         <h3>Approve with confidence</h3>
         <p>PinFold draws its own prompts outside the terminal text. Anything a program prints stays in its pane, so it can never pass itself off as an approval from PinFold.</p>
       </article>
-      <article class="card">
+      <article>
         <h3>Keep long runs alive</h3>
         <p>A small background process owns your shells. If the window crashes or you close it, your agents keep working, and opening PinFold brings the session back.</p>
       </article>
@@ -100,7 +99,6 @@
 
 <section class="section section-alt" id="features" aria-labelledby="features-h">
   <div class="container">
-    <p class="kicker">Features</p>
     <h2 id="features-h">Everything you need to supervise agents, in one window</h2>
 
     <div class="feature">
@@ -164,7 +162,8 @@
       </div>
     </div>
 
-    <div class="feature feature-flip">
+    <div class="feature-pair">
+    <div class="feature-pair-item">
       <div class="feature-text">
         <h3>Rewind an agent's changes</h3>
         <p>PinFold takes a checkpoint of your project when an agent starts. Review everything it changed since, then undo one file or all of them, each restore behind PinFold's own prompt.</p>
@@ -180,7 +179,7 @@ restore 1 · delete 1 the agent added
       </div>
     </div>
 
-    <div class="feature">
+    <div class="feature-pair-item">
       <div class="feature-text">
         <h3>Give agents a smaller room</h3>
         <p>Run an agent from a sandboxed profile and it cannot write outside its project and temporary folders, read <code>~/.ssh</code> or common credential stores like <code>~/.aws</code>, or see secret-looking environment variables you did not pass to it.</p>
@@ -196,12 +195,12 @@ keep_env = ["ANTHROPIC_API_KEY"]
 <span class="dim">$</span> pinfold agent claude</pre>
       </div>
     </div>
+    </div>
   </div>
 </section>
 
 <section class="section" id="memory" aria-labelledby="memory-h">
   <div class="container">
-    <p class="kicker">Performance</p>
     <h2 id="memory-h">Light enough to leave open all day</h2>
     <p class="section-lede">Every part of PinFold has a memory budget, and a change that breaks one fails CI. These are measurements from the 1.0.0 code on an M1 Pro, not targets.</p>
     <div class="stats">
@@ -239,7 +238,6 @@ keep_env = ["ANTHROPIC_API_KEY"]
 
 <section class="section section-alt" aria-labelledby="home-h">
   <div class="container">
-    <p class="kicker">Familiar</p>
     <h2 id="home-h">Feels like home on day one</h2>
     <div class="cards">
       <article class="card">
@@ -261,7 +259,6 @@ keep_env = ["ANTHROPIC_API_KEY"]
 
 <section class="section" id="trust" aria-labelledby="trust-h">
   <div class="container">
-    <p class="kicker">Security and open source</p>
     <h2 id="trust-h">Open, signed and honest about its limits</h2>
     <div class="trust-grid">
       <div><h3>Open source</h3><p>Every line is on GitHub under MIT or Apache-2.0. Read it, build it, change it.</p></div>
@@ -274,7 +271,6 @@ keep_env = ["ANTHROPIC_API_KEY"]
 
 <section class="section section-alt" id="faq" aria-labelledby="faq-h">
   <div class="container faq">
-    <p class="kicker">FAQ</p>
     <h2 id="faq-h">Questions, answered</h2>
     <details>
       <summary>Is PinFold free?</summary>
