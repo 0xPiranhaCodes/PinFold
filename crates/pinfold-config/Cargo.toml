@@ -11,8 +11,8 @@ publish.workspace = true
 
 [dependencies]
 libc = "0.2.191"
-pinfold-proto = { path = "../pinfold-proto", version = "1.0.0-rc.2" }
-pinfold-sys = { path = "../pinfold-sys", version = "1.0.0-rc.2" }
+pinfold-proto = { path = "../pinfold-proto", version = "1.0.0" }
+pinfold-sys = { path = "../pinfold-sys", version = "1.0.0" }
 serde = { version = "1.0.229", default-features = false, features = ["derive"] }
 thiserror = "2.0.21"
 toml = { version = "1.2.1", default-features = false, features = ["parse", "serde", "std"] }
