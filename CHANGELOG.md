@@ -9,6 +9,12 @@ Entries are generated from Conventional Commits with git-cliff
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-04
+
+- Version 1.0.1, a patch release for macOS: the fixes below, nothing else. `bundle.sh` gives it
+  CFBundleVersion 1.0.199. The open 1.0.1 issues that a patch cannot close (#558, #559, #264,
+  #297, #302, #465, #574) moved to 1.1.0.
+
 ### Fixed
 
 - Agent profiles get the `PATH` your shell sets, not launchd's, so an agent opened from the Dock
