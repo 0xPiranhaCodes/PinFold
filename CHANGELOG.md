@@ -9,6 +9,10 @@ Entries are generated from Conventional Commits with git-cliff
 
 ## [Unreleased]
 
+### Changed
+
+- The roadmap marks 1.0.1 shipped; 1.0.1 replaced 1.0.0 as the only release.
+
 ## [1.0.1] - 2026-12-04
 
 - Version 1.0.1, a patch release for macOS: the fixes below, nothing else. `bundle.sh` gives it
