@@ -145,7 +145,7 @@ fn corpus_reports_detection_rates() {
         "550e8400-e29b-41d4-a716-446655440000",
         "drwxr-xr-x  12 user staff 384 Nov  3 10:15 crates",
         "/Users/example/Projects/pinfold/target/debug/pinfold-core",
-        "https://github.com/0xPiranhaCodes/pinfold.sh/issues/102",
+        "https://github.com/Rabbit-Creators/PinFold/issues/102",
         "aGVsbG8= d29ybGQ= Zm9vYmFy",
         "token bucket allows 20 calls per second",
         "checksum = \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"",

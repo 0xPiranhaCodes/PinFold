@@ -12,7 +12,7 @@ hash-chained. Each entry also kept its hashes, and three heap strings: the metho
 and the reason. The ring was capped at 256 KiB of strings and slots, about 1,101 typical entries
 (`reports_typical_capacity`, removed by this ADR). Once the ring filled, the core kept about
 320 KB live: 256 KiB of slots plus malloc's rounding of the three strings
-([#506](https://github.com/0xPiranhaCodes/pinfold.sh/issues/506), from #502's diagnosis). An
+([#506](https://github.com/Rabbit-Creators/PinFold/issues/506), from #502's diagnosis). An
 agent that polls fills it in minutes. The maintainer's rule is no resident memory growth.
 
 Most of that text repeats. The method and scope come from fixed tables. About 110 reasons are

@@ -20,7 +20,7 @@ idle screen each time. All runs are on one Mac with a 5K display, on
 Everything else stayed within about 1 MB, including `Malloc Small` at 12 MiB.
 
 - **Extra drawables, explained later
-  ([#454](https://github.com/0xPiranhaCodes/pinfold.sh/issues/454)).** The window server takes
+  ([#454](https://github.com/Rabbit-Creators/PinFold/issues/454)).** The window server takes
   no frame from a window it is hiding, as during a switch to another Space or behind a locked
   screen, and a frame drawn then blocks until Metal makes one more drawable, which it keeps. The
   window no longer draws while hidden, or while the frame before waits to be shown. What follows

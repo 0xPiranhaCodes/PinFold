@@ -55,7 +55,7 @@ Options:
   -h, --help        Print help. 'pinfold <command> --help' prints a command's help
   -V, --version     Print the version
 
-Docs: https://github.com/0xPiranhaCodes/pinfold.sh#readme
+Docs: https://github.com/Rabbit-Creators/PinFold#readme
 ";
 
 const UP: &str = "\

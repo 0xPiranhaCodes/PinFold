@@ -77,7 +77,7 @@ proposed.
 | **A. Fixed-size records appended in the core as each source already fires, one ring per run; the window draws them as an overlay and jumps the pane or opens the diff viewer; counts go to the inbox; nothing is written to disk (recommended)** | Every source is already parsed in the core: marks, the audit reply, the tracker's transition, the checkpoint's result. 16 bytes an entry, bounded per run and in all. Jumps use stored-row numbers, which already survive eviction and widths. No text is kept, so T2 and T9 do not widen. | A new ring and six entry kinds to keep; the window gains an overlay; a core restart drops the timeline, as it drops the agent. |
 | B. Derive the timeline at read time from the audit ring, the checkpoint store and scrollback | No new records. | Scrollback holds cells, not exit codes or durations: marks are consumed as they pass. The audit ring is shared and evicts across callers. States are kept nowhere. The commands, the main column, cannot be built. |
 | C. A `pinfold replay` tool in its own pane ([ADR-0045](0045-tools-are-programs-in-their-own-pane.md)) reading a new `run.timeline` method | Consistent with the tools; the core only serves records. | A tool is an API caller: it cannot scroll another pane or open the diff viewer in the window, which is the point of selecting an entry, and `audit.read` refuses a caller in a pane. The interactive half must be the window anyway. The CLI half survives as `pinfold ctl timeline`. |
-| D. Record each command's output as a transcript on disk, so evicted output can be replayed | Answers "what did it print", not only "what did it run". | Pane text at rest is T9's asset; ADR-0034 keeps scrollback out of snapshots, and spill files are not built ([#264](https://github.com/0xPiranhaCodes/pinfold.sh/issues/264)). It needs the encryption of ADR-0034 point 3, a new crate, and disk the agent's output sizes. A later ADR, once spill files exist. |
+| D. Record each command's output as a transcript on disk, so evicted output can be replayed | Answers "what did it print", not only "what did it run". | Pane text at rest is T9's asset; ADR-0034 keeps scrollback out of snapshots, and spill files are not built ([#264](https://github.com/Rabbit-Creators/PinFold/issues/264)). It needs the encryption of ADR-0034 point 3, a new crate, and disk the agent's output sizes. A later ADR, once spill files exist. |
 
 ## Decision
 
@@ -85,7 +85,7 @@ Option A, with the maintainer's answers of 2026-11-18 folded in (see "Decisions 
 questions") and the maintainer's rule for this work: no resident memory growth. Option A's ring
 therefore lives in a small file of fixed-size records on disk, not in the core's memory: the core
 keeps only a run's counters, and the window asks for the rows it shows. Tracked in
-[#450](https://github.com/0xPiranhaCodes/pinfold.sh/issues/450).
+[#450](https://github.com/Rabbit-Creators/PinFold/issues/450).
 
 ### 1. Whose timeline
 
@@ -472,7 +472,7 @@ Decided by the coordinator for the maintainer while building slice 2.
   `changed` holds elsewhere; the summary's `changed` stays as it was. An exit take lands after
   its run closed, so the closed file is reopened, checked as a read is, for that one record.
 - **Mem-gate.** Serving API calls keeps about 1.7 MB in the core on main, with timelines on or
-  off ([#502](https://github.com/0xPiranhaCodes/pinfold.sh/issues/502)), which puts any row with
+  off ([#502](https://github.com/Rabbit-Creators/PinFold/issues/502)), which puts any row with
   a polling agent over #476's 5.00 MB ceiling. The three slice-1 rows therefore stay as they
   were, and two information rows beside them run the same agents, each then calling
   `pinfold ctl list` 1,000 times, with `[timeline]` on and off. Those 8,000 calls write no entry.

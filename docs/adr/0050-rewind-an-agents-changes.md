@@ -60,7 +60,7 @@ Option A. Each part below is what slice 1 onwards builds, once the spike of the 
 plan has measured it. The maintainer's answers to the open questions are folded in and listed
 under "Decisions on the open questions", and so is the maintainer's rule for this work: no
 resident memory growth, so the core keeps fixed-size run records and reads everything else from
-the store on demand. Tracked in [#442](https://github.com/0xPiranhaCodes/pinfold.sh/issues/442).
+the store on demand. Tracked in [#442](https://github.com/Rabbit-Creators/PinFold/issues/442).
 
 ### 1. What a checkpoint is and where it lives
 

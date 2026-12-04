@@ -105,7 +105,7 @@ sha256sum -c SHA256SUMS   # or shasum -a 256 -c SHA256SUMS
 spctl -a -t open --context context:primary-signature -v PinFold.dmg
 xcrun stapler validate PinFold.dmg
 for f in PinFold.dmg pinfold-linux-x86_64.tar.gz pinfold-linux-aarch64.tar.gz pinfold.cdx.json; do
-  gh attestation verify "$f" --repo 0xPiranhaCodes/pinfold.sh
+  gh attestation verify "$f" --repo Rabbit-Creators/PinFold
 done
 ```
 
