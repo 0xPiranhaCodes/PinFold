@@ -9,6 +9,8 @@ Entries are generated from Conventional Commits with git-cliff
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
 ### Added
 
 - Spike: Liquid Glass behind the Metal view (`docs/spikes/liquid-glass`), the input to [ADR-0055](docs/adr/0055-liquid-glass-is-a-property-of-a-theme.md). An `NSGlassEffectView` under winit's content view shows through every translucent cell with no renderer change, for 1.2 to 2.0 MB per window; plain translucency over white is the worst ground at any opacity, so a theme checked against it holds over glass. Throwaway code outside the workspace. No new crates in the product.
@@ -73,6 +75,7 @@ Entries are generated from Conventional Commits with git-cliff
 
 ### Changed
 
+- Version 1.0.0, the first stable release, for macOS only: Linux follows in 1.1.0 ([ADR-0056](docs/adr/0056-1.0-ships-before-the-external-penetration-test.md) moves the external penetration test to before 1.1). It is 1.0.0-rc.2 with only the version changed; the manual checks ([#213](https://github.com/0xPiranhaCodes/pinfold.sh/issues/213)) passed on that build's notarized `.dmg`. `bundle.sh` gives it CFBundleVersion 1.0.99, above rc.2's 1.0.92. The README installs `v1.0.0`, its badge and headings drop the word beta, and the known-issues page is for 1.0.0. This heading gathers every change since the project began, as no beta had its own.
 - Version 1.0.0-rc.2, the second release candidate: it adds the fix for the window's memory while it is hidden (#454, ADR-0057), so the manual checks (#213) run on what 1.0.0 will ship. `bundle.sh` gives it CFBundleVersion 1.0.92.
 - The version is 1.0.0-rc.1, the first release candidate for 1.0.0 on macOS and Linux, in the workspace, every internal path dependency, both lockfiles and the beta docs. The README and site keep pointing at the published beta.5 until the candidate is published. What blocks 1.0.0 is the [1.0.0 milestone](https://github.com/0xPiranhaCodes/pinfold.sh/milestone/9).
 - On macOS the core runs with libmalloc's `MallocSpaceEfficient=1` ([ADR-0054](docs/adr/0054-core-runs-with-space-efficient-malloc-on-macos.md), [#476](https://github.com/0xPiranhaCodes/pinfold.sh/issues/476)): unless the variable is already `1`, it re-executes itself with it set before any thread, socket or PTY, then restores the caller's environment, so panes, tools and the window get the caller's setting and never the core's marker. `cargo xtask mem-gate` on macOS (medians of 5, M1 Pro, alternating with `main`) reads every core row lower: 0.57 MB idle, 0.88 MB after 64 agent launches (3.49 to 2.61 MB), 0.80 MB with full timelines (3.67 to 2.87 MB), 0.77 MB after 1,000 API calls. `LAUNCH_LIMIT` goes back to `CORE_LIMIT`, 4.00 MB, on macOS; on Linux, where nothing changes, it stays 5.00 MB, as the full-timelines row read 3.93 MB in CI after #557. The core starts through one more `execve`. No new crates.
