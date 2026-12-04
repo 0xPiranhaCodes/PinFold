@@ -1,0 +1,64 @@
+/* Doc pages built from docs/ by build-config-page.py. They load home.css first for the
+   Rabbit Creators tokens, type, navigation and footer; this file adds the reading layout. */
+.doc-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.doc-hero { padding: 56px 0 40px; border-bottom: 1px solid var(--line); }
+.doc-crumb { color: var(--muted); font-size: 15px; margin-bottom: 12px; }
+.doc-crumb a { color: var(--muted); }
+.doc-hero h1 { font-size: 40px; line-height: 44px; }
+.doc-hero .lede { color: var(--muted); font-size: 19px; line-height: 30px; margin: 16px 0 0; max-width: 40em; }
+.nav-links a[aria-current="page"] { color: var(--text); }
+
+.config-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 56px; padding: 40px 0 96px; }
+.config-sidebar { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 112px); overflow-y: auto; font-size: 15px; line-height: 22px; }
+.toc-label { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.config-sidebar ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.config-sidebar li a { display: block; padding: 4px 8px; border-radius: 4px; color: var(--muted); text-decoration: none; }
+.config-sidebar li a:hover { color: var(--text); background: var(--surface); }
+.config-sidebar .toc-level-3 a { padding-left: 20px; font-size: 14px; }
+.config-sidebar .toc-level-4 a, .config-sidebar .toc-level-5 a { padding-left: 32px; font-size: 14px; }
+.filter-box { margin-bottom: 24px; }
+.filter-box label { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.filter-box input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--text); font: inherit; }
+.filter-box input:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.filter-box p { color: var(--muted); font-size: 13px; line-height: 18px; margin-top: 8px; }
+
+/* The article: prose at 60 to 72 characters, as the identity guide asks. */
+.config-content { max-width: 760px; }
+.config-content > h1:first-child { display: none; }
+.config-content h2 { font-size: 28px; line-height: 34px; margin: 56px 0 16px; padding-top: 8px; }
+.config-content h3 { font-size: 22px; line-height: 28px; margin: 40px 0 12px; }
+.config-content h4, .config-content h5 { font: 600 17px/28px var(--sans); margin: 28px 0 8px; }
+.config-content > :first-child, .config-content > h1:first-child + * { margin-top: 0; }
+.config-content p, .config-content ul, .config-content ol { margin: 0 0 16px; }
+.config-content ul, .config-content ol { padding-left: 24px; }
+.config-content li + li { margin-top: 4px; }
+.config-content blockquote { margin: 0 0 16px; padding: 12px 20px; border-left: 2px solid var(--lavender); background: var(--surface); border-radius: 0 4px 4px 0; }
+.config-content hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+.config-content img { border-radius: 8px; }
+
+.code-block { position: relative; margin: 0 0 20px; }
+.code-block pre, .config-content > pre { margin: 0 0 20px; padding: 16px 20px; background: #121212; color: #E2E5EA; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 22px; }
+.code-block pre { margin: 0; }
+.code-block pre code, .config-content pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+.code-copy { position: absolute; top: 8px; right: 8px; height: 28px; padding: 0 10px; border: 1px solid rgba(250, 247, 253, 0.16); border-radius: 4px; background: #1E1E1E; color: #C4B8D1; font: 600 13px/1 var(--sans); cursor: pointer; }
+.code-copy:hover { color: #FAF7FD; }
+
+.config-content .table-wrap { margin: 0 0 24px; }
+.config-content table { font-size: 15px; line-height: 22px; }
+.config-content th, .config-content td { vertical-align: top; }
+.config-content td code { white-space: nowrap; }
+.config-content tbody tr:hover { background: var(--surface); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.doc-footer { padding: 0 0 40px; border-top: 0; }
+.doc-footer .footer-legal { margin-top: 0; }
+
+@media (max-width: 960px) {
+  .config-layout { grid-template-columns: 1fr; gap: 32px; }
+  .config-sidebar { position: static; max-height: none; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .nav-links { display: none; }
+}
+@media (max-width: 560px) {
+  .doc-wrap { padding: 0 16px; }
+  .doc-hero h1 { font-size: 30px; line-height: 36px; }
+}
