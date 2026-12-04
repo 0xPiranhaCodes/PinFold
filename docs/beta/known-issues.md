@@ -1,6 +1,6 @@
-# Known issues in the 1.0.0 release candidate
+# Known issues in 1.0.0
 
-What testers of `1.0.0-rc.1` should know before reporting a bug. A report about any of these is
+What users of `1.0.0` should know before reporting a bug. A report about any of these is
 still welcome if it adds a case not listed here. Report bugs with the
 [beta bug form](https://github.com/0xPiranhaCodes/pinfold.sh/issues/new?template=beta-bug.yml).
 
@@ -158,8 +158,8 @@ versions are not yet checked, and an OSC 11 background staying translucent under
 `background_opacity` below 1 is still tested only by reading pixels back from the GPU. The
 [manual checks](manual-checks.md) cover them.
 
-Liquid Glass ([ADR-0055](../adr/0055-liquid-glass-is-a-property-of-a-theme.md)) is new in this
-release candidate: on macOS 26 or later the `PN_` themes draw macOS glass behind the panes. It is
+Liquid Glass ([ADR-0055](../adr/0055-liquid-glass-is-a-property-of-a-theme.md)) is new in
+1.0.0: on macOS 26 or later the `PN_` themes draw macOS glass behind the panes. It is
 checked by reading back captures over test backdrops, not yet by eye on an installed build.
 
 ## Builds from source

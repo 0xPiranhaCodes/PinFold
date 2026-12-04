@@ -10,7 +10,7 @@ homepage.workspace = true
 publish.workspace = true
 
 [dependencies]
-pinfold-proto = { path = "../pinfold-proto", version = "1.0.0-rc.1" }
+pinfold-proto = { path = "../pinfold-proto", version = "1.0.0" }
 thiserror = "2.0.21"
 
 [dev-dependencies]
