@@ -9,6 +9,10 @@ Entries are generated from Conventional Commits with git-cliff
 
 ## [Unreleased]
 
+### Changed
+
+- The project's contact address is pinfold@rabbitcreator.com, in place of a personal address, for security reports (`SECURITY.md`), Code of Conduct reports and trademark questions. `SECURITY.md`'s private reporting link points at the repository's new home, `Rabbit-Creators/PinFold`.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added
