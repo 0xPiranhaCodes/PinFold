@@ -4,7 +4,7 @@ A static page: HTML and CSS, with no JavaScript on the home page. There is no bu
 no dependency. The home page (`index.html`, `home.css`) follows the Rabbit Creators identity
 guide 1.1: Bitter for headings, Source Sans 3 for text, aubergine `#291B39`, pixel lavender
 `#B4A6FD`, ear blush `#FCCBDE`, paper `#FAF7FD` and iris ink `#58429A`. The doc pages built
-from `docs/` still use `style.css`. Every URL is relative, so it works at a domain root and under the
+from `docs/` load `home.css` and add `docs.css`. Every URL is relative, so it works at a domain root and under the
 project path on GitHub Pages. `CNAME` names the custom domain.
 
 ## Preview
@@ -26,8 +26,10 @@ Then open <http://localhost:8000/>.
 - `img/session.webp` and `img/trust.webp` are captures of a real PinFold window, run from a
   temporary `HOME`, `XDG_RUNTIME_DIR`, `XDG_STATE_HOME` and `XDG_CONFIG_HOME`, scaled to
   1600 pixels wide with the window's rounded corners kept.
-- `img/icon-32.png`, `img/apple-touch-icon.png`, `favicon.ico` and `img/og.png` come from
+- `img/icon-32.png`, `img/apple-touch-icon.png` and `favicon.ico` come from
   `packaging/macos/AppIcon.icns` (`iconutil -c iconset`).
+- `img/og.png`, the 1200×630 share image, is a screenshot of a page in the home page's type and
+  colours with `img/session.webp` in it, taken with Playwright at device scale 1.
 - `img/rabbit-creators-{64,128,256}.png` are the Rabbit Creators pixel bunny avatar from the
   identity guide, scaled down with Lanczos.
 - `fonts/bitter-latin-600-normal.woff2` and `fonts/source-sans-3-latin-{400,600}-normal.woff2`
