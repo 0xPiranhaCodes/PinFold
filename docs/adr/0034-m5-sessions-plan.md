@@ -159,7 +159,7 @@ Revisit point 1 if people miss scrollback after a reboot, then with point 3's en
 that does not sit beside the file. Revisit point 8 if one session is too few for people with
 several projects open.
 
-**Note, 2026-11-10 ([#395](https://github.com/0xPiranhaCodes/pinfold.sh/issues/395)).** The
+**Note, 2026-11-10 ([#395](https://github.com/Rabbit-Creators/PinFold/issues/395)).** The
 decision stands; this fills a gap in points 2 and 5. A snapshot that parses but whose restore
 fails, such as a PTY open past its deadline ([ADR-0048](0048-pty-opens-on-a-spawn-thread-with-a-deadline.md)),
 left the core to start fresh, and the fresh session's next save replaced the file. The core now

@@ -16,21 +16,21 @@ Pinfold has no dates, because no schedule has been measured. The order comes fro
 A beta for macOS only comes before v0.1 ([ADR-0031](adr/0031-macos-beta-first.md)). Linux stays in
 CI until then, and its desktop checks block v0.1 rather than the beta. v0.1.0-beta.1 to beta.4
 have shipped, and beta.4 includes the built-in tools. v0.1 waits on the Linux desktop checks in
-[#47](https://github.com/0xPiranhaCodes/pinfold.sh/issues/47), and the manual Mac checks in
-[#213](https://github.com/0xPiranhaCodes/pinfold.sh/issues/213) are still open. The sandbox gap in
-[#331](https://github.com/0xPiranhaCodes/pinfold.sh/issues/331) is documented for v0.1, not fixed
+[#47](https://github.com/Rabbit-Creators/PinFold/issues/47), and the manual Mac checks in
+[#213](https://github.com/Rabbit-Creators/PinFold/issues/213) are still open. The sandbox gap in
+[#331](https://github.com/Rabbit-Creators/PinFold/issues/331) is documented for v0.1, not fixed
 ([ADR-0047](adr/0047-macos-sandbox-reads-other-processes-environment.md)).
 
 **Next.** Rewind an agent's changes from checkpoints of its working directory
 ([ADR-0050](adr/0050-rewind-an-agents-changes.md), accepted 2026-11-18;
-[#442](https://github.com/0xPiranhaCodes/pinfold.sh/issues/442)).
+[#442](https://github.com/Rabbit-Creators/PinFold/issues/442)).
 
 **Next.** A "needs you" inbox across every agent pane with Approve and Interrupt, prefix keys to
 it and to the next ◆, desktop, webhook and program-notification alerts, and progress on the tab and
 the Dock ([ADR-0051](adr/0051-needs-you-inbox-and-alerts.md), accepted 2026-11-18;
-[#447](https://github.com/0xPiranhaCodes/pinfold.sh/issues/447)).
+[#447](https://github.com/Rabbit-Creators/PinFold/issues/447)).
 
 **Next.** Session replay: a timeline of records per agent run, commands, calls that act,
 approvals, states and files, drawn in cells, with a summary line for the inbox
 ([ADR-0052](adr/0052-session-replay-a-timeline-per-agent-run.md), accepted 2026-11-18;
-[#450](https://github.com/0xPiranhaCodes/pinfold.sh/issues/450)).
+[#450](https://github.com/Rabbit-Creators/PinFold/issues/450)).

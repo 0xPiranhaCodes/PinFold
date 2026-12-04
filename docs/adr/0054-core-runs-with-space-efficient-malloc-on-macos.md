@@ -7,7 +7,7 @@
 
 `cargo xtask mem-gate` reads the core about 1 MB higher after 64 agent launches than with its 8
 agent panes alone, with `[rewind]` on or off
-([#476](https://github.com/0xPiranhaCodes/pinfold.sh/issues/476)). Those rows, and ADR-0052's
+([#476](https://github.com/Rabbit-Creators/PinFold/issues/476)). Those rows, and ADR-0052's
 timeline rows, have their own 5.00 MB ceiling, `LAUNCH_LIMIT`, until #476 is fixed. After
 ADR-0053, 1,000 API calls still leave the core about 0.25 MB over idle, of which the audit ring
 is 64 KiB (#502).

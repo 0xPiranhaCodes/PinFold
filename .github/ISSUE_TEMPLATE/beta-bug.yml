@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the [known issues](https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/beta/known-issues.md) first. Report vulnerabilities privately, as [SECURITY.md](https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/SECURITY.md) says, not here.
+        Check the [known issues](https://github.com/Rabbit-Creators/PinFold/blob/main/docs/beta/known-issues.md) first. Report vulnerabilities privately, as [SECURITY.md](https://github.com/Rabbit-Creators/PinFold/blob/main/SECURITY.md) says, not here.
   - type: input
     id: version
     attributes:

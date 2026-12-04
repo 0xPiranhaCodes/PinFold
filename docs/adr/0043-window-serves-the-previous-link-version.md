@@ -125,9 +125,9 @@ here, and that update restarts the session.
 - Revisit if updates often skip a version, as two apart still restarts, or if a change cannot
   degrade, which forces a restart anyway.
 
-[#196]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/196
-[#203]: https://github.com/0xPiranhaCodes/pinfold.sh/pull/203
-[#217]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/217
-[#238]: https://github.com/0xPiranhaCodes/pinfold.sh/pull/238
-[#313]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/313
-[#364]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/364
+[#196]: https://github.com/Rabbit-Creators/PinFold/issues/196
+[#203]: https://github.com/Rabbit-Creators/PinFold/pull/203
+[#217]: https://github.com/Rabbit-Creators/PinFold/issues/217
+[#238]: https://github.com/Rabbit-Creators/PinFold/pull/238
+[#313]: https://github.com/Rabbit-Creators/PinFold/issues/313
+[#364]: https://github.com/Rabbit-Creators/PinFold/issues/364

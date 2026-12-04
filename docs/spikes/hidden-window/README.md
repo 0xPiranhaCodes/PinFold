@@ -4,7 +4,7 @@
 11.4 MB at 1512x1890. With that gone, a drawing window still sat at the 55.86 MB budget, and
 libmalloc's space-efficient mode gives it about 3 MB back.
 [ADR-0057](../../adr/0057-a-window-draws-only-while-it-shows.md) decides both
-([#454](https://github.com/0xPiranhaCodes/pinfold.sh/issues/454)).**
+([#454](https://github.com/Rabbit-Creators/PinFold/issues/454)).**
 
 All runs are on one Apple M1 Pro with a 5K display, macOS 27.0.1, on 2026-12-03 and 04, with a
 person using the Mac. `sample.sh` prints MiB as `footprint` rounds them; `cargo xtask mem-gate`

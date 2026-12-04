@@ -36,4 +36,4 @@ unsandboxed pane's program can still read grants, the audit log and trust state 
 terminal. Revisit if a read starts returning pane text, or if the core can tell a person's
 terminal from a pane's descendant, for example by its process ancestry.
 
-[#217]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/217
+[#217]: https://github.com/Rabbit-Creators/PinFold/issues/217

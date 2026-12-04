@@ -17,7 +17,7 @@ ends with the results row to paste here. `--list` shows the sections it found.
 2. Double-click `PinFold.app` on the disk image. Expected: a dialog says PinFold cannot run from a
    disk image or another read-only place and to drag it to Applications, and no `pinfold-core`
    runs (`pgrep -fl pinfold-core` in Terminal.app prints nothing from `/Volumes`)
-   ([#279](https://github.com/0xPiranhaCodes/pinfold.sh/issues/279)).
+   ([#279](https://github.com/Rabbit-Creators/PinFold/issues/279)).
    Drag `PinFold.app` onto `Applications`, then eject the disk image. Note in the results whether
    the first drag moved the icon. `bash tests/macos/dmg-eject.sh PinFold.dmg [old.dmg]` runs the
    rest of #279's matrix without dragging.
@@ -42,7 +42,7 @@ ends with the results row to paste here. `--list` shows the sections it found.
 
 ## 3. Dock menu
 
-The steps from [#170](https://github.com/0xPiranhaCodes/pinfold.sh/pull/170):
+The steps from [#170](https://github.com/Rabbit-Creators/PinFold/pull/170):
 
 1. Open two tabs. In one run `sleep 30` (● running); leave the other at its prompt (○ idle).
 2. Right-click PinFold's Dock icon. Expected: New Tab, Split Right, Split Down, Detach, a
@@ -54,7 +54,7 @@ The steps from [#170](https://github.com/0xPiranhaCodes/pinfold.sh/pull/170):
 
 ## 4. Right-click menu and links
 
-The steps from [#171](https://github.com/0xPiranhaCodes/pinfold.sh/pull/171). In a pane:
+The steps from [#171](https://github.com/Rabbit-Creators/PinFold/pull/171). In a pane:
 
 1. Right-click plain text. Expected: Copy, Paste, Select All, Find, Split Right, Split Down, New
    Tab, Zoom Pane and Close Pane, with no link items. Arrows, Enter and Esc work the menu.
@@ -138,24 +138,24 @@ licenses. Check it in light and dark mode.
 
 ## 11. Themes
 
-The checks from [#350](https://github.com/0xPiranhaCodes/pinfold.sh/issues/350) that no test
+The checks from [#350](https://github.com/Rabbit-Creators/PinFold/issues/350) that no test
 makes on a real window. Open `~/.config/pinfold/pinfold.toml` with PinFold > Settings… and keep
 PinFold beside the editor.
 
 1. Set `theme = { light = "GitHub Light", dark = "GitHub Dark" }` and save. Switch System
    Settings > Appearance between Light and Dark. Expected: within about a second of each switch,
    the chrome and the panes, history included, take the matching theme
-   ([#404](https://github.com/0xPiranhaCodes/pinfold.sh/issues/404)).
+   ([#404](https://github.com/Rabbit-Creators/PinFold/issues/404)).
 2. Quit with `⌘Q` while the system is light, then open PinFold. Expected: the first frame is
    already GitHub Light, with no dark flash
-   ([#421](https://github.com/0xPiranhaCodes/pinfold.sh/issues/421)).
+   ([#421](https://github.com/Rabbit-Creators/PinFold/issues/421)).
 3. Set `theme = "Dracula"` and save, then `theme = "Solarized Light"` and save. Expected: each
    save recolours the window within about a second, with no new window.
 4. Set `background_opacity = 0.8` and save. In one pane run `printf '\e]11;#203040\a'`.
    Expected: that pane's background turns dark blue and the desktop still shows through it; the
    padding and the other panes keep the theme. Run `printf '\e]111\a'`. Expected: the pane is
    back to the theme's background, still translucent
-   ([#400](https://github.com/0xPiranhaCodes/pinfold.sh/issues/400)).
+   ([#400](https://github.com/Rabbit-Creators/PinFold/issues/400)).
 5. Set `theme = "No Such Theme"` and save. Expected: the window keeps Solarized Light, and
    `$TMPDIR/pinfold-$(id -u)/default.log` says why the theme cannot be used. Remove the
    `theme` and `background_opacity` lines and save.
@@ -179,7 +179,7 @@ measures a build from the checkout, not the installed app.
 
 ## 14. Rewind
 
-The checks from [#442](https://github.com/0xPiranhaCodes/pinfold.sh/issues/442) that no test
+The checks from [#442](https://github.com/Rabbit-Creators/PinFold/issues/442) that no test
 makes on a real window ([how to use it](../rewind/README.md)). In a scratch git repository, start
 an agent with `pinfold agent` and ask it to edit two files and create one.
 
@@ -194,7 +194,7 @@ an agent with `pinfold agent` and ask it to edit two files and create one.
 
 ## 15. The inbox
 
-The checks from [#447](https://github.com/0xPiranhaCodes/pinfold.sh/issues/447). Start two agents
+The checks from [#447](https://github.com/Rabbit-Creators/PinFold/issues/447). Start two agents
 with `pinfold agent` in two tabs, and make one ask for a permission.
 
 1. Expected: that tab shows ◆ in amber with the word `needs you`, and the Dock icon bounces once.
@@ -216,7 +216,7 @@ with `pinfold agent` in two tabs, and make one ask for a permission.
 
 ## 17. Session timeline
 
-The checks from [#450](https://github.com/0xPiranhaCodes/pinfold.sh/issues/450). Start an agent
+The checks from [#450](https://github.com/Rabbit-Creators/PinFold/issues/450). Start an agent
 with `pinfold agent`, have it run a few commands, one of which fails, and approve one prompt.
 
 1. In the agent's pane press the prefix, then `t`. Expected: the timeline overlay lists the

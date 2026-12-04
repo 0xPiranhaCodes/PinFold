@@ -12,7 +12,7 @@ version = "1.0.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/0xPiranhaCodes/pinfold.sh"
+repository = "https://github.com/Rabbit-Creators/PinFold"
 homepage = "https://pinfold.rabbitcreator.com"
 publish = false
 
