@@ -19,7 +19,10 @@ Every pull request that touches `site/` runs `.github/scripts/check-site.py`, wh
 It also prints the site's total size.
 
 `docs/configuration.md` is the configuration reference's single source of truth.
-`site/configuration.html` is built from it and is not committed: the workflow builds it from
+`site/configuration.html` is built from it, and the doc pages the home page links
+(`known-issues.html`, `rewind.html`, `api.html` and `threat-model.html`, listed in `PAGES` in
+`.github/scripts/build-config-page.py`) from their files in `docs/`, so a reader stays on the
+site. A link between them stays on the site; any other link goes to GitHub. None is committed: the workflow builds it from
 the commit it checks or deploys, so two merges cannot leave a stale copy. Build it before you
 check the site or open it locally, from the repository root:
 
