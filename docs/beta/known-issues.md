@@ -1,6 +1,6 @@
-# Known issues in 1.0.0
+# Known issues in 1.0.1
 
-What users of `1.0.0` should know before reporting a bug. A report about any of these is
+What users of `1.0.1` should know before reporting a bug. A report about any of these is
 still welcome if it adds a case not listed here. Report bugs with the
 [beta bug form](https://github.com/Rabbit-Creators/PinFold/issues/new?template=beta-bug.yml).
 
