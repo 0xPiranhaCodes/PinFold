@@ -41,42 +41,34 @@ one at a time and none is cancelled midway. Without a `site/` directory the work
 nothing and deploys nothing. It cannot be started by hand (#108): to redeploy, merge a change
 to `site/`.
 
-The site is served at <https://0xpiranhacodes.github.io/pinfold.sh/>.
+The site is served at <https://pinfold.rabbitcreator.com/>.
 
 ## Custom domain
 
-The site's domain will be `pinfold.sh`. The maintainer owns the domain and its DNS, and until
-the DNS is live the site's address is the github.io URL above. To switch:
+The site is served at `pinfold.rabbitcreator.com`, set up on 2026-12-04. The maintainer owns
+`rabbitcreator.com`, whose DNS is at Squarespace. The setup:
 
-1. Verify the domain for the account or organization (Settings > Pages > Add a domain), so
-   no other GitHub user can claim it if Pages is ever turned off.
-2. At the DNS provider, add the apex and `www` records:
+1. At the DNS provider, one record:
 
    ```text
-   pinfold.sh.      A     185.199.108.153
-   pinfold.sh.      A     185.199.109.153
-   pinfold.sh.      A     185.199.110.153
-   pinfold.sh.      A     185.199.111.153
-   pinfold.sh.      AAAA  2606:50c0:8000::153
-   pinfold.sh.      AAAA  2606:50c0:8001::153
-   pinfold.sh.      AAAA  2606:50c0:8002::153
-   pinfold.sh.      AAAA  2606:50c0:8003::153
-   www.pinfold.sh.  CNAME 0xpiranhacodes.github.io.
+   pinfold.rabbitcreator.com.  CNAME  rabbit-creators.github.io.
    ```
 
-3. Set the domain on the repository (Settings > Pages > Custom domain), or:
+2. Once it resolves, set the domain on the repository. `site/CNAME` records it too, but with
+   GitHub Actions as the source Pages ignores that file, so this step is what sets it:
 
    ```sh
-   gh api -X PUT repos/0xPiranhaCodes/pinfold.sh/pages -f cname=pinfold.sh
+   gh api -X PUT repos/Rabbit-Creators/PinFold/pages -f cname=pinfold.rabbitcreator.com
    ```
 
-   Do this only once the DNS records resolve. `site/CNAME` records the domain, but with
-   GitHub Actions as the source Pages ignores that file, so this step is what sets it.
-4. Once GitHub has issued the certificate, which can take up to an hour, enforce HTTPS:
+3. Once GitHub has issued the certificate, enforce HTTPS:
 
    ```sh
-   gh api -X PUT repos/0xPiranhaCodes/pinfold.sh/pages -F https_enforced=true
+   gh api -X PUT repos/Rabbit-Creators/PinFold/pages -F https_enforced=true
    ```
 
-The site uses relative paths, so it works both under `/pinfold.sh/` and at the root of a
-custom domain.
+Verifying the domain for the organization (Settings > Pages > Add a domain) stops another
+GitHub account from claiming it if Pages is ever turned off while the DNS record remains.
+
+The site uses relative paths, so it works both under `/PinFold/` on github.io and at the root
+of the custom domain.

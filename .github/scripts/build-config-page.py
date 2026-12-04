@@ -9,7 +9,7 @@ import re
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
-REPO = "https://github.com/0xPiranhaCodes/pinfold.sh"
+REPO = "https://github.com/Rabbit-Creators/PinFold"
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 LIST_ITEM = re.compile(r"^([-+*]|\d+\.)\s+(.+)$")
 TABLE_RULE = re.compile(r"^:?-{3,}:?$")

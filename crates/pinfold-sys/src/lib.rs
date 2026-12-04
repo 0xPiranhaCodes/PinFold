@@ -61,7 +61,7 @@ pub fn footprint(pid: u32) -> io::Result<u64> {
 /// allocates its own arena, whose free pages stay resident ([#490]). Call it first in `main`,
 /// before any thread starts. Elsewhere it does nothing.
 ///
-/// [#490]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/490
+/// [#490]: https://github.com/Rabbit-Creators/PinFold/issues/490
 ///
 /// # Examples
 ///

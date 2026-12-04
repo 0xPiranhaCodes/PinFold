@@ -35,7 +35,7 @@ machine.
   per pane numbered tab·pane, with label, last status line and time in state, ⏎ to jump,
   `⌃⇧w next waiting agent`, and a footer "5 agents · 1 needs you". `architecture.md` names the key
   `next_waiting = "C-S-w"` and an `[alerts]` table with `desktop` and `webhook`.
-- Issue [#264](https://github.com/0xPiranhaCodes/pinfold.sh/issues/264) holds threat T9's
+- Issue [#264](https://github.com/Rabbit-Creators/PinFold/issues/264) holds threat T9's
   placeholder: no webhook exists, and the PR that adds one must send status and never pane text,
   with a test that fails if that control breaks. Its other half, spill files under an in-memory
   key, is unrelated to alerts.
@@ -92,7 +92,7 @@ agents running outside PinFold, and program notifications and progress.
 The maintainer's rule for this work holds throughout: no resident memory growth. The core keeps
 fixed-size fields and no text; anything else is computed when the inbox is open and dropped when
 it closes; whatever costs memory or reads more than PinFold's own state is off by default. Tracked
-in [#447](https://github.com/0xPiranhaCodes/pinfold.sh/issues/447).
+in [#447](https://github.com/Rabbit-Creators/PinFold/issues/447).
 
 ### 1. What the core keeps
 
@@ -539,7 +539,7 @@ Decided by the coordinator for the maintainer while building slice 9.
   OpenCode 2.1.4 checked on 2026-11-18), and the last 64 KiB of a database or its WAL is not a
   session. Reading it needs a C library or a new crate, which needs the maintainer under
   CLAUDE.md. So `pinfold agents peek` reads no OpenCode file, and an OpenCode pane's row shows
-  no second line. [#479](https://github.com/0xPiranhaCodes/pinfold.sh/issues/479) weighs running
+  no second line. [#479](https://github.com/Rabbit-Creators/PinFold/issues/479) weighs running
   OpenCode's own export as a bounded short-lived child against a SQLite reader.
 - **Which file.** The newest regular `*.jsonl` (by modification time, links skipped, at most
   10,000 entries looked at) in `~/.claude/projects/<name>/`, where `<name>` is the pane's
