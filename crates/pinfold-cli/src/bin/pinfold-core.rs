@@ -401,6 +401,15 @@ fn prepare(
         command.args(args);
         (command, None)
     };
+    let mut command = command;
+    // The PATH a pane's shell sets, not the one launchd gave the core, so the agent and its
+    // hooks find what the user's do (#578). Set before spawning, so a bare program name such
+    // as `claude` is looked up in it too.
+    if let Some(path) = agent_path()? {
+        command.env("PATH", path);
+    }
+    // And the locale a shell gets, so the agent's `pbcopy` copies UTF-8 as UTF-8.
+    pinfold_core::shell::set_locale(&mut command);
     // The profile's place in the config's, which the core read when it started; past 255
     // profiles the index names none.
     let profile = agents.keys().position(|name| *name == launch.profile);
@@ -451,6 +460,29 @@ fn start_agent(
         );
     }
     Ok(pane)
+}
+
+/// The user's shell's `PATH`, followed by the core's, for an agent. Waits for nothing: while
+/// the shell has not answered, the launch is refused with [`sandbox::READING_PATH`], which
+/// `pinfold agent` waits out. With no state directory or a shell that fails, the agent keeps the
+/// core's `PATH`, as before.
+fn agent_path() -> Result<Option<std::ffi::OsString>, String> {
+    let Some(state) = pinfold_config::state_dir() else {
+        return Ok(None);
+    };
+    match sandbox::login_path(&state) {
+        Ok(path) => Ok(Some(path)),
+        Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+            Err(sandbox::READING_PATH.to_owned())
+        }
+        Err(error) => {
+            let _ = writeln!(
+                io::stderr(),
+                "pinfold-core: warn agent PATH is the core's: {error}"
+            );
+            Ok(None)
+        }
+    }
 }
 
 /// `agent.launch`: starts the agent at once, or with `[rewind]` on for its profile once its
@@ -1675,9 +1707,9 @@ fn daemon(
     let mut family = Family::default();
     let mut subscribers: Vec<(Subscriber, Topics)> = Vec::new();
     let mut known = Seen::new();
-    // Before any agent runs, and ready by the first sandboxed launch.
+    // Before any agent runs, and ready by the first launch, which takes its PATH (#578).
     let state = pinfold_config::state_dir();
-    if let Some(state) = state.filter(|_| config.agents.values().any(|agent| agent.sandbox)) {
+    if let Some(state) = state.filter(|_| !config.agents.is_empty()) {
         sandbox::read_login_path(&state);
     }
     if let Some(patterns) = config.api.protect.clone() {

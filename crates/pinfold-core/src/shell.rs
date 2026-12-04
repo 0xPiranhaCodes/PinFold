@@ -23,14 +23,21 @@ pub fn command() -> Command {
         if let Some(directory) = start_directory(here.as_deref(), env::var_os("HOME")) {
             command.current_dir(directory);
         }
-        if ["LANG", "LC_ALL", "LC_CTYPE"]
-            .iter()
-            .all(|name| env::var_os(name).is_none())
-        {
-            command.env("LANG", LANG);
-        }
+        set_locale(&mut command);
     }
     command
+}
+
+/// Gives `command` `LANG=en_US.UTF-8` on macOS when the core has no locale, as the Dock starts
+/// it with none. Without one, `pbcopy` reads UTF-8 as Mac Roman, so `▎` is copied as `‚ñé`.
+pub fn set_locale(command: &mut Command) {
+    if cfg!(target_os = "macos")
+        && ["LANG", "LC_ALL", "LC_CTYPE"]
+            .iter()
+            .all(|name| env::var_os(name).is_none())
+    {
+        command.env("LANG", LANG);
+    }
 }
 
 /// Returns a shell's name with the leading dash that makes it a login shell.

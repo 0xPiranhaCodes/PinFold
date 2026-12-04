@@ -11,6 +11,10 @@ Entries are generated from Conventional Commits with git-cliff
 
 ### Fixed
 
+- Agent profiles get the `PATH` your shell sets, not launchd's, so an agent opened from the Dock
+  and its hooks find `node` and `pinfold` (#578). With no locale set they also get
+  `LANG=en_US.UTF-8`, as shells do, so text an agent copies, such as Claude Code's `/copy`, no
+  longer turns `▎` into `‚ñé`.
 - DECSTR (`CSI ! p`), the soft reset `reset` and `tput reset` send, now soft-resets the terminal ([#536](https://github.com/Rabbit-Creators/PinFold/issues/536)). Before, vte dropped it, so a program that left the cursor hidden, text bold or coloured, origin or insert mode on, or a scroll region set kept it that way after `reset`. Now the cursor shows; origin, insert, application cursor and keypad modes go off; autowrap goes on; SGR and the character sets reset; the scroll region is the whole screen; and the saved cursor goes home, as in xterm. The screen and the cursor's position stay. The core's byte scan, which already finds OSC strings, finds the sequence and calls a new `Term::soft_reset` in the vendored `alacritty_terminal`. The VT conformance matrix passes 130 of 144 cases, from 124 of 142: the four DECSTR gaps pass, and two new cases check the scroll region and the saved cursor.
 
 ### Changed

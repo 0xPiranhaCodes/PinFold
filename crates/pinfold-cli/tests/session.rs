@@ -124,7 +124,9 @@ impl Session {
     ) -> Result<Child> {
         let script = self.directory.join("shell");
         // The core asks the shell for its PATH with `-i -c`, for sandboxed agents.
-        let ask = "case $1 in -i) exec /bin/sh \"$@\";; esac";
+        // `PINFOLD_TEST_SHELL_PATH` is what its startup files would put first.
+        let ask = "case $1 in -i) PATH=\"${PINFOLD_TEST_SHELL_PATH:+$PINFOLD_TEST_SHELL_PATH:}$PATH\" \
+                   exec /bin/sh \"$@\";; esac";
         pinfold_testkit::program(&script, format!("#!/bin/sh\n{ask}\n{shell}\n"), 0o700)?;
         let core = Command::new(self.directory.join("pinfold-core"))
             .args(arguments)
@@ -2735,6 +2737,33 @@ fn an_agent_launches_by_profile_as_the_callers_child_and_an_unknown_one_is_refus
             "{list} {boxed}"
         );
     }
+}
+
+#[test]
+fn an_agent_gets_the_path_its_users_shell_sets() {
+    let session = Session::new("ap", None).unwrap();
+    fs::create_dir_all(session.directory.join("config/pinfold")).unwrap();
+    let out = session.directory.join("agent.path");
+    // A bare program name is looked up in that PATH too, as `command = ["claude"]` is.
+    let toml = format!(
+        "[agents.paths]\ncommand = [\"sh\", \"-c\", \"echo \\\"$PATH\\\" > '{}'; exec sleep 30\"]\n",
+        out.display()
+    );
+    fs::write(session.directory.join("config/pinfold/pinfold.toml"), toml).unwrap();
+    let pinfold = format!("'{}'", session.directory.join("pinfold").display());
+    let shell =
+        format!("cd \"$HOME\"; {pinfold} agent paths 2> \"$PINFOLD_TEST_CLIENT\"/e; exec sleep 30");
+    let state = session.directory.join("state");
+    let vars = [("PINFOLD_TEST_SHELL_PATH", "/pinfold-578/bin")];
+    let mut core = session
+        .start_core_at(&["--idle", "1"], &shell, &state, &vars)
+        .unwrap();
+    let started = session.wait_for("agent.path");
+    core.kill().unwrap();
+    core.wait().unwrap();
+    assert!(started, "{} {}", session.read("e"), session.read_log());
+    let path = session.read("agent.path");
+    assert!(path.starts_with("/pinfold-578/bin:"), "{path}");
 }
 
 #[test]
