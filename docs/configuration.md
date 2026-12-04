@@ -129,6 +129,14 @@ the shell's own working directory, read from the system
 ([ADR-0040](adr/0040-pane-directory-falls-back-to-its-shell.md)). With neither, the launch is
 refused. A sandboxed profile's directory must also pass the checks below. The core reads profiles once, at start.
 
+An agent gets the `PATH` your shell sets, as a pane's shell does, followed by the core's, so the
+agent, a bare `command` such as `["claude"]` and the agent's hooks find `node` and `pinfold`
+even when PinFold was opened from the Dock, whose `PATH` is only `/usr/bin:/bin:/usr/sbin:/sbin`.
+The core starts your shell once, interactive as in a pane, to read it; `pinfold agent` waits
+while it does, in the first seconds after the core starts. If the shell fails or takes over
+10 s, the agent gets the core's `PATH` and the log says why. With no locale set, as from the Dock, the agent gets
+`LANG=en_US.UTF-8`, as a pane's shell does, so text it copies with `pbcopy` stays UTF-8.
+
 `approve` names the one key the [inbox](#the-inbox)'s Approve sends to the agent's permission
 prompt: `Enter`, `Tab`, `Escape`, `Backspace`, `Space`, or one printable ASCII character such
 as `y` or `1`. Any other value is refused when the file is read, with a message naming
