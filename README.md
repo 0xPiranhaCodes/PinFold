@@ -1,16 +1,16 @@
 # PinFold
 
-![status: beta](https://img.shields.io/badge/status-beta%2C%20macOS%20only-orange)
+![status: 1.0, macOS only](https://img.shields.io/badge/status-1.0%2C%20macOS%20only-green)
 ![license: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)
 
 A memory-first terminal for agentic coding, written in Rust, with a built-in multiplexer.
 
 ![PinFold with three panes: an agent shown as running in the title row and on its tab, a split listing the session's panes, and a split whose checks are done](docs/images/pinfold-beta.png)
 
-## Install the beta
+## Install
 
 1. Download `PinFold.dmg` from the
-   [v0.1.0-beta.5 release](https://github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v0.1.0-beta.5).
+   [v1.0.0 release](https://github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v1.0.0).
 2. Optionally, check it. Download `SHA256SUMS` from the same release into the same folder, then:
 
    ```sh
@@ -68,7 +68,7 @@ The [configuration reference](https://0xpiranhacodes.github.io/pinfold.sh/config
 - **Crash isolation.** A small core process owns your PTYs, so a crash in the window does not
   kill a running agent.
 
-## Beta limits
+## Limits
 
 - macOS only, and there is no update check: to update, download the new `.dmg`.
 - Restoring a session brings back the layout and directories, but not the scrollback or what
@@ -156,8 +156,8 @@ that you have not fetched. Leave out the paths you want to keep.
 
 ## Documentation
 
-- Beta: [known issues](docs/beta/known-issues.md) and the
-  [manual checks](docs/beta/manual-checks.md) the maintainer runs before each beta
+- [Known issues](docs/beta/known-issues.md) and the
+  [manual checks](docs/beta/manual-checks.md) the maintainer runs before each release
 - [Goals, non-goals and memory targets](docs/design/goals.md)
 - [Architecture](docs/design/architecture.md) and its
   [review](docs/design/architecture-review.md). Where they disagree the review
