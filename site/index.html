@@ -317,6 +317,9 @@ keep_env = ["ANTHROPIC_API_KEY"]
 <pre><span class="dim"># in the folder with PinFold.dmg and SHA256SUMS</span>
 shasum -a 256 -c SHA256SUMS --ignore-missing
 
+<span class="dim"># optional: check GitHub built it from this repository</span>
+gh attestation verify PinFold.dmg -R Rabbit-Creators/PinFold
+
 <span class="dim"># optional: the pinfold command</span>
 sudo mkdir -p /usr/local/bin
 sudo ln -sf /Applications/PinFold.app/Contents/MacOS/pinfold /usr/local/bin/pinfold</pre>
