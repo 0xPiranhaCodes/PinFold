@@ -37,8 +37,9 @@ A Rabbit Creators project · [pinfold.rabbitcreator.com](https://pinfold.rabbitc
    not copy it.
 
 **Requirements:** macOS 10.13.4 or later on Intel, or macOS 11 or later on Apple Silicon; the app
-is universal. The automated tests run only on macOS 26.6 and the app has been run by hand only on
-macOS 27, so older versions are untested
+is universal. The automated tests run on macOS 26.6, on Apple Silicon and Intel, and the app has been run
+by hand only on macOS 27 on Apple Silicon ([#574](https://github.com/Rabbit-Creators/PinFold/issues/574)
+tracks Intel), so older versions are untested
 ([#190](https://github.com/Rabbit-Creators/PinFold/issues/190)).
 
 Linux packages come in 1.1.0
