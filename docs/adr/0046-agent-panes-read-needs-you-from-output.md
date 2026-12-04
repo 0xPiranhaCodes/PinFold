@@ -3,12 +3,12 @@
 - **Status:** Accepted
 - **Date:** 2026-11-07
 - **Decided by:** the maintainer, on 2026-11-07, in
-  [#276](https://github.com/0xPiranhaCodes/pinfold.sh/issues/276#issuecomment-6707901568)
+  [#276](https://github.com/Rabbit-Creators/PinFold/issues/276#issuecomment-6707901568)
 
 ## Context
 
 A pane never shows ◆ needs you while an agent CLI waits at its own approval prompt
-([#276](https://github.com/0xPiranhaCodes/pinfold.sh/issues/276)). Only `pane.status` can say
+([#276](https://github.com/Rabbit-Creators/PinFold/issues/276)). Only `pane.status` can say
 it, and neither CLI calls it. Threat model T4 keeps output from saying it at all, because any
 program in a pane can print any escape sequence.
 

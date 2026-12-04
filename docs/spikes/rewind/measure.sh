@@ -142,7 +142,7 @@ peaks() { # <corpus> <dir>
 }
 
 if [ -z "$PEAKS" ]; then
-  rm -rf "$W/pinfold" && git clone -q https://github.com/0xPiranhaCodes/pinfold.sh.git "$W/pinfold" && git -C "$W/pinfold" checkout -q "$PINFOLD_COMMIT"
+  rm -rf "$W/pinfold" && git clone -q https://github.com/Rabbit-Creators/PinFold.git "$W/pinfold" && git -C "$W/pinfold" checkout -q "$PINFOLD_COMMIT"
   measure pinfold "$W/pinfold"
   rm -rf "$W/pinfold"
 

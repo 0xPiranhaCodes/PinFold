@@ -6,7 +6,7 @@
 ## Context
 
 On macOS `grantpt` can stay in the kernel forever
-([#392](https://github.com/0xPiranhaCodes/pinfold.sh/issues/392)). `TIOCPTYGRANT` returns
+([#392](https://github.com/Rabbit-Creators/PinFold/issues/392)). `TIOCPTYGRANT` returns
 `ERESTART` while the replica's devfs entry is missing, and the kernel restarts the call with
 no bound; the entry stays missing for good when `ptmx_get_ioctl` fails to make `/dev/ttysNNN`.
 A sample of a test hung for 2 h 42 m shows its thread in `__ioctl` under `open_pair`. Under

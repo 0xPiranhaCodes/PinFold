@@ -3,7 +3,7 @@
 **Result: ADR-0050 as written fails the first-take gate on both platforms and the unchanged
 gate on macOS; with three changes to how a take runs it passes all four gates on macOS (APFS)
 and Linux (ext4).** Slice 0 of
-[#442](https://github.com/0xPiranhaCodes/pinfold.sh/issues/442). The ADR should take the
+[#442](https://github.com/Rabbit-Creators/PinFold/issues/442). The ADR should take the
 changes listed under "Recommended changes to ADR-0050" before slice 1
 ([ADR-0050](../../adr/0050-rewind-an-agents-changes.md), implementation plan step 0).
 

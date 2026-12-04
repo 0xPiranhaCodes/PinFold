@@ -2,20 +2,20 @@
 
 What users of `1.0.0` should know before reporting a bug. A report about any of these is
 still welcome if it adds a case not listed here. Report bugs with the
-[beta bug form](https://github.com/0xPiranhaCodes/pinfold.sh/issues/new?template=beta-bug.yml).
+[beta bug form](https://github.com/Rabbit-Creators/PinFold/issues/new?template=beta-bug.yml).
 
 ## Platforms
 
 - **Linux input on real desktops is not yet checked.** 1.0.0 is for macOS and Linux, and the
   Linux tarballs pass CI, but typing, IME and the clipboard have not yet been tried on a real X11
   or Wayland desktop. That check blocks 1.0.0
-  ([#47](https://github.com/0xPiranhaCodes/pinfold.sh/issues/47)).
+  ([#47](https://github.com/Rabbit-Creators/PinFold/issues/47)).
 - **macOS 10.13.4 or later on Intel, macOS 11 or later on Apple Silicon.** That is the oldest
   macOS with every system call PinFold makes, and macOS refuses to open the app on anything
   older. But the automated tests run only on macOS 26.6 on Apple Silicon and on Intel, and the
   app has been run by hand only on macOS 27 on Apple Silicon. Older versions and the app on Intel
   are untested. If PinFold does not start on your Mac, report it with your macOS version
-  ([#190](https://github.com/0xPiranhaCodes/pinfold.sh/issues/190)).
+  ([#190](https://github.com/Rabbit-Creators/PinFold/issues/190)).
 - **No update check.** To update, download the new `.dmg` and replace the app.
 - **An update can end running programs.** A new window speaks to a session still running from
   the version before it ([ADR-0043](../adr/0043-window-serves-the-previous-link-version.md)). When
@@ -31,7 +31,7 @@ still welcome if it adds a case not listed here. Report bugs with the
   After replacing the app, run `pkill -x pinfold-core` in Terminal.app. The session saves itself
   before it exits, and the next launch restores its layout under the new version.
 - **In `0.1.0-beta.1`, opening PinFold from the disk image breaks it once the image is ejected**
-  ([#279](https://github.com/0xPiranhaCodes/pinfold.sh/issues/279)). Its session keeps running
+  ([#279](https://github.com/Rabbit-Creators/PinFold/issues/279)). Its session keeps running
   from the image, a copy in Applications uses that session, and after the eject the session
   hangs, so opening PinFold makes the Dock icon bounce and no window opens. To recover in beta.1,
   run `pkill -9 pinfold-core` in Terminal.app, then open PinFold from Applications: it restores
@@ -51,12 +51,12 @@ still welcome if it adds a case not listed here. Report bugs with the
 - **The window's headroom is small.** Every memory budget passes, but on an M1 Pro with a Retina
   display the window reads either about 45.5 MB or about 51 MB of its 55.86 MB budget, depending
   on how Metal lays out its memory pool. The worst reading so far left 4.40 MB, less than that
-  5 MB spread ([#169](https://github.com/0xPiranhaCodes/pinfold.sh/pull/169),
+  5 MB spread ([#169](https://github.com/Rabbit-Creators/PinFold/pull/169),
   [ADR-0030](../adr/0030-macos-window-fixed-part.md)).
 - **The Dock menu's memory is not measured**, as no script can right-click the Dock (#169).
 - **On some runs the window reads about 59 to 61 MB**, over its 55.86 MB budget, on `main` and
   branches alike. Which of two Metal pool layouts a run gets decides it
-  ([#454](https://github.com/0xPiranhaCodes/pinfold.sh/issues/454)).
+  ([#454](https://github.com/Rabbit-Creators/PinFold/issues/454)).
 - **The core keeps about 0.25 MB after a burst of API calls.** After 1,000 calls it reads about
   3.2 MB against 2.9 MB idle, and further calls add nothing. The audit ring is 64 KiB of it
   ([ADR-0053](../adr/0053-audit-ring-holds-fixed-size-records.md)); the rest is not yet traced.
@@ -67,9 +67,9 @@ still welcome if it adds a case not listed here. Report bugs with the
   with no scrollback ([ADR-0034](../adr/0034-m5-sessions-plan.md)).
 - **A shell pane does not remember what ran in it.** Only a pane started with its own program,
   such as by `pinfold agent`, offers `was running: <command>` after a restore
-  ([#145](https://github.com/0xPiranhaCodes/pinfold.sh/pull/145)).
+  ([#145](https://github.com/Rabbit-Creators/PinFold/pull/145)).
 - **Only OSC 8 hyperlinks get Open Link and Copy Link.** A plain `https://…` in output gets
-  neither ([#171](https://github.com/0xPiranhaCodes/pinfold.sh/pull/171)).
+  neither ([#171](https://github.com/Rabbit-Creators/PinFold/pull/171)).
 - **A needs-you alert is a Dock bounce, and a banner needs your permission.** Agent panes show
   ◆ needs you and bounce the Dock icon. On macOS 27 a notification banner appears only after you
   allow PinFold's notifications, and clicking one to focus its pane is not checked yet
@@ -91,7 +91,7 @@ still welcome if it adds a case not listed here. Report bugs with the
   serves it. The agent
   can read every other file you can, gets every other variable, and can reach the network
   ([ADR-0041](../adr/0041-sandbox-hides-writes-not-secrets.md),
-  [#328](https://github.com/0xPiranhaCodes/pinfold.sh/issues/328)).
+  [#328](https://github.com/Rabbit-Creators/PinFold/issues/328)).
 - **On macOS a sandboxed agent can read your other processes' environment.** Through
   `sysctl(KERN_PROCARGS2)` it reads the variables of `pinfold-core`, every pane's shell and other
   programs you run that are not part of macOS, so a token you exported in a shell reaches it even
@@ -107,14 +107,14 @@ still welcome if it adds a case not listed here. Report bugs with the
 
 ## Rewind
 
-Rewind ([how to use it](../rewind/README.md), [#442](https://github.com/0xPiranhaCodes/pinfold.sh/issues/442))
+Rewind ([how to use it](../rewind/README.md), [#442](https://github.com/Rabbit-Creators/PinFold/issues/442))
 is new in this beta.
 
 - **The checkpoint time targets are not yet met on a measured quiet host.** On the Linux kernel
   tree a first take should finish within 10 s and an unchanged one within 1 s. On a loaded host
   `docs/spikes/rewind/measure.sh --real` measured medians of 10.51 s and 16.70 s for a first
   take and 1.24 s and 1.31 s for an unchanged one, at background priority. Past `wait_s` the agent starts without a launch checkpoint and the strip says so
-  ([#465](https://github.com/0xPiranhaCodes/pinfold.sh/issues/465)).
+  ([#465](https://github.com/Rabbit-Creators/PinFold/issues/465)).
 - **A viewer closed with its pane keeps its view checkpoint.** `q` deletes it; closing the pane
   kills the viewer first, and the checkpoint stays until `keep_per_run` or `keep_days` prunes it.
 - **Nested repositories and submodules are not covered.** The viewer lists them, and a restore
@@ -127,7 +127,7 @@ is new in this beta.
 
 ## Session timeline
 
-The timeline ([#450](https://github.com/0xPiranhaCodes/pinfold.sh/issues/450)) has all six of
+The timeline ([#450](https://github.com/Rabbit-Creators/PinFold/issues/450)) has all six of
 its parts: the inbox shows each run's counters and opens its timeline on `t`, and a restored
 agent's `was running` strip says what its run did.
 
@@ -142,18 +142,18 @@ agent's `was running` strip says what its run did.
 
 ## Not yet checked on an installed build
 
-The Dock menu ([#170](https://github.com/0xPiranhaCodes/pinfold.sh/pull/170)), Open Link and Copy
-Link (#171) and the About panel ([#185](https://github.com/0xPiranhaCodes/pinfold.sh/pull/185))
+The Dock menu ([#170](https://github.com/Rabbit-Creators/PinFold/pull/170)), Open Link and Copy
+Link (#171) and the About panel ([#185](https://github.com/Rabbit-Creators/PinFold/pull/185))
 pass their automated tests, but nobody has yet clicked them in a signed install. The
 [manual checks](manual-checks.md) cover them, and their results table records each Mac checked.
 
-Themes ([#350](https://github.com/0xPiranhaCodes/pinfold.sh/issues/350)) are new in this beta.
+Themes ([#350](https://github.com/Rabbit-Creators/PinFold/issues/350)) are new in this beta.
 On 2026-11-10 the maintainer checked them on an installed build of `main` on macOS 27 on Apple
 silicon: `theme = { light, dark }` applies (GitHub Dark loaded, confirmed by eye), switching
 the appearance in System Settings switches the theme
-([#419](https://github.com/0xPiranhaCodes/pinfold.sh/pull/419)), and
+([#419](https://github.com/Rabbit-Creators/PinFold/pull/419)), and
 `printf '\e]11;#203040\a'` recolours its pane
-([#417](https://github.com/0xPiranhaCodes/pinfold.sh/pull/417)). Intel Macs and older macOS
+([#417](https://github.com/Rabbit-Creators/PinFold/pull/417)). Intel Macs and older macOS
 versions are not yet checked, and an OSC 11 background staying translucent under
 `background_opacity` below 1 is still tested only by reading pixels back from the GPU. The
 [manual checks](manual-checks.md) cover them.
@@ -166,7 +166,7 @@ checked by reading back captures over test backdrops, not yet by eye on an insta
 
 A build from `cargo` lacks the hardened runtime, so another program running as you can read its
 memory. The signed `.dmg` has it. Such a core says so: its window shows the command that signs
-it once and keeps `▲ unhardened` in the tab row ([#109](https://github.com/0xPiranhaCodes/pinfold.sh/issues/109)).
+it once and keeps `▲ unhardened` in the tab row ([#109](https://github.com/Rabbit-Creators/PinFold/issues/109)).
 Signing removes both, and needs no Apple account:
 
 ```sh
