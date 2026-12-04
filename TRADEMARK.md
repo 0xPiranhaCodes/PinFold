@@ -27,4 +27,4 @@ to the "Pinfold" name or logo. This policy does.
 - Registering confusingly similar names, domains or package names.
 
 Questions and permission requests: open a Discussion or email
-satheesh.101097@gmail.com.
+pinfold@rabbitcreator.com.
