@@ -8,8 +8,8 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-pinfold-api = { path = "../crates/pinfold-api", version = "1.0.0-rc.1" }
-pinfold-sys = { path = "../crates/pinfold-sys", version = "1.0.0-rc.1" }
+pinfold-api = { path = "../crates/pinfold-api", version = "1.0.0" }
+pinfold-sys = { path = "../crates/pinfold-sys", version = "1.0.0" }
 serde_json = "1.0.154"
 
 [lints]

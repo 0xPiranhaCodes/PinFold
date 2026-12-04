@@ -15,9 +15,9 @@ name = "esctest-driver"
 path = "conformance/driver.rs"
 
 [dependencies]
-pinfold-core = { path = "../crates/pinfold-core", version = "1.0.0-rc.1" }
-pinfold-proto = { path = "../crates/pinfold-proto", version = "1.0.0-rc.1" }
-pinfold-sys = { path = "../crates/pinfold-sys", version = "1.0.0-rc.1" }
+pinfold-core = { path = "../crates/pinfold-core", version = "1.0.0" }
+pinfold-proto = { path = "../crates/pinfold-proto", version = "1.0.0" }
+pinfold-sys = { path = "../crates/pinfold-sys", version = "1.0.0" }
 
 [lints]
 workspace = true

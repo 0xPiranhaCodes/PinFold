@@ -1355,7 +1355,7 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pinfold-api"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "libc",
  "mio",
@@ -1367,7 +1367,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-benches"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "alacritty_terminal",
  "pinfold-api",
@@ -1379,7 +1379,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-cli"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "insta",
  "pinfold-api",
@@ -1395,7 +1395,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-config"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "libc",
  "pinfold-proto",
@@ -1409,7 +1409,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-core"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "alacritty_terminal",
  "base64",
@@ -1432,7 +1432,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-mux"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "pinfold-proto",
  "proptest",
@@ -1441,7 +1441,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-proto"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "proptest",
  "thiserror 2.0.21",
@@ -1449,7 +1449,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-render"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "pinfold-proto",
  "pinfold-sys",
@@ -1462,7 +1462,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-sys"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "block2 0.6.2",
  "copypasta",
@@ -1481,11 +1481,11 @@ dependencies = [
 
 [[package]]
 name = "pinfold-testkit"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 
 [[package]]
 name = "pinfold-tests"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "pinfold-core",
  "pinfold-proto",
@@ -1494,7 +1494,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-tools"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "insta",
  "pinfold-api",
@@ -1509,7 +1509,7 @@ dependencies = [
 
 [[package]]
 name = "pinfold-ui"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "insta",
  "mio",
@@ -2767,7 +2767,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xtask"
-version = "1.0.0-rc.1"
+version = "1.0.0"
 dependencies = [
  "pinfold-api",
  "pinfold-sys",
