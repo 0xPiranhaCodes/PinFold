@@ -26,8 +26,8 @@ class CheckSite(unittest.TestCase):
         self.assertEqual(errors_for({
             "index.html": '<link rel="stylesheet" href="css/site.css"><img src="logo.svg" srcset="logo.svg 2x">'
                           '<a href="docs/">docs</a> <a href="docs/index.html#top">top</a> <a href="#me" id="me"></a>'
-                          '<a href="https://github.com/0xPiranhaCodes/pinfold.sh">code</a> <a href="mailto:a@b.c">mail</a>'
-                          '<link rel="canonical" href="https://pinfold.sh/">',
+                          '<a href="https://github.com/Rabbit-Creators/PinFold">code</a> <a href="mailto:a@b.c">mail</a>'
+                          '<link rel="canonical" href="https://pinfold.rabbitcreator.com/">',
             "css/site.css": "@font-face { src: url('../font.woff2') }",
             "font.woff2": "",
             "logo.svg": "<svg/>",
