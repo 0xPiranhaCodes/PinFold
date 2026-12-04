@@ -1,7 +1,10 @@
 # The PinFold website
 
-A static page: HTML, CSS and a little JavaScript the page works without. There is no build
-step and no dependency. Every URL is relative, so it works at a domain root and under the
+A static page: HTML and CSS, with no JavaScript on the home page. There is no build step and
+no dependency. The home page (`index.html`, `home.css`) follows the Rabbit Creators identity
+guide 1.1: Bitter for headings, Source Sans 3 for text, aubergine `#291B39`, pixel lavender
+`#B4A6FD`, ear blush `#FCCBDE`, paper `#FAF7FD` and iris ink `#58429A`. The doc pages built
+from `docs/` still use `style.css`. Every URL is relative, so it works at a domain root and under the
 project path on GitHub Pages. `CNAME` names the custom domain.
 
 ## Preview
@@ -25,9 +28,14 @@ Then open <http://localhost:8000/>.
   1600 pixels wide with the window's rounded corners kept.
 - `img/icon-32.png`, `img/apple-touch-icon.png`, `favicon.ico` and `img/og.png` come from
   `packaging/macos/AppIcon.icns` (`iconutil -c iconset`).
+- `img/rabbit-creators-{64,128,256}.png` are the Rabbit Creators pixel bunny avatar from the
+  identity guide, scaled down with Lanczos.
+- `fonts/bitter-latin-600-normal.woff2` and `fonts/source-sans-3-latin-{400,600}-normal.woff2`
+  are the Latin subsets from Fontsource 5.2.5 (`@fontsource/bitter`, `@fontsource/source-sans-3`),
+  under the SIL Open Font License 1.1 in `fonts/OFL-Bitter.txt` and `fonts/OFL-SourceSans3.txt`.
 - `fonts/jetbrains-mono-subset.woff2` is the bundled
   `crates/pinfold-render/fonts/JetBrainsMono-Regular.ttf`, cut to the characters the page
-  uses. It stays under the SIL Open Font License 1.1 in `fonts/OFL.txt`, which declares no
+  uses. It stays under the SIL Open Font License 1.1 in `fonts/OFL-JetBrainsMono.txt`, which declares no
   reserved font name. Regenerate it with [fontTools](https://github.com/fonttools/fonttools):
 
 ```sh
