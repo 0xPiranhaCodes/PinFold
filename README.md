@@ -3,19 +3,26 @@
 ![status: 1.0, macOS only](https://img.shields.io/badge/status-1.0%2C%20macOS%20only-green)
 ![license: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)
 
-A memory-first terminal for agentic coding, written in Rust, with a built-in multiplexer.
+Run your coding agents side by side, and know the moment one needs you. PinFold is a free,
+open-source terminal for macOS with tabs, splits and sessions built in. Each pane says whether
+its agent is running, done, failed or waiting on you.
+
+A Rabbit Creators project · [pinfold.rabbitcreator.com](https://pinfold.rabbitcreator.com/)
 
 ![PinFold with three panes: an agent shown as running in the title row and on its tab, a split listing the session's panes, and a split whose checks are done](docs/images/pinfold-beta.png)
 
 ## Install
 
 1. Download `PinFold.dmg` from the
-   [v1.0.0 release](https://github.com/Rabbit-Creators/PinFold/releases/tag/v1.0.0).
+   [latest release](https://github.com/Rabbit-Creators/PinFold/releases/latest).
 2. Optionally, check it. Download `SHA256SUMS` from the same release into the same folder, then:
 
    ```sh
    shasum -a 256 -c SHA256SUMS --ignore-missing
    ```
+
+   With the GitHub CLI you can also check that GitHub built it from this repository:
+   `gh attestation verify PinFold.dmg -R Rabbit-Creators/PinFold`.
 
 3. Open the `.dmg` and drag PinFold to Applications. The app is signed and notarized, so macOS
    asks once whether to open an app from the Internet.
@@ -34,8 +41,9 @@ is universal. The automated tests run only on macOS 26.6 and the app has been ru
 macOS 27, so older versions are untested
 ([#190](https://github.com/Rabbit-Creators/PinFold/issues/190)).
 
-Linux packages come with the main release
-([#47](https://github.com/Rabbit-Creators/PinFold/issues/47)).
+Linux packages come in 1.1.0
+([#47](https://github.com/Rabbit-Creators/PinFold/issues/47)); until then, build from source
+as [CONTRIBUTING.md](CONTRIBUTING.md) describes.
 
 ## Quick start
 
@@ -122,8 +130,7 @@ The [configuration reference](https://pinfold.rabbitcreator.com/configuration.ht
 
 ### Themes
 
-Themes are new in `v0.1.0-beta.4`. Fifteen
-come with PinFold beside the default, Graphite Grid: GitHub Dark, GitHub Light, Dracula,
+Fifteen themes come with PinFold beside the default, Graphite Grid: GitHub Dark, GitHub Light, Dracula,
 Solarized Dark, Solarized Light, One Dark, Nord, Gruvbox Dark, Tokyo Night, Catppuccin Mocha,
 Catppuccin Latte, and PinFold's own PN_Neon, PN_Holo, PN_Orbit and PN_Ion. Name one in `pinfold.toml`, or one each for the system's light and dark
 appearance:
