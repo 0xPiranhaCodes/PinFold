@@ -516,7 +516,7 @@ directory under `~/.claude/projects/`. While the inbox is open, and every 5 s, t
 link, and is stopped after 2 s. Nothing it reads is kept once the inbox closes, written to a
 log, sent in a webhook or a notification, or given over the API. OpenCode now keeps its
 sessions in a database PinFold does not read, so its rows show no second line for now
-([#479](https://github.com/0xPiranhaCodes/pinfold.sh/issues/479)). Off, no such file is read. Under 66
+([#479](https://github.com/Rabbit-Creators/PinFold/issues/479)). Off, no such file is read. Under 66
 columns the second line is dropped first. The core reads this key when it starts, so a change
 takes effect in the next session.
 

@@ -6,7 +6,7 @@
 ## Context
 
 `cargo xtask mem-gate` read the macOS window rows over their 55.86 MB budget on some runs
-([#454](https://github.com/0xPiranhaCodes/pinfold.sh/issues/454)), and ADR-0030 left a window
+([#454](https://github.com/Rabbit-Creators/PinFold/issues/454)), and ADR-0030 left a window
 with three or four drawables unexplained. The spike in
 [`docs/spikes/hidden-window`](../spikes/hidden-window/README.md) finds two causes.
 

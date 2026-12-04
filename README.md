@@ -10,7 +10,7 @@ A memory-first terminal for agentic coding, written in Rust, with a built-in mul
 ## Install
 
 1. Download `PinFold.dmg` from the
-   [v1.0.0 release](https://github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v1.0.0).
+   [v1.0.0 release](https://github.com/Rabbit-Creators/PinFold/releases/tag/v1.0.0).
 2. Optionally, check it. Download `SHA256SUMS` from the same release into the same folder, then:
 
    ```sh
@@ -32,10 +32,10 @@ A memory-first terminal for agentic coding, written in Rust, with a built-in mul
 **Requirements:** macOS 10.13.4 or later on Intel, or macOS 11 or later on Apple Silicon; the app
 is universal. The automated tests run only on macOS 26.6 and the app has been run by hand only on
 macOS 27, so older versions are untested
-([#190](https://github.com/0xPiranhaCodes/pinfold.sh/issues/190)).
+([#190](https://github.com/Rabbit-Creators/PinFold/issues/190)).
 
 Linux packages come with the main release
-([#47](https://github.com/0xPiranhaCodes/pinfold.sh/issues/47)).
+([#47](https://github.com/Rabbit-Creators/PinFold/issues/47)).
 
 ## Quick start
 
@@ -45,7 +45,7 @@ Linux packages come with the main release
 4. Press `Ctrl+a` then an arrow to move focus, and run something in the pane.
 5. Run `pinfold ctl list` to see each pane and its state.
 
-The [configuration reference](https://0xpiranhacodes.github.io/pinfold.sh/configuration.html) lists every key.
+The [configuration reference](https://pinfold.rabbitcreator.com/configuration.html) lists every key.
 
 ## Why PinFold
 
@@ -118,7 +118,7 @@ on macOS `⌘T`, `⌘D` and `⇧⌘D` do the same.
 
 **Configure it:** every setting is a key in `pinfold.toml`, and a save applies within about a
 second, with no restart. On macOS, PinFold > Settings (`⌘,`) opens the file.
-The [configuration reference](https://0xpiranhacodes.github.io/pinfold.sh/configuration.html) lists every key, its default and the paths above.
+The [configuration reference](https://pinfold.rabbitcreator.com/configuration.html) lists every key, its default and the paths above.
 
 ### Themes
 
@@ -137,7 +137,7 @@ theme = { light = "GitHub Light", dark = "GitHub Dark" }
 A Ghostty theme file or an iTerm2 `.itermcolors` preset works as it is: copy it into
 `~/.config/pinfold/themes/` and name it. `[colors]` sets single colours on top of a theme, and
 the agent states stay legible on every theme.
-The [configuration reference](https://0xpiranhacodes.github.io/pinfold.sh/configuration.html#themes) has the keys, the import rules and each
+The [configuration reference](https://pinfold.rabbitcreator.com/configuration.html#themes) has the keys, the import rules and each
 bundled theme's source and licence.
 
 ## Uninstall

@@ -10,12 +10,12 @@ class Pinfold < Formula
 
   on_linux do
     if Hardware::CPU.arm?
-      url "https://github.com/0xPiranhaCodes/pinfold.sh/releases/download/v#{version}/" \
+      url "https://github.com/Rabbit-Creators/PinFold/releases/download/v#{version}/" \
           "pinfold-linux-aarch64.tar.gz"
       # RELEASE: replace from the tarball's .sha256 file.
       sha256 "0000000000000000000000000000000000000000000000000000000000000000"
     else
-      url "https://github.com/0xPiranhaCodes/pinfold.sh/releases/download/v#{version}/" \
+      url "https://github.com/Rabbit-Creators/PinFold/releases/download/v#{version}/" \
           "pinfold-linux-x86_64.tar.gz"
       # RELEASE: replace from the tarball's .sha256 file.
       sha256 "0000000000000000000000000000000000000000000000000000000000000000"

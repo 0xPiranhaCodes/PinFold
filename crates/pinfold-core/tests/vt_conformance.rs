@@ -487,7 +487,7 @@ fn matrix() {
             (false, Some(issue)) => {
                 gaps += 1;
                 format!(
-                    "gap [#{issue}](https://github.com/0xPiranhaCodes/pinfold.sh/issues/{issue})"
+                    "gap [#{issue}](https://github.com/Rabbit-Creators/PinFold/issues/{issue})"
                 )
             }
             (true, Some(issue)) => {

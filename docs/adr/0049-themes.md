@@ -338,14 +338,14 @@ Each is one issue and one PR of about 400 changed lines, in this order.
   colours fixed whatever the cost in contrast, if a P3 theme looks wrong, or if a second window
   per core arrives, when "one palette per core" must become one per window.
 
-[#350]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/350
-[#397]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/397
-[#398]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/398
-[#399]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/399
-[#400]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/400
-[#401]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/401
-[#402]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/402
-[#403]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/403
-[#404]: https://github.com/0xPiranhaCodes/pinfold.sh/issues/404
-[#415]: https://github.com/0xPiranhaCodes/pinfold.sh/pull/415
-[#418]: https://github.com/0xPiranhaCodes/pinfold.sh/pull/418
+[#350]: https://github.com/Rabbit-Creators/PinFold/issues/350
+[#397]: https://github.com/Rabbit-Creators/PinFold/issues/397
+[#398]: https://github.com/Rabbit-Creators/PinFold/issues/398
+[#399]: https://github.com/Rabbit-Creators/PinFold/issues/399
+[#400]: https://github.com/Rabbit-Creators/PinFold/issues/400
+[#401]: https://github.com/Rabbit-Creators/PinFold/issues/401
+[#402]: https://github.com/Rabbit-Creators/PinFold/issues/402
+[#403]: https://github.com/Rabbit-Creators/PinFold/issues/403
+[#404]: https://github.com/Rabbit-Creators/PinFold/issues/404
+[#415]: https://github.com/Rabbit-Creators/PinFold/pull/415
+[#418]: https://github.com/Rabbit-Creators/PinFold/pull/418

@@ -159,4 +159,4 @@ Each one PR of about 400 changed lines, in this order.
   behind the chrome, if a tint is wanted (the spike's tinted glass passed at 0.3, but the
   fallback at 0.3 would not), or if `NSGlassEffectView` changes in a later macOS.
 
-[#550]: https://github.com/0xPiranhaCodes/pinfold.sh/pull/550
+[#550]: https://github.com/Rabbit-Creators/PinFold/pull/550
