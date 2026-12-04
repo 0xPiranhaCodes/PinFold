@@ -755,6 +755,33 @@ impl<T> Term<T> {
         &self.mode
     }
 
+    /// PinFold #536: DECSTR (`CSI ! p`), the soft reset `reset` and `tput reset` send. vte
+    /// does not dispatch it, so PinFold's byte scan calls this after the parser passes it.
+    ///
+    /// As xterm does: the cursor shows, origin, insert, application cursor and keypad modes
+    /// go off, autowrap goes on, SGR and the character sets reset, the scroll region is the
+    /// whole screen and the saved cursor is home with default attributes. The screen, the
+    /// cursor's position and the current screen buffer stay.
+    pub fn soft_reset(&mut self) {
+        self.mode.insert(TermMode::SHOW_CURSOR | TermMode::LINE_WRAP);
+        self.mode.remove(
+            TermMode::ORIGIN | TermMode::INSERT | TermMode::APP_CURSOR | TermMode::APP_KEYPAD,
+        );
+
+        let cursor = &mut self.grid.cursor;
+        cursor.template.fg = Color::Named(NamedColor::Foreground);
+        cursor.template.bg = Color::Named(NamedColor::Background);
+        cursor.template.flags = Flags::empty();
+        cursor.template.set_underline_color(None);
+        cursor.charsets = Default::default();
+        cursor.input_needs_wrap = false;
+        self.active_charset = Default::default();
+
+        self.scroll_region = Line(0)..Line(self.screen_lines() as i32);
+        self.grid.saved_cursor = Default::default();
+        self.damage_cursor();
+    }
+
     /// Swap primary and alternate screen buffer.
     pub fn swap_alt(&mut self) {
         if !self.mode.contains(TermMode::ALT_SCREEN) {

@@ -254,7 +254,7 @@ impl EventListener for Replies {
     }
 }
 
-/// Where a read left the scan for OSC strings.
+/// Where a read left the scan for OSC strings and DECSTR.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Scan {
     #[default]
@@ -262,11 +262,26 @@ enum Scan {
     Escape,
     /// Inside an OSC string, this many bytes in.
     Osc(usize),
+    /// Inside a CSI sequence, with what it holds so far.
+    Csi(Csi),
+}
+
+/// How much of `CSI ! p`, DECSTR, a CSI sequence matches (#536).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Csi {
+    /// Nothing after `ESC [` yet.
+    Start,
+    /// Only `!`.
+    Bang,
+    /// Something else, so not DECSTR.
+    Other,
 }
 
 impl Scan {
     /// Calls `pass` with `bytes`, minus OSC string bytes past `MAX_SEQUENCE`, and gives
-    /// `marks` every OSC string that fits. The parser drops the ones `marks` wants.
+    /// `marks` every OSC string that fits. The parser drops the ones `marks` wants. Bytes up
+    /// to the end of a DECSTR pass with `true`, so the caller soft-resets after them, as vte
+    /// does not dispatch it.
     ///
     /// This follows the parser exactly: only `ESC ]` opens a string, with controls allowed
     /// between the two, and BEL, CAN, SUB or ESC ends one. A string cut short is still
@@ -278,7 +293,7 @@ impl Scan {
         &mut self,
         bytes: &[u8],
         marks: &mut Marks,
-        mut pass: impl FnMut(&[u8], Option<ShellMarks>),
+        mut pass: impl FnMut(&[u8], Option<ShellMarks>, bool),
     ) {
         let ends = |byte: &u8| matches!(byte, 0x07 | 0x18 | 0x1a | 0x1b);
         let (mut start, mut index) = (0, 0);
@@ -297,6 +312,7 @@ impl Scan {
                             marks.start();
                             Self::Osc(0)
                         }
+                        b'[' => Self::Csi(Csi::Start),
                         0x18 | 0x1a => Self::Ground,
                         0x00..=0x1f | 0x7f..=0xff => Self::Escape,
                         _ => Self::Ground,
@@ -305,7 +321,7 @@ impl Scan {
                 }
                 Self::Osc(length) if length >= MAX_SEQUENCE => {
                     marks.cut();
-                    pass(&bytes[start..index], None);
+                    pass(&bytes[start..index], None, false);
                     index += bytes[index..]
                         .iter()
                         .position(ends)
@@ -330,13 +346,32 @@ impl Scan {
                     };
                     index += 1;
                     if marked {
-                        pass(&bytes[start..index], Some(marks.shell));
+                        pass(&bytes[start..index], Some(marks.shell), false);
                         start = index;
                     }
                 }
+                // As vte's CSI states: controls run inside, ESC, CAN and SUB end it, and a byte
+                // from 0x40 to 0x7e is the final one.
+                Self::Csi(csi) => {
+                    let byte = bytes[index];
+                    index += 1;
+                    *self = match byte {
+                        0x1b => Self::Escape,
+                        0x18 | 0x1a => Self::Ground,
+                        0x00..=0x1f | 0x7f => Self::Csi(csi),
+                        b'!' if csi == Csi::Start => Self::Csi(Csi::Bang),
+                        b'p' if csi == Csi::Bang => {
+                            pass(&bytes[start..index], None, true);
+                            start = index;
+                            Self::Ground
+                        }
+                        0x40..=0x7e => Self::Ground,
+                        _ => Self::Csi(Csi::Other),
+                    };
+                }
             }
         }
-        pass(&bytes[start..], None);
+        pass(&bytes[start..], None, false);
     }
 }
 
@@ -569,34 +604,42 @@ impl VtEngine for AlacrittyEngine {
         let (parser, term, output) = (&mut self.parser, &mut self.term, &mut self.output);
         let (input, ran) = (&mut self.input, &mut self.ran);
         let scrollback = &self.scrollback;
-        self.scan.filter(bytes, &mut self.marks, |bytes, mark| {
-            parser.advance(term, bytes);
-            let Some(marks) = mark else { return };
-            let phase = marks.phase;
-            let cursor = term.grid().cursor.point;
-            let line = usize::try_from(cursor.line.0).unwrap_or(0);
-            let at = Position {
-                row: scrollback.lock().map_or(0, |store| store.end()) + line,
-                column: u16::try_from(cursor.column.0).unwrap_or(u16::MAX),
-            };
-            match (phase, output.as_mut()) {
-                (ShellPhase::Running, _) => *output = Some((at, None)),
-                (ShellPhase::Finished, Some((_, end))) => *end = Some(at),
-                _ => {}
-            }
-            match phase {
-                ShellPhase::Input => *input = Some(at.row),
-                ShellPhase::Running => *ran = Some(Instant::now()),
-                ShellPhase::Finished => closed(Closed {
-                    row: input.take(),
-                    ms: ran.take().map_or(0, |ran| {
-                        u32::try_from(ran.elapsed().as_millis()).unwrap_or(u32::MAX)
+        self.scan
+            .filter(bytes, &mut self.marks, |bytes, mark, soft_reset| {
+                parser.advance(term, bytes);
+                if soft_reset {
+                    // Output a synchronized update holds comes first, then the reset.
+                    if parser.sync_bytes_count() > 0 {
+                        parser.stop_sync(term);
+                    }
+                    term.soft_reset();
+                }
+                let Some(marks) = mark else { return };
+                let phase = marks.phase;
+                let cursor = term.grid().cursor.point;
+                let line = usize::try_from(cursor.line.0).unwrap_or(0);
+                let at = Position {
+                    row: scrollback.lock().map_or(0, |store| store.end()) + line,
+                    column: u16::try_from(cursor.column.0).unwrap_or(u16::MAX),
+                };
+                match (phase, output.as_mut()) {
+                    (ShellPhase::Running, _) => *output = Some((at, None)),
+                    (ShellPhase::Finished, Some((_, end))) => *end = Some(at),
+                    _ => {}
+                }
+                match phase {
+                    ShellPhase::Input => *input = Some(at.row),
+                    ShellPhase::Running => *ran = Some(Instant::now()),
+                    ShellPhase::Finished => closed(Closed {
+                        row: input.take(),
+                        ms: ran.take().map_or(0, |ran| {
+                            u32::try_from(ran.elapsed().as_millis()).unwrap_or(u32::MAX)
+                        }),
+                        exit: marks.exit,
                     }),
-                    exit: marks.exit,
-                }),
-                ShellPhase::Prompt | ShellPhase::Unknown => {}
-            }
-        });
+                    ShellPhase::Prompt | ShellPhase::Unknown => {}
+                }
+            });
         if parser.sync_bytes_count() > MAX_HELD {
             parser.stop_sync(term);
         }
@@ -1084,7 +1127,7 @@ mod tests {
 
     fn filtered(scan: &mut Scan, bytes: &[u8]) -> Vec<u8> {
         let mut out = Vec::new();
-        scan.filter(bytes, &mut Marks::default(), |bytes, _| {
+        scan.filter(bytes, &mut Marks::default(), |bytes, _, _| {
             out.extend_from_slice(bytes);
         });
         out
@@ -1107,6 +1150,59 @@ mod tests {
     fn output_outside_osc_strings_is_untouched() {
         let bytes = [b"\x1b[31mred\x1b(B".as_slice(), &[b'x'; 10_000]].concat();
         assert_eq!(filtered(&mut Scan::default(), &bytes), bytes);
+    }
+
+    /// Counts the soft resets `filter` signals across `reads`, and checks it passes every byte.
+    fn soft_resets(reads: &[&[u8]]) -> usize {
+        let (mut scan, mut resets) = (Scan::default(), 0);
+        for read in reads {
+            let mut out = Vec::new();
+            scan.filter(read, &mut Marks::default(), |bytes, _, reset| {
+                out.extend_from_slice(bytes);
+                resets += usize::from(reset);
+            });
+            assert_eq!(out, *read);
+        }
+        resets
+    }
+
+    /// #536: only `CSI ! p` is DECSTR, in one read or split, with controls inside allowed.
+    #[test]
+    fn only_decstr_signals_a_soft_reset() {
+        assert_eq!(soft_resets(&[b"a\x1b[!pb"]), 1);
+        assert_eq!(soft_resets(&[b"\x1b[!p\x1b[!p"]), 2);
+        assert_eq!(soft_resets(&[b"\x1b", b"[", b"!", b"p"]), 1);
+        assert_eq!(soft_resets(&[b"\x1b[!\x07p"]), 1);
+        for not in [
+            b"\x1b[p".as_slice(),
+            b"\x1b[1!p",
+            b"\x1b[?!p",
+            b"\x1b[!!p",
+            b"\x1b[$p",
+            b"\x1b[!\x18p",
+            b"\x1b[!\x1b[p",
+            b"[!p",
+        ] {
+            assert_eq!(soft_resets(&[not]), 0, "{not:?}");
+        }
+    }
+
+    /// #536: the reset lands after the bytes before it, and keeps the screen and the cursor.
+    #[test]
+    fn decstr_shows_the_cursor_and_keeps_the_screen() {
+        let mut engine = AlacrittyEngine::new(4, 10);
+        engine.feed(b"abc\x1b[?25l\x1b[1m", &mut Vec::new());
+        engine.feed(b"\x1b[!", &mut Vec::new());
+        engine.feed(b"pX", &mut Vec::new());
+        assert_eq!(engine.line_text(0), "abcX");
+        let mut frame = Frame::default();
+        engine.frame(&mut frame);
+        assert!(frame.cursor.is_some());
+        assert!(
+            !engine.term.grid()[Line(0)][Column(3)]
+                .flags
+                .contains(Flags::BOLD)
+        );
     }
 
     #[test]

@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**124 pass, 18 known gaps, 142 cases.**
+**130 pass, 14 known gaps, 144 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -60,10 +60,12 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Resets | RIS clears the screen and shows the cursor home | `abcESC[?25lESCc` | `\|\|\| @0,0` | `\|\|\| @0,0` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
 | Resets | RIS resets SGR | `ESC[1;31mESCcX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
 | Resets | RIS resets the scroll region | `ESC[1;2rESCcESC[2;1H\nX` | `\|\|X\|` | `\|\|X\|` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
-| Resets | DECSTR keeps the screen and shows the cursor | `abcESC[?25lESC[!p` | `abc\|\|\| @0,3` | `abc\|\|\| @hidden` | gap [#536](https://github.com/Rabbit-Creators/PinFold/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
-| Resets | DECSTR resets SGR | `ESC[1;31mESC[!pX` | `default-fg on default-bg` | `ff8a8a on default-bg bold` | gap [#536](https://github.com/Rabbit-Creators/PinFold/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
-| Resets | DECSTR turns origin mode off | `ESC[2;3rESC[?6hESC[!pESC[1;1H` | `0,0` | `1,0` | gap [#536](https://github.com/Rabbit-Creators/PinFold/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
-| Resets | DECSTR turns insert mode off | `abcESC[4hESC[!pESC[HX` | `Xbc\|\|\|` | `Xabc\|\|\|` | gap [#536](https://github.com/Rabbit-Creators/PinFold/issues/536) | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR keeps the screen and shows the cursor | `abcESC[?25lESC[!p` | `abc\|\|\| @0,3` | `abc\|\|\| @0,3` | pass | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR resets SGR | `ESC[1;31mESC[!pX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR turns origin mode off | `ESC[2;3rESC[?6hESC[!pESC[1;1H` | `0,0` | `0,0` | pass | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR turns insert mode off | `abcESC[4hESC[!pESC[HX` | `Xbc\|\|\|` | `Xbc\|\|\|` | pass | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR resets the scroll region | `ESC[1;2rESC[!pESC[2;1H\nX` | `\|\|X\|` | `\|\|X\|` | pass | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
+| Resets | DECSTR homes the saved cursor | `ESC[2;3HESC7ESC[!pESC[4;4HESC8` | `0,0` | `0,0` | pass | [VT510 DECSTR](https://vt100.net/docs/vt510-rm/DECSTR.html) |
 | Insert/delete | ICH inserts blanks | `abcdESC[1;2HESC[2@` | `a  bcd\|\|\|` | `a  bcd\|\|\|` | pass | [Ghostty csi/ich](https://ghostty.org/docs/vt/csi/ich) |
 | Insert/delete | DCH deletes characters | `abcdefESC[1;2HESC[2P` | `adef\|\|\|` | `adef\|\|\|` | pass | [Ghostty csi/dch](https://ghostty.org/docs/vt/csi/dch) |
 | Insert/delete | IL inserts lines | `a\r\nb\r\ncESC[2;1HESC[L` | `a\|\|b\|c` | `a\|\|b\|c` | pass | [Ghostty csi/il](https://ghostty.org/docs/vt/csi/il) |
