@@ -3,348 +3,368 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PinFold: a memory-first terminal for agentic coding</title>
-<meta name="description" content="PinFold is a terminal written in Rust, in beta on macOS with Linux to follow, with tabs, splits and sessions built in, a local API for coding agents, and prompts no program can fake.">
-<link rel="canonical" href="https://pinfold.sh/">
-<meta name="theme-color" content="#0B0D11">
+<title>PinFold: the terminal for running coding agents side by side</title>
+<meta name="description" content="PinFold is a free, open-source terminal for macOS. Run Claude Code, Codex and any other coding agent side by side, and know the moment one needs you.">
+<link rel="canonical" href="https://pinfold.rabbitcreator.com/">
+<meta name="theme-color" content="#291B39">
 <link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preload" href="fonts/jetbrains-mono-subset.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/bitter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home.css">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://pinfold.sh/">
-<meta property="og:title" content="PinFold: a memory-first terminal for agentic coding">
-<meta property="og:description" content="In beta on macOS, with Linux to follow. Tabs, splits and sessions built in. Agents drive panes through a scoped, audited API, and when one needs you, PinFold says so.">
-<meta property="og:image" content="https://pinfold.sh/img/og.png">
+<meta property="og:url" content="https://pinfold.rabbitcreator.com/">
+<meta property="og:title" content="PinFold: run your coding agents side by side">
+<meta property="og:description" content="A free, open-source terminal for macOS that tells you the moment an agent needs you. A Rabbit Creators project.">
+<meta property="og:image" content="https://pinfold.rabbitcreator.com/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PinFold: a memory-first terminal for agentic coding, with the five agent states.">
+<meta property="og:image:alt" content="PinFold: run your coding agents side by side. A Rabbit Creators project.">
 <meta name="twitter:card" content="summary_large_image">
-<script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="wrap">
 
-  <div class="window" role="banner">
-    <div class="titlebar">
-      <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
-      <nav aria-label="Sections" style="min-width:0">
-        <ul class="tabs" id="tabs">
-          <li><a href="#top" aria-current="page" data-key="1">pinfold.sh <kbd>⌘1</kbd></a></li>
-          <li><a href="#why" data-key="2">why <kbd>⌘2</kbd></a></li>
-          <li><a href="#memory" data-key="3">memory <kbd>⌘3</kbd></a></li>
-          <li><a href="#agents" data-key="4">agents <kbd>⌘4</kbd></a></li>
-          <li><a href="#try" data-key="5">try it <kbd>⌘5</kbd></a></li>
-          <li><a href="#themes" data-key="6">themes <kbd>⌘6</kbd></a></li>
-          <li><a href="#configure" data-key="7">configure <kbd>⌘7</kbd></a></li>
-          <li><a href="#install" data-key="8">install <kbd>⌘8</kbd></a></li>
-        </ul>
-      </nav>
-      <span class="title">~/code/pinfold · zsh · 1 agent</span>
-    </div>
-
-    <div class="hero" id="top">
-      <section class="pane" aria-labelledby="h1">
-        <span class="pane-label">1 · about</span>
-        <div class="eyebrow"><span class="dot" aria-hidden="true"></span> macOS beta out · <b>◆ 0.1.0-beta.5</b> · Rust</div>
-<pre class="logo" aria-hidden="true">
- ██████╗ ██╗███╗   ██╗███████╗ ██████╗ ██╗     ██████╗
- ██╔══██╗██║████╗  ██║██╔════╝██╔═══██╗██║     ██╔══██╗
- ██████╔╝██║██╔██╗ ██║█████╗  ██║   ██║██║     ██║  ██║
- ██╔═══╝ ██║██║╚██╗██║██╔══╝  ██║   ██║██║     ██║  ██║
- ██║     ██║██║ ╚████║██║     ╚██████╔╝███████╗██████╔╝
- ╚═╝     ╚═╝╚═╝  ╚═══╝╚═╝      ╚═════╝ ╚══════╝╚═════╝</pre>
-        <h1 id="h1">A memory-first terminal for <em>agentic coding</em>.</h1>
-        <p class="lede">Tabs, splits and sessions built in. Agents drive panes through a <b>scoped, audited API</b>, and when one needs you, PinFold asks with a prompt <b>no program can fake</b>.</p>
-        <div class="cta">
-          <a class="btn" href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/download/v0.1.0-beta.5/PinFold.dmg">↓ macOS beta · PinFold.dmg</a>
-          <a class="btn ghost" href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/beta/known-issues.md">known issues ↗</a>
-          <a class="btn ghost" href="https://github.com/0xPiranhaCodes/pinfold.sh">GitHub ↗</a>
-        </div>
-        <div class="copy"><span class="m">$</span><code id="src-cmd">cargo build --release -p pinfold-cli</code><button type="button" id="copy-btn" aria-label="Copy build command" hidden data-js>copy</button></div>
-      </section>
-
-      <section class="pane" aria-label="Example session">
-        <span class="pane-label">2 · agent</span>
-        <div class="term" id="term" aria-live="off"><span class="p">~/code/api ❯</span> cat .pinfold/layout.toml
-<span class="m">[[tabs]]</span>
-<span class="m">[[tabs.panes]]</span>
-<span class="m">run = "cargo run"</span>
-<span class="m">[[tabs.panes]]</span>
-<span class="m">split = "right"</span>
-<span class="m">run = "claude"</span>
-<span class="p">~/code/api ❯</span> pinfold up
-<div class="prompt-card" role="img" aria-label="Workspace trust prompt drawn by PinFold: Trust the layout of /Users/you/code/api? It types 2 run lines: cargo run, claude. Keys: y trust, n or Esc don't trust.">
-<div class="head"><span>◆ needs you  Trust the layout of /Users/you/code/api?</span><small>drawn by PinFold</small></div><span class="m">It types 2 run line(s):</span>
-run 1: cargo run
-run 2: claude
-<div class="choices"><span>trust<kbd>y</kbd></span><span>don't trust<kbd>n/Esc</kbd></span></div></div>
-</div>
-      </section>
-    </div>
-
-    <div class="statusbar" aria-label="Pane states">
-      <span class="st-needs">◆ needs you</span>
-      <span class="st-run">● running</span>
-      <span class="st-done">✓ done</span>
-      <span class="st-err">✕ error</span>
-      <span class="st-idle">○ idle</span>
-      <span class="mem">core 3.65 MB · window 51 MB</span>
+<header class="nav">
+  <div class="container nav-row">
+    <a class="brand" href="#top" aria-label="PinFold home">
+      <img src="img/icon-32.png" width="28" height="28" alt="">
+      <span>PinFold</span>
+    </a>
+    <nav aria-label="Sections">
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#memory">Performance</a></li>
+        <li><a href="#trust">Security</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="configuration.html">Docs</a></li>
+      </ul>
+    </nav>
+    <div class="nav-cta">
+      <a class="link-quiet" href="https://github.com/Rabbit-Creators/PinFold">GitHub</a>
+      <a class="btn btn-small" href="https://github.com/Rabbit-Creators/PinFold/releases/latest/download/PinFold.dmg">Download</a>
     </div>
   </div>
+</header>
 
-  <main id="main">
-  <section id="why" class="block" aria-labelledby="why-h">
-    <div class="section-head"><h2 id="why-h">why</h2><span class="rule" aria-hidden="true"></span><span class="meta">three guarantees</span></div>
-    <div class="grid3">
-      <article class="box hover">
-        <h3>memory <span>/ budgets in CI</span></h3>
-        <p>Every subsystem has a <b>memory budget</b>, and CI fails a change that breaks one. The core that owns your shells stays under <b>4 MB</b>.</p>
-        <pre>$ cargo xtask mem-gate
-| Core, 8 idle panes | 2.87 | 4.00 | <span class="st-done">pass</span> |</pre>
+<main id="main">
+
+<section class="hero" id="top" aria-labelledby="hero-h">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="endorse"><img src="img/rabbit-creators-64.png" width="20" height="20" alt=""> A Rabbit Creators project · free and open source</p>
+      <h1 id="hero-h">Run your coding agents side by side. Know the moment one needs you</h1>
+      <p class="lede">PinFold is a terminal for macOS built for Claude Code, Codex and every agent you run in a shell. Each pane says whether its agent is running, done, failed or waiting on you, so no agent sits stuck while you work in another tab.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Rabbit-Creators/PinFold/releases/latest/download/PinFold.dmg">Download for macOS</a>
+        <a class="btn btn-ghost" href="https://github.com/Rabbit-Creators/PinFold">View on GitHub</a>
+      </div>
+      <p class="fineprint">Version 1.0.0 · Apple silicon and Intel · about 7 MB · notarized by Apple</p>
+    </div>
+    <figure class="hero-shot">
+      <img src="img/session.webp" width="1600" height="1024" alt="A PinFold window with three tabs. The api tab and the title row show ◆ needs you: Allow edit to src/config.rs?. The left pane holds an agent's output; the right pane shows a failed cargo test run.">
+    </figure>
+  </div>
+  <div class="container">
+    <ul class="states" aria-label="The five agent states">
+      <li class="st-needs"><span aria-hidden="true">◆</span> needs you</li>
+      <li class="st-run"><span aria-hidden="true">●</span> running</li>
+      <li class="st-done"><span aria-hidden="true">✓</span> done</li>
+      <li class="st-err"><span aria-hidden="true">✕</span> error</li>
+      <li class="st-idle"><span aria-hidden="true">○</span> idle</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="why-h">
+  <div class="container">
+    <h2 id="why-h">Agents wait for you more often than you notice</h2>
+    <p class="section-lede">An agent asks for approval in a tab you are not watching, a fake prompt hides in its output, or the window crashes and takes an hour of work with it. PinFold is built around those three moments.</p>
+    <div class="points">
+      <article>
+        <h3>See who is waiting</h3>
+        <p>A pane that needs you turns amber on its tab, in the title bar and on the Dock. A macOS notification takes you straight to it, and the inbox lists every agent that is waiting, first.</p>
       </article>
-      <article class="box hover">
-        <h3>security <span>/ prompts you can trust</span></h3>
-        <p>Agents get a <b>scoped, permissioned</b> channel into panes. Approvals are drawn by PinFold <b>outside pane text</b>, so output can't impersonate them. These are guardrails, not a security boundary: only a sandboxed agent is contained. Read the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/design/threat-model.md">threat model</a>.</p>
-        <pre><span class="st-needs">◆ needs you  Pane 1 asks to send to pane 2, 1 text(s):</span>
-text 1 (11 bytes): cargo test⏎
-y allow once · a allow 30 min · n/Esc deny</pre>
+      <article>
+        <h3>Approve with confidence</h3>
+        <p>PinFold draws its own prompts outside the terminal text. Anything a program prints stays in its pane, so it can never pass itself off as an approval from PinFold.</p>
       </article>
-      <article class="box hover">
-        <h3>isolation <span>/ crashes stay small</span></h3>
-        <p>A small <b>core process</b> owns your PTYs. If the window crashes, your agents keep running, and <b>pinfold</b> reattaches.</p>
-        <pre>Ctrl+a d   <span class="m">window closes, panes keep running</span>
-$ pinfold  <span class="st-run">reopens the session</span></pre>
+      <article>
+        <h3>Keep long runs alive</h3>
+        <p>A small background process owns your shells. If the window crashes or you close it, your agents keep working, and opening PinFold brings the session back.</p>
       </article>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="memory" class="block" aria-labelledby="mem-h">
-    <div class="section-head"><h2 id="mem-h">memory</h2><span class="rule" aria-hidden="true"></span><span class="meta">measured, not promised</span></div>
-    <div class="box table-wrap">
-      <table>
-        <thead><tr><th scope="col">process</th><th scope="col">platform</th><th scope="col" class="num">measured</th><th scope="col" class="num">budget</th><th scope="col">headroom</th></tr></thead>
-        <tbody>
-          <tr><td>core, 8 idle panes</td><td>macOS</td><td class="num"><b>2.87 MB</b></td><td class="num">4.00 MB</td><td><span class="bar"><span class="track"><i style="width:72%"></i></span><span class="pct">72%</span></span></td></tr>
-          <tr><td>each idle pane</td><td>macOS</td><td class="num"><b>0.17 MB</b></td><td class="num">0.25 MB</td><td><span class="bar"><span class="track"><i style="width:68%"></i></span><span class="pct">68%</span></span></td></tr>
-          <tr><td>10k lines of typical text</td><td>macOS</td><td class="num"><b>0.61 MB</b></td><td class="num">1.50 MB</td><td><span class="bar"><span class="track"><i style="width:41%"></i></span><span class="pct">41%</span></span></td></tr>
-          <tr><td>scrollback at its cap</td><td>macOS</td><td class="num"><b>1.28 MB</b></td><td class="num">2.00 MB</td><td><span class="bar"><span class="track"><i style="width:64%"></i></span><span class="pct">64%</span></span></td></tr>
-          <tr><td>window, idle</td><td>macOS</td><td class="num"><b>50.78 MB</b></td><td class="num">55.86 MB</td><td><span class="bar"><span class="track"><i class="warm" style="width:91%"></i></span><span class="pct">91%</span></span></td></tr>
-          <tr><td>window, worst row</td><td>macOS</td><td class="num"><b>51.46 MB</b></td><td class="num">55.86 MB</td><td><span class="bar"><span class="track"><i class="warm" style="width:92%"></i></span><span class="pct">92%</span></span></td></tr>
-          <tr><td>core, beside window</td><td>macOS</td><td class="num"><b>3.65 MB</b></td><td class="num">4.00 MB</td><td><span class="bar"><span class="track"><i class="warm" style="width:91%"></i></span><span class="pct">91%</span></span></td></tr>
-          <tr><td>core, 8 idle panes</td><td>Linux</td><td class="num"><b>2.67 MB</b></td><td class="num">4.00 MB</td><td><span class="bar"><span class="track"><i style="width:67%"></i></span><span class="pct">67%</span></span></td></tr>
-          <tr><td>each idle pane</td><td>Linux</td><td class="num"><b>0.11 MB</b></td><td class="num">0.25 MB</td><td><span class="bar"><span class="track"><i style="width:44%"></i></span><span class="pct">44%</span></span></td></tr>
-          <tr><td>10k lines of typical text</td><td>Linux</td><td class="num"><b>0.62 MB</b></td><td class="num">1.00 MB</td><td><span class="bar"><span class="track"><i style="width:62%"></i></span><span class="pct">62%</span></span></td></tr>
-          <tr><td>scrollback at its cap</td><td>Linux</td><td class="num"><b>1.61 MB</b></td><td class="num">2.00 MB</td><td><span class="bar"><span class="track"><i class="warm" style="width:81%"></i></span><span class="pct">81%</span></span></td></tr>
-          <tr><td>window, idle</td><td>Linux</td><td class="num"><b>11.68 MB</b></td><td class="num">24.59 MB</td><td><span class="bar"><span class="track"><i style="width:47%"></i></span><span class="pct">47%</span></span></td></tr>
-          <tr><td>window, worst row</td><td>Linux</td><td class="num"><b>12.93 MB</b></td><td class="num">24.59 MB</td><td><span class="bar"><span class="track"><i style="width:53%"></i></span><span class="pct">53%</span></span></td></tr>
-          <tr><td>core, beside window</td><td>Linux</td><td class="num"><b>3.79 MB</b></td><td class="num">4.00 MB</td><td><span class="bar"><span class="track"><i class="warm" style="width:95%"></i></span><span class="pct">95%</span></span></td></tr>
-        </tbody>
-      </table>
-      <div class="caption"><span>From <a href="https://github.com/0xPiranhaCodes/pinfold.sh/pull/169">PR #169</a>: an M1 Pro at 1512×1890 (<code>phys_footprint</code>) and Linux CI under Xvfb at 1920×1080 (PSS). The worst window row is an open menu on macOS and a full glyph cache on Linux. A macOS window reads about 45.5 or 51 MB from run to run as Metal pools memory; ten runs all passed. An eight-hour Linux soak held the core at 4.31–4.64 MB PSS (<a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/benches/soak.md">benches/soak.md</a>, <code>OUT=&lt;dir&gt; tests/window/soak.sh 480</code>).</span><span>reproduce: <code>XDG_CONFIG_HOME="$(mktemp -d)" cargo xtask mem-gate</code></span></div>
-    </div>
-  </section>
+<section class="section section-alt" id="features" aria-labelledby="features-h">
+  <div class="container">
+    <h2 id="features-h">Everything you need to supervise agents, in one window</h2>
 
-  <section id="agents" class="block" aria-labelledby="ag-h">
-    <div class="section-head"><h2 id="ag-h">agents</h2><span class="rule" aria-hidden="true"></span><span class="meta">five states, one glance</span></div>
-    <div class="states">
-      <div class="state st-needs"><span class="g" aria-hidden="true">◆</span><b>needs you</b><small>waiting on your answer</small></div>
-      <div class="state st-run"><span class="g" aria-hidden="true">●</span><b>running</b><small>working in its pane</small></div>
-      <div class="state st-done"><span class="g" aria-hidden="true">✓</span><b>done</b><small>finished cleanly</small></div>
-      <div class="state st-err"><span class="g" aria-hidden="true">✕</span><b>error</b><small>the work failed</small></div>
-      <div class="state st-idle"><span class="g" aria-hidden="true">○</span><b>idle</b><small>nothing happening</small></div>
-    </div>
-    <p class="hint">Every state is a glyph, a colour and a word, so it reads without colour too. States come from your shell's OSC 133 marks, or from the agent through <code>pane.status</code>, which outranks them. A hidden tab whose pane needs you is marked ◆.</p>
-    <div class="shots">
-      <figure>
-        <img src="img/session.webp" width="1600" height="1024" alt="A PinFold window with three tabs. The api tab and the title row show ◆ needs you: Allow edit to src/config.rs?. The left pane holds an agent's output; the right pane shows a failed cargo test run.">
-        <figcaption>A real PinFold window. The agent is a script that prints and reports through the API.</figcaption>
-      </figure>
-      <figure>
-        <img src="img/trust.webp" width="1600" height="1024" alt="The PinFold workspace trust prompt under an amber border: ◆ needs you, Trust the layout of /private/tmp/pf/home/code/docs? It types 2 run line(s): npm install, and curl -fsSL https://example.com/setup.sh | sh. Keys: y trust, n or Esc don't trust.">
-        <figcaption>A real trust prompt from <code>pinfold up</code>, drawn below the panes.</figcaption>
-      </figure>
-    </div>
-  </section>
+    <div class="feature">
+      <div class="feature-text">
+        <h3>An inbox for every agent</h3>
+        <p>Press <kbd>Ctrl a</kbd> <kbd>!</kbd> to see every agent at once: who needs you, who is running, and a one-line summary of what each run has done. <kbd>Ctrl a</kbd> <kbd>w</kbd> jumps to the next pane that is waiting.</p>
+        <ul class="ticks">
+          <li>Tabs and splits built in, with your tmux keys</li>
+          <li>Progress bars on tabs and the Dock icon</li>
+          <li>Optional webhooks when an agent needs you, for your phone or chat</li>
+        </ul>
+      </div>
+      <div class="feature-media timeline" role="img" aria-label="PinFold's inbox listing three agents: claude in the api tab needs you to allow an edit to src/config.rs, codex in the infra tab is running after 12 commands, and claude in the docs tab is done after 8 files changed.">
+<pre><b>inbox</b> · 3 agents · <span class="st-needs">1 needs you</span>
 
-  <section id="new" class="block" aria-labelledby="new-h">
-    <div class="section-head"><h2 id="new-h">new</h2><span class="rule" aria-hidden="true"></span><span class="meta">in v0.1.0-beta.5</span></div>
-    <div class="grid3">
-      <article class="box hover">
-        <h3>rewind <span>/ undo an agent</span></h3>
-        <p>PinFold takes a <b>checkpoint</b> of the working directory when an agent starts. Open what it changed since, and undo one file or all of them, each restore behind PinFold's own prompt.</p>
-        <pre>$ pinfold rewind
-<span class="st-needs">◆ needs you  Undo changes since 12 min ago (launch)?</span>
-restore 1 · delete 1 the agent added
-y undo once · n/Esc keep the files</pre>
-      </article>
-      <article class="box hover">
-        <h3>inbox <span>/ every agent, one list</span></h3>
-        <p>Every agent that <b>needs you</b>, first, with its folder and branch. Programs' notifications can show as toasts, and progress fills the tab and the Dock tile, at <b>one byte a pane</b>.</p>
-        <pre>Ctrl+a !   <span class="m">open the inbox</span>
-Ctrl+a w   <span class="st-needs">next pane that needs you</span></pre>
-      </article>
-      <article class="box hover">
-        <h3>timeline <span>/ replay a run</span></h3>
-        <p>Each agent run keeps a <b>timeline</b> on disk: its commands with exit codes and times, approvals, calls that act and checkpoints. It holds 16-byte records and <b>no pane text</b>.</p>
-        <pre>Ctrl+a t   <span class="m">the run's timeline</span>
-Enter      <span class="st-run">jump to that output</span>
-d          <span class="m">diff since that checkpoint</span></pre>
-      </article>
-    </div>
-    <p class="hint">See the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/rewind/README.md">rewind how-to</a>, the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/configuration.md">configuration</a> and the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/beta/known-issues.md">known issues</a>.</p>
-  </section>
+<span class="sel"><span class="st-needs">◆ needs you</span>  api · claude    <span class="dim">main · 2 min</span></span>
+             Allow edit to src/config.rs?
+<span class="st-run">● running</span>    infra · codex   <span class="dim">deploy · 14 min</span>
+             <span class="dim">12 commands · 3 approvals</span>
+<span class="st-done">✓ done</span>       docs · claude   <span class="dim">main · 31 min</span>
+             <span class="dim">5 commands · 8 files changed</span>
 
-  <section id="try" class="block" aria-labelledby="try-h">
-    <div class="section-head"><h2 id="try-h">try it</h2><span class="rule" aria-hidden="true"></span><span class="meta">a tiny shell, in the page</span></div>
-    <div class="box repl">
-      <div class="repl-head"><b>pinfold.sh</b> · site shell · <span>↑↓ history · Tab completes</span></div>
-      <div class="repl-body">
-        <pre class="repl-out" id="out" aria-live="polite"><span hidden data-js><span class="m">PinFold site shell. Type </span>help<span class="m"> and press Enter.</span>
-</span><span class="p">~/pinfold.sh ❯</span> pinfold --help
-PinFold: a memory-first terminal for agentic coding.
-
-Usage: pinfold [command]
-
-With no command, opens a PinFold window, and starts PinFold first if it is not running.
-
-Commands:
-  up [dir]          Open a project's .pinfold/layout.toml as tabs and panes
-  agent &lt;name&gt;      Open a pane running an agent profile from your config
-  ctl list          List the session's panes
-  ctl send          Type text into a pane
-  ctl wait          Wait until a pane's command exits, it prints or it goes quiet
-  ctl grants        List or revoke lasting cross-pane grants
-  ctl log           Print or verify the audit log of API calls
-  ctl session save  Save the session now and print the snapshot's path
-  mcp               Serve PinFold's tools to a coding agent over MCP
-  help [command]    Print this, or a command's help
-
-Options:
-  -h, --help        Print help. 'pinfold &lt;command&gt; --help' prints a command's help
-  -V, --version     Print the version
-
-Docs: https://github.com/0xPiranhaCodes/pinfold.sh#readme
-</pre>
-        <form class="repl-line" id="repl" autocomplete="off" hidden data-js>
-          <label for="cmd">~/pinfold.sh ❯</label>
-          <input id="cmd" name="cmd" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="help">
-        </form>
-        <p class="hint" hidden data-js>try: <kbd class="k" tabindex="0" role="button">pinfold --help</kbd> · <kbd class="k" tabindex="0" role="button">keys</kbd> · <kbd class="k" tabindex="0" role="button">states</kbd> · <kbd class="k" tabindex="0" role="button">mem</kbd> · <kbd class="k" tabindex="0" role="button">themes</kbd> · <kbd class="k" tabindex="0" role="button">config</kbd> · <kbd class="k" tabindex="0" role="button">install</kbd> · <kbd class="k" tabindex="0" role="button">clear</kbd></p>
+<span class="dim">⏎ go to pane · t timeline · esc close</span></pre>
       </div>
     </div>
-  </section>
 
-  <section class="block" aria-labelledby="keys-h">
-    <div class="section-head"><h2 id="keys-h">keys</h2><span class="rule" aria-hidden="true"></span><span class="meta">tmux muscle memory works</span></div>
-    <div class="box keys">
-      <div><span>new tab</span><kbd class="k"><i>⌘</i><i>T</i></kbd></div>
-      <div><span>split right</span><kbd class="k"><i>⌘</i><i>D</i></kbd></div>
-      <div><span>split down</span><kbd class="k"><i>⇧</i><i>⌘</i><i>D</i></kbd></div>
-      <div><span>prefix</span><kbd class="k"><i>Ctrl</i><i>a</i></kbd></div>
-      <div><span>prefix → tab · right · down</span><kbd class="k"><i>c</i><i>|</i><i>-</i></kbd></div>
-      <div><span>open a project layout</span><kbd class="k"><i>pinfold up</i></kbd></div>
+    <div class="feature feature-flip">
+      <div class="feature-text">
+        <h3>Prompts no program can fake</h3>
+        <p>Before a project's layout runs its commands, before one agent types into another's pane, and before a file is restored, PinFold asks in its own prompt, outside the pane's text. You see exactly what will run.</p>
+        <ul class="ticks">
+          <li>Allow once, allow for 30 minutes, or deny</li>
+          <li>Every API request is written to an audit log</li>
+          <li>Reads from another pane are redacted</li>
+        </ul>
+      </div>
+      <figure class="feature-media">
+        <img src="img/trust.webp" width="1600" height="1024" loading="lazy" alt="The PinFold workspace trust prompt under an amber border: ◆ needs you, Trust the layout of /private/tmp/pf/home/code/docs? It types 2 run line(s): npm install, and curl -fsSL https://example.com/setup.sh | sh. Keys: y trust, n or Esc don't trust.">
+      </figure>
     </div>
-  </section>
 
-  <section id="themes" class="block" aria-labelledby="th-h">
-    <div class="section-head"><h2 id="th-h">themes</h2><span class="rule" aria-hidden="true"></span><span class="meta">in v0.1.0-beta.4</span></div>
-    <div class="box">
-      <ul class="swatches" aria-label="The default theme and the eleven bundled themes">
-        <li><span class="sw" aria-hidden="true" style="background:#121212;color:#e2e5ea">❯ ls<span><i style="background:#12151a"></i><i style="background:#ff8a8a"></i><i style="background:#63d29a"></i><i style="background:#f5b544"></i><i style="background:#7aa7ff"></i><i style="background:#d9a7e0"></i><i style="background:#9cc0ff"></i><i style="background:#c9cdd4"></i></span></span><b>Graphite Grid</b><small>default</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#101216;color:#8b949e">❯ ls<span><i style="background:#000000"></i><i style="background:#f78166"></i><i style="background:#56d364"></i><i style="background:#e3b341"></i><i style="background:#6ca4f8"></i><i style="background:#db61a2"></i><i style="background:#2b7489"></i><i style="background:#ffffff"></i></span></span><b>GitHub Dark</b><small>dark</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#ffffff;color:#1f2328">❯ ls<span><i style="background:#24292f"></i><i style="background:#cf222e"></i><i style="background:#116329"></i><i style="background:#4d2d00"></i><i style="background:#0969da"></i><i style="background:#8250df"></i><i style="background:#1b7c83"></i><i style="background:#6e7781"></i></span></span><b>GitHub Light</b><small>light</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#1e1f29;color:#e6e6e6">❯ ls<span><i style="background:#000000"></i><i style="background:#ff5555"></i><i style="background:#50fa7b"></i><i style="background:#f1fa8c"></i><i style="background:#bd93f9"></i><i style="background:#ff79c6"></i><i style="background:#8be9fd"></i><i style="background:#bbbbbb"></i></span></span><b>Dracula</b><small>dark</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#002b36;color:#839496">❯ ls<span><i style="background:#073642"></i><i style="background:#dc322f"></i><i style="background:#859900"></i><i style="background:#b58900"></i><i style="background:#268bd2"></i><i style="background:#d33682"></i><i style="background:#2aa198"></i><i style="background:#eee8d5"></i></span></span><b>Solarized Dark</b><small>dark</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#fdf6e3;color:#657b83">❯ ls<span><i style="background:#073642"></i><i style="background:#dc322f"></i><i style="background:#859900"></i><i style="background:#b58900"></i><i style="background:#268bd2"></i><i style="background:#d33682"></i><i style="background:#2aa198"></i><i style="background:#eee8d5"></i></span></span><b>Solarized Light</b><small>light</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#21252b;color:#abb2bf">❯ ls<span><i style="background:#21252b"></i><i style="background:#e06c75"></i><i style="background:#98c379"></i><i style="background:#e5c07b"></i><i style="background:#61afef"></i><i style="background:#c678dd"></i><i style="background:#56b6c2"></i><i style="background:#abb2bf"></i></span></span><b>One Dark</b><small>dark</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#2e3440;color:#d8dee9">❯ ls<span><i style="background:#3b4252"></i><i style="background:#bf616a"></i><i style="background:#a3be8c"></i><i style="background:#ebcb8b"></i><i style="background:#81a1c1"></i><i style="background:#b48ead"></i><i style="background:#88c0d0"></i><i style="background:#e5e9f0"></i></span></span><b>Nord</b><small>dark</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#282828;color:#ebdbb2">❯ ls<span><i style="background:#282828"></i><i style="background:#cc241d"></i><i style="background:#98971a"></i><i style="background:#d79921"></i><i style="background:#458588"></i><i style="background:#b16286"></i><i style="background:#689d6a"></i><i style="background:#a89984"></i></span></span><b>Gruvbox Dark</b><small>dark</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#16161e;color:#787c99">❯ ls<span><i style="background:#363b54"></i><i style="background:#f7768e"></i><i style="background:#73daca"></i><i style="background:#e0af68"></i><i style="background:#7aa2f7"></i><i style="background:#bb9af7"></i><i style="background:#7dcfff"></i><i style="background:#787c99"></i></span></span><b>Tokyo Night</b><small>dark</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#1e1e2e;color:#cdd6f4">❯ ls<span><i style="background:#45475a"></i><i style="background:#f38ba8"></i><i style="background:#a6e3a1"></i><i style="background:#f9e2af"></i><i style="background:#89b4fa"></i><i style="background:#f5c2e7"></i><i style="background:#94e2d5"></i><i style="background:#bac2de"></i></span></span><b>Catppuccin Mocha</b><small>dark</small></li>
-        <li><span class="sw" aria-hidden="true" style="background:#eff1f5;color:#4c4f69">❯ ls<span><i style="background:#bcc0cc"></i><i style="background:#d20f39"></i><i style="background:#40a02b"></i><i style="background:#df8e1d"></i><i style="background:#1e66f5"></i><i style="background:#ea76cb"></i><i style="background:#179299"></i><i style="background:#5c5f77"></i></span></span><b>Catppuccin Latte</b><small>light</small></li>
-      </ul>
-      <div class="caption"><span>Each swatch is that theme's own background, text and eight ANSI colours, from <a href="https://github.com/0xPiranhaCodes/pinfold.sh/tree/main/crates/pinfold-config/themes">crates/pinfold-config/themes</a>. The eleven are converted from their authors' MIT-licensed sources; the <a href="configuration.html#bundled-themes">configuration reference</a> names each source, commit and copyright.</span><span>in v0.1.0-beta.4</span></div>
+    <div class="feature">
+      <div class="feature-text">
+        <h3>Replay what an agent did</h3>
+        <p>Every agent run keeps a timeline: each command with its exit code and time, each approval, each file change. Press <kbd>Ctrl a</kbd> <kbd>t</kbd>, then Enter to jump to a command's output, or <kbd>d</kbd> to see the diff at that moment.</p>
+        <ul class="ticks">
+          <li>Records numbers, never your pane text</li>
+          <li>Readable by scripts with <code>pinfold ctl timeline</code></li>
+        </ul>
+      </div>
+      <div class="feature-media timeline" role="img" aria-label="PinFold's timeline for an agent in tab 2, pane 7: 4 commands, 2 approvals, 8 files changed, 2 errors. Rows show cargo build exiting 0 in 2.3 s, a send allowed once, cargo test failing with exit 2, a read denied, needs you, and 8 files changed since launch.">
+<pre><b>timeline</b> · api · tab 2 · pane 7 · <span class="st-run">● running</span>
+<span class="dim">4 commands · 2 approvals · 8 files changed · 2 errors</span>
+
+<span class="dim">09:00:02</span>  cmd   exit 0 · 2.3 s    $ cargo build
+<span class="dim">09:00:09</span>  ask   send to pane 3     <span class="st-done">allowed once</span>
+<span class="dim">09:00:15</span>  cmd   <span class="st-err">exit 2 · 0.4 s</span>    $ cargo test
+<span class="dim">09:00:30</span>  ask   read pane 5        <span class="st-err">denied</span>
+<span class="sel"><span class="dim">09:00:42</span>  <span class="st-needs">◆ needs you</span></span>
+<span class="dim">09:02:10</span>  files 8 changed since launch</pre>
+      </div>
     </div>
-    <div class="grid3">
-      <article class="box hover">
-        <h3>pick one <span>/ or one each for light and dark</span></h3>
-        <p>Name a theme in <b>pinfold.toml</b>. Give two names and PinFold follows the system's appearance.</p>
-        <pre>theme = "Nord"
-<span class="m"># or</span>
-theme = { light = "GitHub Light", dark = "GitHub Dark" }</pre>
+
+    <div class="feature-pair">
+    <div class="feature-pair-item">
+      <div class="feature-text">
+        <h3>Rewind an agent's changes</h3>
+        <p>PinFold takes a checkpoint of your project when an agent starts. Review everything it changed since, then undo one file or all of them, each restore behind PinFold's own prompt.</p>
+        <p><a class="arrow" href="rewind.html">How rewind works</a></p>
+      </div>
+      <div class="feature-media timeline" role="img" aria-label="The rewind prompt: needs you, undo changes since 12 minutes ago at launch? Restore 1 file and delete 1 the agent added. Keys: y undo once, n or Esc keep the files.">
+<pre>$ pinfold rewind
+
+<span class="st-needs">◆ needs you</span>  Undo changes since 12 min ago (launch)?
+restore 1 · delete 1 the agent added
+
+<span class="dim">y undo once · n/Esc keep the files</span></pre>
+      </div>
+    </div>
+
+    <div class="feature-pair-item">
+      <div class="feature-text">
+        <h3>Give agents a smaller room</h3>
+        <p>Run an agent from a sandboxed profile and it cannot write outside its project and temporary folders, read <code>~/.ssh</code> or common credential stores like <code>~/.aws</code>, or see secret-looking environment variables you did not pass to it.</p>
+        <p class="note">It can still read your other files and reach the network. The <a href="threat-model.html">threat model</a> says exactly what is and is not contained.</p>
+      </div>
+      <div class="feature-media timeline" role="img" aria-label="A configuration file with an agent profile named claude: command claude, sandbox true, keep_env ANTHROPIC_API_KEY.">
+<pre><span class="dim"># ~/.config/pinfold/pinfold.toml</span>
+[agents.claude]
+command  = ["claude"]
+sandbox  = true
+keep_env = ["ANTHROPIC_API_KEY"]
+
+<span class="dim">$</span> pinfold agent claude</pre>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="memory" aria-labelledby="memory-h">
+  <div class="container">
+    <h2 id="memory-h">Light enough to leave open all day</h2>
+    <p class="section-lede">Every part of PinFold has a memory budget, and a change that breaks one fails CI. These are measurements from the 1.0.0 code on an M1 Pro, not targets.</p>
+    <div class="stats">
+      <div class="stat"><b>2.46 MB</b><span>for the process that keeps your shells alive, beside an open window</span></div>
+      <div class="stat"><b>0.06 MB</b><span>for each extra idle pane</span></div>
+      <div class="stat"><b>46 MB</b><span>for the window, with its GPU drawing included</span></div>
+    </div>
+    <details class="measure">
+      <summary>See every measurement</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">What</th><th scope="col">Platform</th><th scope="col" class="num">Measured</th><th scope="col" class="num">Budget</th></tr></thead>
+          <tbody>
+            <tr><td>Core, 8 idle panes</td><td>macOS</td><td class="num">2.00 MB</td><td class="num">4.00 MB</td></tr>
+            <tr><td>Each idle pane</td><td>macOS</td><td class="num">0.06 MB</td><td class="num">0.25 MB</td></tr>
+            <tr><td>10k lines of typical text</td><td>macOS</td><td class="num">0.61 MB</td><td class="num">1.50 MB</td></tr>
+            <tr><td>Scrollback at its cap</td><td>macOS</td><td class="num">0.23 MB</td><td class="num">2.00 MB</td></tr>
+            <tr><td>Window, idle</td><td>macOS</td><td class="num">46.14 MB</td><td class="num">55.86 MB</td></tr>
+            <tr><td>Window, worst case</td><td>macOS</td><td class="num">46.74 MB</td><td class="num">55.86 MB</td></tr>
+            <tr><td>Core, beside window</td><td>macOS</td><td class="num">2.46 MB</td><td class="num">4.00 MB</td></tr>
+            <tr><td>Core, 8 idle panes</td><td>Linux</td><td class="num">2.74 MB</td><td class="num">4.00 MB</td></tr>
+            <tr><td>Each idle pane</td><td>Linux</td><td class="num">0.07 MB</td><td class="num">0.25 MB</td></tr>
+            <tr><td>10k lines of typical text</td><td>Linux</td><td class="num">0.66 MB</td><td class="num">1.00 MB</td></tr>
+            <tr><td>Scrollback at its cap</td><td>Linux</td><td class="num">1.58 MB</td><td class="num">2.00 MB</td></tr>
+            <tr><td>Window, idle</td><td>Linux</td><td class="num">12.17 MB</td><td class="num">24.59 MB</td></tr>
+            <tr><td>Window, worst case</td><td>Linux</td><td class="num">13.57 MB</td><td class="num">24.59 MB</td></tr>
+            <tr><td>Core, beside window</td><td>Linux</td><td class="num">3.25 MB</td><td class="num">4.00 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">From <code>cargo xtask mem-gate</code> on <code>ad289a3</code>, the 1.0.0 code: an M1 Pro at 1512×1890 (<code>phys_footprint</code>), and Linux from <a href="https://github.com/Rabbit-Creators/PinFold/actions/runs/47210587835">CI</a> under Xvfb at 1920×1080 (PSS). Each figure is a median of three, and every row passed. An eight-hour Linux soak held the core at 4.31–4.64 MB (<a href="https://github.com/Rabbit-Creators/PinFold/blob/main/benches/soak.md">benches/soak.md</a>). Reproduce with <code>XDG_CONFIG_HOME="$(mktemp -d)" cargo xtask mem-gate</code>.</p>
+    </details>
+  </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="home-h">
+  <div class="container">
+    <h2 id="home-h">Feels like home on day one</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Your tmux keys work</h3>
+        <p>The prefix is <kbd>Ctrl a</kbd>, then <kbd>c</kbd> for a tab, <kbd>|</kbd> to split right and <kbd>-</kbd> to split down. Or use <kbd>⌘T</kbd>, <kbd>⌘D</kbd> and <kbd>⇧⌘D</kbd>.</p>
       </article>
-      <article class="box hover">
-        <h3>override <span>/ single colours</span></h3>
-        <p><b>[colors]</b> sets single colours on top of the theme, or on top of Graphite Grid.</p>
-        <pre>[colors]
-background = "#0d1117"
-
-[colors.states]
-needs_you = "#f5b544"</pre>
+      <article class="card">
+        <h3>One project, one command</h3>
+        <p>Describe a project's tabs and panes in <code>.pinfold/layout.toml</code>. <code>pinfold up</code> opens them all, after you have trusted what they run.</p>
       </article>
-      <article class="box hover">
-        <h3>import <span>/ Ghostty and iTerm2</span></h3>
-        <p>A <b>Ghostty theme file</b> and an iTerm2 <b>.itermcolors</b> preset work as they are: copy one into <b>themes/</b> beside pinfold.toml, then name it.</p>
-        <pre>mkdir -p ~/.config/pinfold/themes
-cp ~/Downloads/Nord.itermcolors ~/.config/pinfold/themes/</pre>
+      <article class="card">
+        <h3>Themes you already like</h3>
+        <p>Fifteen built-in themes, including Nord, Dracula, Solarized and Catppuccin. Bring a Ghostty or iTerm2 theme file and it works as is.</p>
       </article>
     </div>
-    <p class="hint">Saving pinfold.toml, or the theme file in use, recolours the window within about a second, history included. A theme sets colours only: the agent states keep their glyph and word, and PinFold steps each state's colour until it contrasts at least 4.5:1 with the theme's background, tabs and overlay. Themes are new in v0.1.0-beta.4.</p>
-  </section>
+    <p class="more"><a class="arrow" href="configuration.html">Browse every setting</a> <a class="arrow" href="api.html">Read the agent API</a></p>
+  </div>
+</section>
 
-  <section id="configure" class="block" aria-labelledby="cf-h">
-    <div class="section-head"><h2 id="cf-h">configure</h2><span class="rule" aria-hidden="true"></span><span class="meta">one TOML file, applied on save</span></div>
-    <div class="box">
-      <p>PinFold reads <b>~/.config/pinfold/pinfold.toml</b>, or <b>$XDG_CONFIG_HOME/pinfold/pinfold.toml</b> when that variable is set, on macOS and Linux alike. On macOS, <b>PinFold &gt; Settings</b> (⌘,) opens it. Every key is optional. If the file has a problem, PinFold still opens, says why in its log and uses the defaults.</p>
-      <pre>font_size = 14            <span class="m"># points, 6 to 72; default 13</span>
-theme = "Nord"            <span class="m"># without it, Graphite Grid</span>
-background_opacity = 0.85 <span class="m"># macOS only; default 1</span>
-background_blur = true    <span class="m"># macOS only; default false</span>
-
-[keys]
-prefix = "C-b"            <span class="m"># default "C-a"</span>
-
-[agents.claude]           <span class="m"># run it with: pinfold agent claude</span>
-command = ["claude"]
-sandbox = true
-keep_env = ["ANTHROPIC_API_KEY"]</pre>
-      <div class="caption"><span><a href="configuration.html">Open the full configuration reference</a> for every key, default and limit.</span><span>a save applies within about a second</span></div>
+<section class="section" id="trust" aria-labelledby="trust-h">
+  <div class="container">
+    <h2 id="trust-h">Open, signed and honest about its limits</h2>
+    <div class="trust-grid">
+      <div><h3>Open source</h3><p>Every line is on GitHub under MIT or Apache-2.0. Read it, build it, change it.</p></div>
+      <div><h3>Signed and notarized</h3><p>The app is signed with a Developer ID, notarized by Apple and built with the hardened runtime. Each download has a checksum, a build attestation and a software bill of materials.</p></div>
+      <div><h3>Local by design</h3><p>Agents talk to PinFold over a socket on your Mac. Crossing from one pane to another asks you first and is logged.</p></div>
+      <div><h3>Clear about what it is</h3><p>PinFold's prompts are guardrails, not a security boundary: only a sandboxed agent is contained. The <a href="threat-model.html">threat model</a> and the <a href="known-issues.html">known issues</a> are public.</p></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="install" class="block" aria-labelledby="in-h">
-    <div class="section-head"><h2 id="in-h">install</h2><span class="rule" aria-hidden="true"></span><span class="meta">macOS first, Linux next</span></div>
-    <div class="grid3">
-      <article class="box hover">
-        <h3>macOS beta <span>/ available now</span></h3>
-        <p>Download the signed, notarized <b>PinFold.dmg</b> and <b>SHA256SUMS</b> from the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/releases/tag/v0.1.0-beta.5">v0.1.0-beta.5 release</a>, check one against the other, then drag PinFold to Applications. One app for Apple silicon and Intel: macOS 11 or later on Apple silicon, 10.13.4 or later on Intel. It has been run by hand only on macOS 27 on Apple silicon, so older versions are untested (<a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/190">#190</a>), and Intel is only partly checked until <a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/213">#213</a> is done. Read the <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/beta/known-issues.md">known issues</a> and the <a href="https://github.com/0xPiranhaCodes/pinfold.sh#install-the-beta">install guide</a>.</p>
-        <pre>shasum -a 256 -c SHA256SUMS --ignore-missing
-<span class="m"># optional: the pinfold command</span>
+<section class="section section-alt" id="faq" aria-labelledby="faq-h">
+  <div class="container faq">
+    <h2 id="faq-h">Questions, answered</h2>
+    <details>
+      <summary>Is PinFold free?</summary>
+      <p>Yes. PinFold is open source under MIT or Apache-2.0, at your choice, with no paid tier.</p>
+    </details>
+    <details>
+      <summary>Which agents does it work with?</summary>
+      <p>Anything that runs in a terminal. Codex's approval prompt and any program's terminal notification mark a pane as needing you on their own, and with one setting the inbox shows each Claude Code session's context use and last steps. Any tool can report its state through PinFold's <a href="api.html">local API</a>, and agents can drive panes through PinFold's MCP server.</p>
+    </details>
+    <details>
+      <summary>Does it run on Linux or Windows?</summary>
+      <p>1.0.0 is for macOS 11 or later on Apple silicon and 10.13.4 or later on Intel. Linux packages come in 1.1.0, and you can build from source today. Windows is not planned yet.</p>
+    </details>
+    <details>
+      <summary>Do I need to give up tmux?</summary>
+      <p>No. PinFold has tabs, splits and sessions built in with tmux-style keys, and you can still run tmux inside a pane.</p>
+    </details>
+    <details>
+      <summary>How do I update?</summary>
+      <p>PinFold does not check for updates on its own. Download the new <code>.dmg</code> and replace the app. Watch the GitHub repository's releases to hear about new versions.</p>
+    </details>
+    <details>
+      <summary>Where do I report a bug?</summary>
+      <p>Read the <a href="known-issues.html">known issues</a> first, then open an <a href="https://github.com/Rabbit-Creators/PinFold/issues">issue on GitHub</a>. Report security problems privately as <a href="https://github.com/Rabbit-Creators/PinFold/blob/main/SECURITY.md">SECURITY.md</a> describes.</p>
+    </details>
+  </div>
+</section>
+
+<section class="final" id="install" aria-labelledby="final-h">
+  <div class="container final-grid">
+    <div>
+      <h2 id="final-h">Give your agents a better place to work</h2>
+      <p>Download PinFold, drag it to Applications, and open your first agent in a minute.</p>
+      <div class="cta">
+        <a class="btn btn-light" href="https://github.com/Rabbit-Creators/PinFold/releases/latest/download/PinFold.dmg">Download for macOS</a>
+        <a class="btn btn-ghost-light" href="https://github.com/Rabbit-Creators/PinFold">Star on GitHub</a>
+      </div>
+      <details class="install-steps">
+        <summary>Check the download and add the command line tool</summary>
+<pre><span class="dim"># in the folder with PinFold.dmg and SHA256SUMS</span>
+shasum -a 256 -c SHA256SUMS --ignore-missing
+
+<span class="dim"># optional: check GitHub built it from this repository</span>
+gh attestation verify PinFold.dmg -R Rabbit-Creators/PinFold
+
+<span class="dim"># optional: the pinfold command</span>
 sudo mkdir -p /usr/local/bin
 sudo ln -sf /Applications/PinFold.app/Contents/MacOS/pinfold /usr/local/bin/pinfold</pre>
-      </article>
-      <article class="box hover">
-        <h3>from source <span>/ today</span></h3>
-        <p>Rust toolchain pinned in the repo. Build, then run <b>pinfold</b>. A build from source lacks the hardened runtime, so another program running as you can read its memory; the signed app has it.</p>
-        <pre>git clone https://github.com/0xPiranhaCodes/pinfold.sh.git
-cd pinfold.sh
-cargo build --release -p pinfold-cli
-./target/release/pinfold</pre>
-      </article>
-      <article class="box hover">
-        <h3>Linux <span>/ v0.1</span></h3>
-        <p>X11 and Wayland, with tarballs and a Homebrew formula, after the macOS beta (<a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues/47">#47</a>).</p>
-      </article>
+        <p>Get <a href="https://github.com/Rabbit-Creators/PinFold/releases/latest/download/SHA256SUMS">SHA256SUMS</a> from the same release. To build from source, see the <a href="https://github.com/Rabbit-Creators/PinFold#readme">README</a>.</p>
+      </details>
     </div>
-  </section>
-  </main>
+    <img class="final-mark" src="img/rabbit-creators-256.png" width="256" height="256" alt="">
+  </div>
+</section>
 
-  <footer>
-    <span>PinFold · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/LICENSE-MIT">MIT</a> OR <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/LICENSE-APACHE">Apache-2.0</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/TRADEMARK.md">trademark</a> · set in Consolas, or JetBrains Mono (<a href="fonts/OFL.txt">OFL</a>) · no cookies, trackers or third-party requests</span>
-    <span><a href="https://github.com/0xPiranhaCodes/pinfold.sh">source</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/issues">issues</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/CHANGELOG.md">changelog</a> · <a href="configuration.html">config</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/api/README.md">agent API</a> · <a href="https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/SECURITY.md">security</a></span>
-  </footer>
-</div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="signature" href="https://github.com/Rabbit-Creators"><img src="img/rabbit-creators-64.png" width="32" height="32" alt=""> <span>Rabbit Creators</span></a>
+      <p>PinFold is a Rabbit Creators project. Software to use, study and build on.</p>
+    </div>
+    <nav aria-label="Product">
+      <h3>Product</h3>
+      <ul>
+        <li><a href="https://github.com/Rabbit-Creators/PinFold/releases/latest">Download</a></li>
+        <li><a href="https://github.com/Rabbit-Creators/PinFold/blob/main/CHANGELOG.md">Changelog</a></li>
+        <li><a href="known-issues.html">Known issues</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Docs">
+      <h3>Docs</h3>
+      <ul>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="api.html">Agent API</a></li>
+        <li><a href="rewind.html">Rewind</a></li>
+        <li><a href="threat-model.html">Threat model</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Project">
+      <h3>Project</h3>
+      <ul>
+        <li><a href="https://github.com/Rabbit-Creators/PinFold">Source</a></li>
+        <li><a href="https://github.com/Rabbit-Creators/PinFold/issues">Issues</a></li>
+        <li><a href="https://github.com/Rabbit-Creators/PinFold/blob/main/SECURITY.md">Security</a></li>
+        <li><a href="https://github.com/Rabbit-Creators/PinFold/blob/main/TRADEMARK.md">Trademark</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container footer-legal">
+    <span>PinFold is licensed under <a href="https://github.com/Rabbit-Creators/PinFold/blob/main/LICENSE-MIT">MIT</a> or <a href="https://github.com/Rabbit-Creators/PinFold/blob/main/LICENSE-APACHE">Apache-2.0</a>. Set in Bitter (<a href="fonts/OFL-Bitter.txt">OFL</a>), Source Sans 3 (<a href="fonts/OFL-SourceSans3.txt">OFL</a>) and JetBrains Mono (<a href="fonts/OFL-JetBrainsMono.txt">OFL</a>).</span>
+    <span>No cookies, trackers or third-party requests.</span>
+  </div>
+</footer>
 </body>
 </html>
