@@ -13,8 +13,8 @@ releases begin, the latest minor version receives security fixes as patch releas
 
 **Please do not open a public issue.** Use either channel:
 
-- [GitHub private vulnerability reporting](https://github.com/0xPiranhaCodes/pinfold.sh/security/advisories/new)
-- Email satheesh.101097@gmail.com
+- [GitHub private vulnerability reporting](https://github.com/Rabbit-Creators/PinFold/security/advisories/new)
+- Email pinfold@rabbitcreator.com
 
 Include the affected version or commit, your platform, reproduction steps and the
 impact you expect.
