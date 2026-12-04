@@ -1,7 +1,7 @@
 #!/bin/sh
 # Creates or updates the project's labels. Usage: .github/labels.sh [owner/repo]
 set -eu
-repo="${1:-0xPiranhaCodes/pinfold.sh}"
+repo="${1:-Rabbit-Creators/PinFold}"
 
 while IFS='|' read -r name color description; do
   gh label create "$name" --repo "$repo" --color "$color" \

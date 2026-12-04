@@ -11,7 +11,7 @@ You need [rustup](https://rustup.rs). `rust-toolchain.toml` selects the exact
 toolchain, so there is nothing else to pin by hand.
 
 ```sh
-git clone https://github.com/0xPiranhaCodes/pinfold.sh.git pinfold
+git clone https://github.com/Rabbit-Creators/PinFold.git pinfold
 cd pinfold
 cargo build
 cargo xtask --help
@@ -193,7 +193,7 @@ we want but do not have links to its issue.
   `api_params`), the paste sanitizer (`paste`), session snapshots (`session_snapshot`),
   repository layouts (`workspace_layout`) and the user config parser (`config`). The
   markdown renderer and unified-diff parser have none yet
-  ([#235](https://github.com/0xPiranhaCodes/pinfold.sh/issues/235)).
+  ([#235](https://github.com/Rabbit-Creators/PinFold/issues/235)).
 - **Snapshot tests** (`insta`) cover OSC 133 and OSC 7 parsing
   (`crates/pinfold-core/tests/shell_marks.rs`) and the VT grid after plain text, wrapping,
   a scroll region, the alternate screen, SGR attributes and wide characters
@@ -206,7 +206,7 @@ we want but do not have links to its issue.
   snapshots the JSON-RPC reply of each API method from a real core, from a pane and from
   a terminal outside every pane, with times, hashes, paths and audit sequence numbers
   replaced by their key names. Tool panes are still to come
-  ([#233](https://github.com/0xPiranhaCodes/pinfold.sh/issues/233)).
+  ([#233](https://github.com/Rabbit-Creators/PinFold/issues/233)).
 - **Golden images** of renderer output are in `crates/pinfold-ui/src/golden.rs`: plain text,
   wide characters and the cursor on one, bold, italic, inverse and colours, pane borders, the
   bar, an approval prompt, and the first screen of each built-in tool (`md`, `files`, `diff`),
@@ -235,7 +235,7 @@ we want but do not have links to its issue.
 - **Security tests**: the control table in the
   [threat model](docs/design/threat-model.md#controls-and-their-tests) names the test for
   each control of T1–T10, or says it is untested
-  ([#234](https://github.com/0xPiranhaCodes/pinfold.sh/issues/234)).
+  ([#234](https://github.com/Rabbit-Creators/PinFold/issues/234)).
 - **VT conformance matrix**: `crates/pinfold-core/tests/vt_conformance.rs` feeds each case's
   bytes to a fresh 4 × 10 engine and compares what it shows with the result a cited reference
   documents. It writes `docs/design/vt-conformance.md` and fails when that file is stale, a

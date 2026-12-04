@@ -9,7 +9,7 @@ import re
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
-REPO = "https://github.com/0xPiranhaCodes/pinfold.sh"
+REPO = "https://github.com/Rabbit-Creators/PinFold"
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 LIST_ITEM = re.compile(r"^([-+*]|\d+\.)\s+(.+)$")
 TABLE_RULE = re.compile(r"^:?-{3,}:?$")
@@ -214,7 +214,7 @@ def page(markdown: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B0D11">
 <meta name="description" content="The complete PinFold configuration reference: every key, default, theme, shortcut and path.">
-<link rel="canonical" href="https://0xpiranhacodes.github.io/pinfold.sh/configuration.html">
+<link rel="canonical" href="https://pinfold.rabbitcreator.com/configuration.html">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="stylesheet" href="style.css">
 <title>Configuration — PinFold</title>

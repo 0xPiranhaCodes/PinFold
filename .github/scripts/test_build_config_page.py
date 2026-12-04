@@ -31,7 +31,7 @@ class BuildConfigPage(unittest.TestCase):
         self.assertIn('id="a-b-quote"', rendered)
         self.assertIn("A &lt;b&gt; &amp; &quot;quote&quot;", rendered)
         self.assertIn("&lt;img&gt;", rendered)
-        self.assertIn("https://github.com/0xPiranhaCodes/pinfold.sh/blob/main/docs/api/README.md?x=&quot;bad&quot;", rendered)
+        self.assertIn("https://github.com/Rabbit-Creators/PinFold/blob/main/docs/api/README.md?x=&quot;bad&quot;", rendered)
 
     def test_headings_keep_unique_stable_ids(self):
         rendered = self.render("## Themes\n\n## Themes\n")
