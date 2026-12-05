@@ -46,6 +46,7 @@ Commands:
   ctl log           Print or verify the audit log of API calls
   ctl session save  Save the session now and print the snapshot's path
   mcp               Serve PinFold's tools to a coding agent over MCP
+  setup <agent>     Add PinFold's needs-you hooks to Claude Code's or Codex's settings
   md <file>         Read a markdown file
   files [dir]       Browse a directory
   diff [range]      View a git diff
@@ -386,6 +387,27 @@ Examples:
   pinfold diff main..HEAD
 ";
 
+const SETUP: &str = "\
+pinfold setup: add PinFold's hooks to an agent CLI's settings.
+
+Usage: pinfold setup <claude | codex> [--yes]
+
+Shows the change, asks, keeps the old file beside it as <file>.pinfold-backup-<seconds> and
+writes the new one atomically. Running it again changes nothing. Your own hooks stay, in
+their order; a file that does not parse is left alone.
+
+  claude  Hooks in ~/.claude/settings.json, or $CLAUDE_CONFIG_DIR/settings.json
+  codex   notify in ~/.codex/config.toml, or $CODEX_HOME/config.toml. If you have another
+          notify, it says what to do and exits 1 without writing
+
+Options:
+  --yes  Write without asking
+
+Examples:
+  pinfold setup claude
+  pinfold setup codex --yes
+";
+
 /// The help for `topic`, a command and its subcommand, if it names one.
 fn help(topic: &[&str]) -> Option<&'static str> {
     Some(match topic {
@@ -404,6 +426,7 @@ fn help(topic: &[&str]) -> Option<&'static str> {
         ["ctl", "timeline"] => TIMELINE,
         ["ctl", "session"] | ["ctl", "session", "save"] => SESSION,
         ["mcp"] => MCP,
+        ["setup"] => SETUP,
         ["md"] => MD,
         ["files"] => FILES,
         ["diff"] => DIFF,
@@ -826,6 +849,22 @@ fn status(state: &str, message: Option<&str>) -> Result<(), Box<dyn Error>> {
         .ok_or("pinfold ctl status runs in a PinFold pane")?;
     let params = json!({"pane": pane, "state": state, "message": message});
     control::ask(&running()?, "pane.status", &params)?;
+    Ok(())
+}
+
+/// `pinfold setup <agent> [--yes]`: see [`pinfold_cli::setup::run`].
+fn setup(agent: &str, yes: bool) -> Result<(), Box<dyn Error>> {
+    use pinfold_cli::setup::{self, Agent};
+    let agent = match agent {
+        "claude" => Agent::Claude,
+        "codex" => Agent::Codex,
+        _ => return Err(misuse(format!("unknown agent '{agent}': claude or codex"))),
+    };
+    let home = std::env::var_os("HOME").ok_or("HOME is not set")?;
+    let dir = std::env::var_os(agent.dir_variable()).filter(|dir| !dir.is_empty());
+    let path = agent.path(Path::new(&home), dir.map(PathBuf::from));
+    let stdin = std::io::stdin();
+    setup::run(agent, &path, yes, &mut stdin.lock(), &mut std::io::stdout())?;
     Ok(())
 }
 
@@ -1401,6 +1440,7 @@ fn main() -> ExitCode {
             pinfold_cli::mcp::serve(std::io::stdin().lock(), std::io::stdout().lock(), &socket)
                 .map_err(Into::into)
         }
+        ["setup", agent] | ["setup", agent, "--yes"] => setup(agent, words.len() == 3),
         ["ctl", "grants"] => grants(false),
         ["ctl", "grants", "--json"] => grants(true),
         ["ctl", "grants", "revoke", id] => revoke(id),

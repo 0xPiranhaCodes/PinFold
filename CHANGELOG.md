@@ -9,6 +9,13 @@ Entries are generated from Conventional Commits with git-cliff
 
 ## [Unreleased]
 
+### Added
+
+- `pinfold setup claude` and `pinfold setup codex` add PinFold's ◆ needs-you hooks to Claude
+  Code's settings.json or Codex's config.toml: they show the diff, ask, keep a backup, write
+  atomically and never replace a Codex `notify` you already have (#580). The documented hook
+  commands now end in `>/dev/null 2>&1 || true`, so they stay quiet without `pinfold` on `PATH`.
+
 ### Changed
 
 - The roadmap marks 1.0.1 shipped; 1.0.1 replaced 1.0.0 as the only release.

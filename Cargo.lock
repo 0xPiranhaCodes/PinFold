@@ -1391,6 +1391,7 @@ dependencies = [
  "pinfold-tools",
  "pinfold-ui",
  "serde_json",
+ "toml",
 ]
 
 [[package]]

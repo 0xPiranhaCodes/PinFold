@@ -40,6 +40,7 @@ pinfold-proto = { path = "../pinfold-proto", version = "1.0.1" }
 pinfold-sys = { path = "../pinfold-sys", version = "1.0.1" }
 pinfold-tools = { path = "../pinfold-tools", version = "1.0.1" }
 serde_json = "1.0.154"
+toml = { version = "1.2.1", default-features = false, features = ["parse", "display", "std"] }
 
 [dev-dependencies]
 # Off by default, as in pinfold-core: coloured diffs pull in `console`.
