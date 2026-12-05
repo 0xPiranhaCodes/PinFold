@@ -9,7 +9,7 @@ spec.loader.exec_module(check_vet_notes)
 
 CONFIG = "supply-chain/config.toml"
 AUDITS = "supply-chain/audits.toml"
-GOOD = "Added by Satheesh Kumar because png's test-only tree is out of scope here. Review in #297."
+GOOD = "Added by 0xPiranhaCodes because png's test-only tree is out of scope here. Review in #297."
 OLD = '[[exemptions.ahash]]\nversion = "0.8.12"\ncriteria = "safe-to-deploy"\n'
 
 
@@ -43,7 +43,7 @@ class CheckVetNotes(unittest.TestCase):
         self.assertIn("has no notes", errors[0])
 
     def test_new_trusted_entry_without_an_issue_fails(self):
-        notes = "mozilla and bytecode-alliance trust this publisher for this crate, added by Satheesh."
+        notes = "mozilla and bytecode-alliance trust this publisher for this crate, added by 0xPiranhaCodes."
         errors = check_vet_notes.check({}, {AUDITS: trusted("serde", 3618, notes)})
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("#N", errors[0])
