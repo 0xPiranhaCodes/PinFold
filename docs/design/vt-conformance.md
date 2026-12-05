@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**130 pass, 14 known gaps, 144 cases.**
+**145 pass, 15 known gaps, 160 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -95,6 +95,22 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | SGR | 48;5 picks from the grey ramp | `ESC[48;5;232mX` | `default-fg on 080808` | `default-fg on 080808` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
 | SGR | 1 is bold | `ESC[1mX` | `default-fg on default-bg bold` | `default-fg on default-bg bold` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
 | SGR | 3 is italic | `ESC[3mX` | `default-fg on default-bg italic` | `default-fg on default-bg italic` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
+| SGR | 2 is faint | `ESC[2mX` | `default-fg on default-bg dim` | `default-fg on default-bg dim` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 22 ends faint and nothing else | `ESC[2;3mESC[22mX` | `default-fg on default-bg italic` | `default-fg on default-bg italic` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 22 ends bold as well | `ESC[1;2mESC[22mX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
+| SGR | 4 is underlined | `ESC[4mX` | `default-fg on default-bg underline` | `default-fg on default-bg underline` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 4:2 is doubly underlined | `ESC[4:2mX` | `default-fg on default-bg double-underline` | `default-fg on default-bg double-underline` | pass | [underlines](https://sw.kovidgoyal.net/kitty/underlines/) |
+| SGR | 21 is doubly underlined | `ESC[21mX` | `default-fg on default-bg double-underline` | `default-fg on default-bg` | gap [#583](https://github.com/Rabbit-Creators/PinFold/issues/583) | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 4:3 is a curly underline | `ESC[4:3mX` | `default-fg on default-bg curly-underline` | `default-fg on default-bg curly-underline` | pass | [underlines](https://sw.kovidgoyal.net/kitty/underlines/) |
+| SGR | 4:4 dotted draws as one underline | `ESC[4:4mX` | `default-fg on default-bg underline` | `default-fg on default-bg underline` | pass | [underlines](https://sw.kovidgoyal.net/kitty/underlines/) |
+| SGR | 24 ends underline and nothing else | `ESC[1;4mESC[24mX` | `default-fg on default-bg bold` | `default-fg on default-bg bold` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 24 ends a curly underline | `ESC[4:3mESC[24mX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [underlines](https://sw.kovidgoyal.net/kitty/underlines/) |
+| SGR | 5 is slowly blinking | `ESC[5mX` | `default-fg on default-bg blink` | `default-fg on default-bg blink` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 6 is rapidly blinking | `ESC[6mX` | `default-fg on default-bg blink` | `default-fg on default-bg blink` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 25 ends blinking and nothing else | `ESC[5;9mESC[25mX` | `default-fg on default-bg strike` | `default-fg on default-bg strike` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 9 is crossed out | `ESC[9mX` | `default-fg on default-bg strike` | `default-fg on default-bg strike` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 29 ends crossed out and nothing else | `ESC[9;3mESC[29mX` | `default-fg on default-bg italic` | `default-fg on default-bg italic` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
+| SGR | 0 ends every line and style | `ESC[1;2;3;4;5;9mESC[0mX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [ecma48](https://ecma-international.org/publications-and-standards/standards/ecma-48/): 8.3.117 SGR |
 | SGR | 7 swaps the colours | `ESC[7mX` | `default-bg on default-fg` | `default-bg on default-fg` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
 | SGR | 0 resets everything | `ESC[1;3;38;5;196mESC[0mX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |
 | SGR | 39 resets the foreground | `ESC[38;5;196;39mX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): SGR |

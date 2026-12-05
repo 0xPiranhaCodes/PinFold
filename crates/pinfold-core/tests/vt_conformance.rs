@@ -7,7 +7,10 @@
 use std::fmt::Write;
 
 use pinfold_core::vt::{AlacrittyEngine, VtEngine};
-use pinfold_proto::{BOLD, Frame, ITALIC, link};
+use pinfold_proto::{
+    BLINK, BOLD, CURLY_UNDERLINE, DIM, DOUBLE_UNDERLINE, Frame, ITALIC, SINGLE_UNDERLINE, STRIKE,
+    UNDERLINE, link,
+};
 
 const MATRIX: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -52,6 +55,7 @@ const REFERENCES: &[(&str, &str)] = &[
         "ecma48",
         "https://ecma-international.org/publications-and-standards/standards/ecma-48/",
     ),
+    ("underlines", "https://sw.kovidgoyal.net/kitty/underlines/"),
     (
         "kitty",
         "https://sw.kovidgoyal.net/kitty/keyboard-protocol/",
@@ -109,6 +113,17 @@ fn cell(engine: &mut AlacrittyEngine) -> String {
     let mut shown = format!("{} on {}", name(cell.foreground), name(cell.background));
     for (bit, word) in [(BOLD, " bold"), (ITALIC, " italic")] {
         if cell.style() & bit != 0 {
+            shown += word;
+        }
+    }
+    shown += match cell.foreground & UNDERLINE {
+        SINGLE_UNDERLINE => " underline",
+        DOUBLE_UNDERLINE => " double-underline",
+        CURLY_UNDERLINE => " curly-underline",
+        _ => "",
+    };
+    for (bit, word) in [(STRIKE, " strike"), (DIM, " dim"), (BLINK, " blink")] {
+        if cell.foreground & bit != 0 {
             shown += word;
         }
     }
@@ -345,6 +360,22 @@ const CASES: &[Case] = &cases! {
     "SGR" "48;5 picks from the grey ramp" b"\x1b[48;5;232mX" => cell, "default-fg on 080808", "xterm SGR";
     "SGR" "1 is bold" b"\x1b[1mX" => cell, "default-fg on default-bg bold", "xterm SGR";
     "SGR" "3 is italic" b"\x1b[3mX" => cell, "default-fg on default-bg italic", "xterm SGR";
+    "SGR" "2 is faint" b"\x1b[2mX" => cell, "default-fg on default-bg dim", "ecma48 8.3.117 SGR";
+    "SGR" "22 ends faint and nothing else" b"\x1b[2;3m\x1b[22mX" => cell, "default-fg on default-bg italic", "ecma48 8.3.117 SGR";
+    "SGR" "22 ends bold as well" b"\x1b[1;2m\x1b[22mX" => cell, "default-fg on default-bg", "xterm SGR";
+    "SGR" "4 is underlined" b"\x1b[4mX" => cell, "default-fg on default-bg underline", "ecma48 8.3.117 SGR";
+    "SGR" "4:2 is doubly underlined" b"\x1b[4:2mX" => cell, "default-fg on default-bg double-underline", "underlines";
+    "SGR" "21 is doubly underlined" b"\x1b[21mX" => cell, "default-fg on default-bg double-underline", "ecma48 8.3.117 SGR", gap 583;
+    "SGR" "4:3 is a curly underline" b"\x1b[4:3mX" => cell, "default-fg on default-bg curly-underline", "underlines";
+    "SGR" "4:4 dotted draws as one underline" b"\x1b[4:4mX" => cell, "default-fg on default-bg underline", "underlines";
+    "SGR" "24 ends underline and nothing else" b"\x1b[1;4m\x1b[24mX" => cell, "default-fg on default-bg bold", "ecma48 8.3.117 SGR";
+    "SGR" "24 ends a curly underline" b"\x1b[4:3m\x1b[24mX" => cell, "default-fg on default-bg", "underlines";
+    "SGR" "5 is slowly blinking" b"\x1b[5mX" => cell, "default-fg on default-bg blink", "ecma48 8.3.117 SGR";
+    "SGR" "6 is rapidly blinking" b"\x1b[6mX" => cell, "default-fg on default-bg blink", "ecma48 8.3.117 SGR";
+    "SGR" "25 ends blinking and nothing else" b"\x1b[5;9m\x1b[25mX" => cell, "default-fg on default-bg strike", "ecma48 8.3.117 SGR";
+    "SGR" "9 is crossed out" b"\x1b[9mX" => cell, "default-fg on default-bg strike", "ecma48 8.3.117 SGR";
+    "SGR" "29 ends crossed out and nothing else" b"\x1b[9;3m\x1b[29mX" => cell, "default-fg on default-bg italic", "ecma48 8.3.117 SGR";
+    "SGR" "0 ends every line and style" b"\x1b[1;2;3;4;5;9m\x1b[0mX" => cell, "default-fg on default-bg", "ecma48 8.3.117 SGR";
     "SGR" "7 swaps the colours" b"\x1b[7mX" => cell, "default-bg on default-fg", "xterm SGR";
     "SGR" "0 resets everything" b"\x1b[1;3;38;5;196m\x1b[0mX" => cell, "default-fg on default-bg", "xterm SGR";
     "SGR" "39 resets the foreground" b"\x1b[38;5;196;39mX" => cell, "default-fg on default-bg", "xterm SGR";

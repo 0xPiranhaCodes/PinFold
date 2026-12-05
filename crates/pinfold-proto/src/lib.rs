@@ -9,6 +9,23 @@ pub const ITALIC: u32 = 1 << 25;
 /// On [`LEFT_CAP`] or [`RIGHT_CAP`], the end of a tab, which stands taller than its cell. Only
 /// the window's own top bar sets this.
 pub const TALL: u32 = 1 << 26;
+/// The two bits of [`Cell::foreground`] that hold its underline: none, or one of
+/// [`SINGLE_UNDERLINE`], [`DOUBLE_UNDERLINE`] and [`CURLY_UNDERLINE`] (SGR 4, 4:2, 21, 4:3).
+pub const UNDERLINE: u32 = 3 << 27;
+/// One underline. Dotted and dashed ones (SGR 4:4, 4:5) are drawn as this.
+pub const SINGLE_UNDERLINE: u32 = 1 << 27;
+/// Two underlines.
+pub const DOUBLE_UNDERLINE: u32 = 2 << 27;
+/// A wavy underline.
+pub const CURLY_UNDERLINE: u32 = 3 << 27;
+/// Struck-through text (SGR 9), in the top byte of [`Cell::foreground`].
+pub const STRIKE: u32 = 1 << 29;
+/// Faint text (SGR 2), in the top byte of [`Cell::foreground`]: drawn part way to the
+/// background.
+pub const DIM: u32 = 1 << 30;
+/// Blinking text (SGR 5 or 6), in the top byte of [`Cell::foreground`]. Carried, and drawn
+/// steady.
+pub const BLINK: u32 = 1 << 31;
 /// In [`Cell::background`], set by the window on a cell whose colour is its pane's OSC 11
 /// default background, which the renderer then draws as it draws the theme's: translucent
 /// under `background_opacity` (ADR-0049, section 4). The core never sends it.
@@ -77,12 +94,15 @@ pub const RIGHT_CAP: char = '\u{e0b4}';
 pub struct Cell {
     /// The character. A space draws only the background.
     pub character: char,
-    /// Text colour, with any of [`BOLD`] and [`ITALIC`] in the top byte, which keeps a cell
-    /// at 12 bytes.
+    /// Text colour, with any of [`BOLD`], [`ITALIC`], [`UNDERLINE`], [`STRIKE`], [`DIM`] and
+    /// [`BLINK`] in the top byte, which keeps a cell at 12 bytes.
     pub foreground: u32,
     /// Background colour, with [`GLASS`] or not in the top byte.
     pub background: u32,
 }
+
+// Every style lives in spare bits, so a cell stays 12 bytes (#559).
+const _: () = assert!(size_of::<Cell>() == 12);
 
 impl Cell {
     /// The style bits of [`Cell::foreground`], 0 for regular text.
@@ -98,9 +118,9 @@ impl Cell {
         self.foreground & (BOLD | ITALIC | TALL)
     }
 
-    /// Swaps text and background colours. The style stays with the text.
+    /// Swaps text and background colours. The style and the lines stay with the text.
     pub fn invert(&mut self) {
-        let style = self.style();
+        let style = self.foreground & 0xff00_0000;
         std::mem::swap(&mut self.foreground, &mut self.background);
         // Text is never glass, so that bit goes.
         self.foreground = self.foreground & 0x00ff_ffff | style;
@@ -124,7 +144,7 @@ impl Cell {
         let Some((background, text)) = colours else {
             return self.invert();
         };
-        self.foreground = text & 0x00ff_ffff | self.style();
+        self.foreground = text & 0x00ff_ffff | self.foreground & 0xff00_0000;
         self.background = background & 0x00ff_ffff;
     }
 }
@@ -186,12 +206,15 @@ mod tests {
     fn inverting_swaps_the_colours_and_keeps_the_style_on_the_text() {
         let cell = Cell {
             character: 'a',
-            foreground: 0x00ab_cdef | BOLD | ITALIC,
+            foreground: 0x00ab_cdef | BOLD | ITALIC | CURLY_UNDERLINE | STRIKE | DIM | BLINK,
             background: 0x0012_3456,
         };
         let mut inverted = cell;
         inverted.invert();
-        assert_eq!(inverted.foreground, 0x0012_3456 | BOLD | ITALIC);
+        assert_eq!(
+            inverted.foreground,
+            0x0012_3456 | (cell.foreground & 0xff00_0000)
+        );
         assert_eq!(inverted.background, 0x00ab_cdef);
         inverted.invert();
         assert_eq!(inverted, cell);

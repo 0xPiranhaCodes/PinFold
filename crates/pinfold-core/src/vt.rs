@@ -12,7 +12,10 @@ use alacritty_terminal::term::cell::{Cell as GridCell, Flags, LineLength};
 use alacritty_terminal::term::color;
 use alacritty_terminal::term::{Config, Term, TermMode};
 use alacritty_terminal::vte::ansi::{Color, Processor, Rgb};
-use pinfold_proto::{BOLD, Cell, Frame, ITALIC, MouseEncoding, MouseMode, Palette};
+use pinfold_proto::{
+    BLINK, BOLD, CURLY_UNDERLINE, Cell, DIM, DOUBLE_UNDERLINE, Frame, ITALIC, MouseEncoding,
+    MouseMode, Palette, SINGLE_UNDERLINE, STRIKE,
+};
 
 use crate::marks::{AgentMarks, Marks, ShellMarks, ShellPhase, Toast, WorkingDirectory};
 use crate::scrollback::Scrollback;
@@ -573,11 +576,22 @@ impl AlacrittyEngine {
         if cell.flags.contains(Flags::HIDDEN) {
             foreground = background;
         }
-        if cell.flags.contains(Flags::BOLD) {
-            foreground |= BOLD;
-        }
-        if cell.flags.contains(Flags::ITALIC) {
-            foreground |= ITALIC;
+        for (flag, style) in [
+            (Flags::BOLD, BOLD),
+            (Flags::ITALIC, ITALIC),
+            (Flags::UNDERLINE, SINGLE_UNDERLINE),
+            (Flags::DOTTED_UNDERLINE, SINGLE_UNDERLINE),
+            (Flags::DASHED_UNDERLINE, SINGLE_UNDERLINE),
+            (Flags::DOUBLE_UNDERLINE, DOUBLE_UNDERLINE),
+            (Flags::UNDERCURL, CURLY_UNDERLINE),
+            (Flags::STRIKEOUT, STRIKE),
+            (Flags::DIM, DIM),
+            (Flags::BLINK, BLINK),
+        ] {
+            // At most one underline is set, so the kinds never mix.
+            if cell.flags.contains(flag) {
+                foreground |= style;
+            }
         }
         let spacer = cell.flags.contains(Flags::WIDE_CHAR_SPACER);
         // alacritty keeps a tab in the first cell it crosses, for copying; it draws blank (#445).
