@@ -19,6 +19,8 @@ Entries are generated from Conventional Commits with git-cliff
 ### Changed
 
 - The roadmap marks 1.0.1 shipped; 1.0.1 replaced 1.0.0 as the only release.
+- MAINTAINERS.md, the code of conduct and the design-doc bylines name the maintainer by GitHub
+  handle, 0xPiranhaCodes.
 
 ### Security
 

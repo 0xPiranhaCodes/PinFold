@@ -1,6 +1,6 @@
 # Architecture review
 
-Oct 31, 2026 · @Satheesh
+Oct 31, 2026 · @0xPiranhaCodes
 
 **Verdict: approve the direction, but not the build, until three blocking issues are fixed.** The product idea is sound, and memory-first plus agent-first is a real gap in the market. The stack choices (alacritty_terminal, portable-pty, no async runtime, no scripting VM) are right. But three core claims do not hold up:
 
