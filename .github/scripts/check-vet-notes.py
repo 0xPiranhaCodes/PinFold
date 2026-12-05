@@ -7,7 +7,9 @@ Fails if supply-chain/config.toml or supply-chain/audits.toml has an [[exemption
 [[trusted.*]] entry that BASE does not, and its notes do not name who added it ("by NAME"),
 why, and the issue that tracks it (#N), as docs/security/dependency-review.md requires.
 An entry counts as added when its crate, criteria and version (or publisher) are new, so
-changing an exemption's version or raising its criteria needs fresh notes.
+changing an exemption's version or raising its criteria needs fresh notes. A [policy.*]
+table that is new or changed (lowered criteria, audit-as-crates-io) needs the same notes,
+and a new [[audits.*]] entry needs notes saying what was read.
 """
 import re
 import subprocess
@@ -30,6 +32,19 @@ def entries(text):
         for crate, items in data.get(kind, {}).items():
             for item in items:
                 found[(kind, crate, item.get("criteria"), item.get(who))] = item.get("notes", "")
+    for crate, item in data.get("policy", {}).items():
+        rest = {k: v for k, v in item.items() if k != "notes"}
+        found[("policy", crate, repr(sorted(rest.items())), None)] = item.get("notes", "")
+    return found
+
+
+def audits(text):
+    """Each audit entry in a supply-chain file, by identity, with its notes."""
+    found = {}
+    for crate, items in tomllib.loads(text).get("audits", {}).items():
+        for item in items:
+            ident = item.get("version") or item.get("delta") or item.get("violation")
+            found[(crate, str(item.get("criteria")), ident, item.get("who"))] = item.get("notes", "")
     return found
 
 
@@ -53,7 +68,13 @@ def check(base_texts, head_texts):
                 continue
             why = problem(notes)
             if why:
-                errors.append(f"{path}: new [[{kind}.{crate}]] {ident} ({criteria}) {why}")
+                label = f"[policy.{crate}]" if kind == "policy" else f"[[{kind}.{crate}]] {ident} ({criteria})"
+                errors.append(f"{path}: new {label} {why}")
+        old = audits(base_texts.get(path, ""))
+        for key, notes in audits(text).items():
+            crate, criteria, ident, _ = key
+            if key not in old and len(notes.split()) < MIN_WORDS:
+                errors.append(f"{path}: new [[audits.{crate}]] {ident} ({criteria}) notes do not say what was read")
     return errors
 
 
@@ -72,7 +93,7 @@ def main():
         print(error)
     if errors:
         sys.exit("Give each new entry notes like: \"Added by NAME because WHY. Review in #N.\"")
-    print("No new exemption or trusted entry lacks notes.")
+    print("No new exemption, trusted, policy or audit entry lacks notes.")
 
 
 if __name__ == "__main__":

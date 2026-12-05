@@ -2,178 +2,208 @@
 # cargo-vet audits file
 
 [[audits.arrayvec]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.7.6 -> 0.7.8"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Adds spare_capacity_mut (a safe slice of the MaybeUninit tail), fixes a ZST double drop in extend with mem::forget, a 16-bit length type, and lifetime elisions. No new unsafe beyond the existing set_len contract."
 
+[[audits.bitflags]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "2.11.1 -> 2.13.2"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read the src/ diff of lib.rs, public.rs, iter.rs and traits.rs; skimmed the new tests. Adds the #[bitflags(flag_name = ...)] rename attribute (new token-muncher macros that emit a const &'static str per flag), Flags::all_named, the IterEqualNames iterator, and lint allows on generated code. The crate keeps forbid(unsafe_code) outside tests; its only unsafe, the bytemuck Pod/Zeroable impls in external.rs, is unchanged. No build script, proc macro, file, process, network or environment access, and no new dependencies."
+
 [[audits.block-buffer]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.12.1"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read every unsafe block in lib.rs, read.rs and sealed.rs. The buffer is a MaybeUninit block whose initialised prefix length is kept below the block size (eager, stored in the last byte) or at most the block size (lazy); every copy_nonoverlapping, set_pos_unchecked and slice::from_raw_parts first checks that invariant or derives the length from it, and a reset guard restores it if the compress callback panics. deserialize validates the position byte and zero tail. No build script, I/O or FFI."
 
 [[audits.cfg-if]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "1.0.4 -> 1.0.5"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Documentation-only: a deprecation note pointing at cfg_select!, plus CI action bumps."
 
 [[audits.const-oid]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.10.2"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. deny(unsafe_code) with one allowed block: a cast from [u8] to the repr(transparent) ObjectIdentifierRef in a pub(crate) constructor whose public caller first walks the arcs to validate the BER encoding. Pinfold only uses its fixed digest OIDs through sha2. No build script, I/O or FFI."
 
 [[audits.copypasta]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.10.2"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read the macOS, X11 and Wayland providers in full; the Windows provider does not build for Pinfold. The macOS provider sends objc2 messages to a retained NSPasteboard and checks nil returns, except types().unwrap(), which panics in the window process if the pasteboard returns nil; it also marks the context Send and Sync, so callers must keep it on one thread. The Wayland provider's create_clipboards_from_external is unsafe and trusts the caller's wl_display pointer. No build script, file, network or process access."
 
 [[audits.core-graphics]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.24.0 -> 0.23.2"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Backwards delta from the mozilla-audited 0.24.0; read the whole diff. 0.23.2 lacks the display reconfiguration callback, the CGFont metric getters and their extern declarations, uses bitflags 1 and core-foundation 0.9 through macro_use, and calls CGGetActiveDisplayList with a buffer sized to the count it passes and a null out-count. kCGWindowSharingReadWrite is 1 here (0.24.0 corrects it to 2); a wrong constant, not a memory-safety issue. No new unsafe, build script or I/O."
 
 [[audits.crypto-common]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.2.2"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Trait and type-alias crate with forbid(unsafe_code), no build script and no I/O or FFI."
 
 [[audits.digest]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.11.3"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Trait crate with forbid(unsafe_code) and no build script. The include_bytes! calls are in the dev feature's test macros only. No I/O, FFI or process access."
 
+[[audits.dispatch]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.2.0"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read all of lib.rs, ffi.rs, queue.rs, group.rs, sem.rs and once.rs. The extern block links libSystem on macOS and declares the libdispatch C API with matching pointer and integer types. Closures cross as a boxed context plus an extern fn transmuted to take *mut c_void (pointer-sized, same ABI); async work requires 'static + Send, sync and apply work borrows the stack while dispatch blocks; for_each hands each index a distinct &mut T, and map uses ptr::read/write per index with set_len(0) on the source first, so a panic (which aborts at the extern fn boundary) leaks rather than double-drops. Queue, Group and Semaphore balance dispatch_retain/release in Clone/Drop. Findings: Once::call_once reads the dispatch_once_t predicate non-atomically before calling dispatch_once_f, a data race under Rust's memory model (Pinfold's tree does not use Once; objc2-foundation 0.2.2 only calls Queue::main().exec_sync), and Queue::label unwraps UTF-8. No build script, file, network or process access."
+
+[[audits.home]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.5.11 -> 0.5.12"
+notes = 'AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read the whole diff. Edition 2024, windows-sys 0.59 to 0.61, extern "C" to unsafe extern "C" for wcslen and unsafe {} around env::set_var/remove_var in Windows-only code and its test, the Unix cfg narrowed from any(unix, redox) to unix, and doc typos. On macOS and Linux home_dir still calls std::env::home_dir. No new unsafe on Unix, no build script, I/O or new dependencies.'
+
 [[audits.hybrid-array]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.4.15"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read every unsafe block. They are pointer casts between the repr(transparent) Array and [T; N] or slices, each after a length check (slice_as_array, TryFrom, slice_as_chunks) or with sizes fixed by typenum bounds (split needs U: Sub<N>, flatten needs exact products), plus a drop guard in try_from_fn that drops only the initialised prefix. The ArraySize impls are generated by a macro that also emits a USIZE == len test. No build script, I/O or FFI."
 
 [[audits.libc]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.2.190 -> 0.2.191"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read the whole diff. Declarations only: new constants, structs and an isatty binding for several targets, macOS ifaliasreq and in6_aliasreq ioctls computed with _IOW from the struct size instead of a literal, FreeBSD aarch64 register struct widened to the kernel layout, Android prop_info made an opaque extern type. build.rs gains three Emscripten cfgs from the emcc version check it already ran, only for Emscripten targets. No new unsafe code, I/O or programs run."
 
 [[audits.log]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.4.29 -> 0.4.35"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Splits an alloc feature out of std, adds a static-or-borrowed key type with manual Eq/Ord/Hash, std::net value capture, and CI and release workflow changes. No unsafe, build script or I/O added."
 
 [[audits.lz4_flex]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.14.0"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Pinfold builds it with safe-decode and safe-encode, which compile out fastcpy_unsafe.rs and block/decompress.rs and put forbid(unsafe_code) on the encoder, safe decoder and sink. Read the safe block decoder in full: every input read uses get or a length check, and every output write is preceded by a capacity check, so malformed input returns an error rather than panicking. Also read the unsafe block decoder: its bounds checks are unconditional in this version and cover literal, offset and match lengths before each pointer copy. Read the unsafe encoder's pointer reads and writes but did not prove the end-of-input margins they rely on. No build script, I/O or FFI. decompress and decompress_size_prepended allocate a caller-given or header-given size; Pinfold uses decompress_into and caps the header size at MAX_INFLATED (pinfold-core scrollback.rs)."
 
 [[audits.lz4_flex]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.14.0 -> 0.14.2"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read the whole delta. The unsafe block decoder's duplicate_overlapping loop compares pointers with offset_from instead of computing output_ptr.add(1), which avoids forming an out-of-bounds pointer; same bounds. lib.rs drops the nightly optimize_attribute feature gate. Pinfold builds with safe-decode, which compiles block/decompress.rs out. No new unsafe, build script, I/O or FFI."
 
 [[audits.objc-sys]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.3.5"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Raw bindings to the Objective-C runtime. build.rs reads only TARGET, CARGO_CFG_*, CARGO_FEATURE_* and DOCS_RS, emits link and cfg lines (dylib objc on Apple), and runs cc only for the unstable-exception feature, which Pinfold does not enable. src is extern declarations, type aliases and constants; the only unsafe blocks are in tests. Did not check each extern signature against Apple's headers."
 
 [[audits.pin-project-lite]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.2.17 -> 0.2.19"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. 0.2.17 was yanked; 0.2.19 tightens macro parsing so pin_project! rejects PinnedDrop with project_replace, a handwritten Drop beside a cfg-disabled PinnedDrop, PinnedDrop for another type, and unknown traits in #[project(!Unpin)]. The new code is compile-time checks: an unsafe marker trait GeneratedDrop implemented only by the generated destructor and for (), and DetectDrop/verify_drop that resolve by trait selection on PhantomData. The one runtime unsafe, Pin::new_unchecked(self) inside drop, is unchanged from 0.2.17. No build script, I/O or FFI; dev-dependency rustversion swapped for build-context."
 
+[[audits.polling]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "3.11.0"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read every unsafe block in the backends that build for macOS and Linux: lib.rs, epoll.rs, kqueue.rs and os/kqueue.rs. Poller::add is an unsafe fn whose contract (the fd stays valid until deleted) covers the BorrowedFd::borrow_raw calls; the kevent and epoll_wait calls go through rustix with event buffers filled by rustix's spare_capacity, and the changelists hold only registered fds, signals, pids, timers and EVFILT_USER idents. mem::zeroed and the TS_ZERO transmute build all-zero itimerspec/timespec values, and the Send impls cover Vecs of plain kernel event structs. os::kqueue::Signal panics through expect on an invalid signal number, a caller bug. Did not read src/iocp (Windows), port.rs (illumos/Solaris) or poll.rs (other Unixes), which do not build for Pinfold. No build script or extern blocks; system calls go through rustix."
+
 [[audits.sha1]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.11.0"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Pinfold names checkpoint blobs with it, as git does (ADR-0050). Read the dispatch in compress.rs and every unsafe block in the aarch64 SHA2 and x86 SHA-NI backends: each runs only after a cpufeatures check or a compile-time target_feature, and every load and store is an unaligned intrinsic on a [u8; 64] block or the [u32; 5] state, in bounds by type. The LoongArch asm backend, which Pinfold does not build, only reads the block and state it is given. No build script, I/O or FFI."
 
 [[audits.sha2]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.11.1"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Pinfold hashes API tokens with it. Read the dispatch in sha256.rs and sha512.rs and every unsafe block in the x86 SHA-NI and AVX2 backends, the aarch64 SHA2 and SHA3 backends and the soft round-constant reads. The intrinsics run only after a cpufeatures check or a compile-time target_feature, and every load and store is an unaligned intrinsic on a fixed-size array reference, in bounds by type. The RISC-V and LoongArch asm backends, which Pinfold does not build, only load from the block and constant arrays they are given. No build script, I/O or FFI."
 
 [[audits.sha2]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.11.1 -> 0.11.2"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. SHA-256 backends (aarch64_sha2, x86_sha) only rename the round-constant table to SHA256_RK; the soft backends are reorganised with no unsafe. The SHA-512 x86-avx2 backend now also enables bmi1/bmi2, and the runtime check (cpufeatures::new! avx2, bmi1, bmi2) and the compile-time check require all three before the unsafe call; it also drops an unsafe pointer cast (cast_ms) for _mm_extract_epi64. Backend cfg precedence fix and riscv-zknh refactor. No build script, I/O or FFI."
 
 [[audits.sha2]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.11.2 -> 0.11.3"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. 0.11.2 was yanked. aarch64 sha2/sha3 backends now byte-swap only on little-endian targets; the unsafe vld1q_u8 loads are unchanged in shape, now taken from block.as_chunks::<16>() of a fixed 64- or 128-byte block, so each load reads exactly 16 in-bounds bytes and the tail assert cannot fire. riscv_zknh 32-bit asm operand changed from out to inout. No build script, I/O or FFI."
 
 [[audits.signal-hook]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.4.6"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read every unsafe block in src. build.rs compiles src/low_level/extract.c with cc only under the extended-siginfo-raw feature, which Pinfold does not enable; the C reads si_code, si_pid and si_uid from a kernel siginfo_t. The lock-free channel indexes five UnsafeCell slots by 3-bit indices handed out once by CAS on two AtomicU16 queues. The rest wraps sigaction, raise, abort, _exit, fcntl, send, write and recv on owned fds with checked returns, and fills a MaybeUninit slot array with ptr::write before assume_init. add_signal asserts on signal numbers, which come from the caller, not from input. No file, network or environment access."
 
 [[audits.signal-hook-registry]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "1.4.1 -> 1.4.8"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Replaces static mut GLOBAL_DATA with an AtomicPtr set once from Box::into_raw, swaps HashMap/BTreeMap for an insertion-ordered VecMap, saves and restores errno around the handler, and casts handler pointers through *const () for provenance. Adds the errno dependency. No new syscalls or I/O."
 
 [[audits.similar]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "2.7.0 -> 3.2.1"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Delta from mozilla's 2.7.0 audit, read for capabilities and soundness rather than proving every algorithm: no unsafe, build script, FFI, proc macro or file, network, process or environment access. std::thread appears only in #[cfg(test)] code and std::io only in the text feature's writers. New code is Histogram, Hunt, three-way merge and a rewritten Myers with Git-style bounded splits; with std its content hash is SipHash keyed from RandomState once per process, so colliding inputs cannot be prepared. Without std the deadline type is () and the deadline is ignored, so Pinfold enables std. Panics on malformed input would end pinfold-tools' process, never the core."
 
 [[audits.smithay-clipboard]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.7.2"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read lib.rs, state.rs, worker.rs and mime.rs. Unsafe: Clipboard::new trusts the caller's wl_display pointer, set_non_blocking wraps fcntl with checked returns, and two calloop Generic get_mut calls only read from or write to the pipe they own. The read loop appends another client's offer to a Vec with no cap, so a hostile selection owner can grow the window process's memory; the from_utf8 unwrap follows a from_utf8_lossy Borrowed check and cannot fail. libwayland-client is loaded by wayland-sys (dlopen feature), not read here. No build script."
 
 [[audits.toml]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "1.2.2+spec-1.1.0 -> 1.2.3+spec-1.1.0"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Version bump only: the crate's own version and its toml_parser requirement (1.1.6 to 1.1.7)."
 
 [[audits.toml_parser]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "1.1.6+spec-1.1.0 -> 1.1.7+spec-1.1.0"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Extends the recursion-depth limit to dotted keys: a key_depth counter reports 'max recursion depth met' once a dotted key exceeds max_depth and turns the rest into errors, resetting at each key separator. Safe code only, a hardening fix for untrusted input."
 
 [[audits.typenum]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "1.20.1"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Type-level integer arithmetic with forbid(unsafe_code) and build = false; src/gen is 12,355 lines of committed trait impls. Checked for unsafe, build scripts, include!, file, network, process and environment access and found none; did not read the generated impls line by line."
 
 [[audits.unicase]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "2.8.1 -> 2.10.0"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read the whole delta from mozilla's 2.6.0 -> 2.8.1 audit: Unicode 17 case-fold table entries, Ascii ordering by bytes rather than chars, the third character of a three-character fold returned in order, and a hand-written UTF-8 encoder replaced by char::encode_utf8. No unsafe, build script, I/O or FFI."
 
 [[audits.vte]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.15.0"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Parses untrusted PTY output in the core. Read lib.rs and params.rs in full and ansi.rs for unsafe, I/O and panics. Five unsafe blocks, all in lib.rs: from_utf8_unchecked on prefixes str::from_utf8 already validated, and the OSC param array, whose count is capped at MAX_OSC_PARAMS before the slice cast. ansi.rs is safe code with no file, network or process access. With std the OSC buffer has no length limit; pinfold-core caps OSC strings before they reach the parser (vt.rs, an_unending_osc_string_stops_at_the_limit)."
 
 [[audits.x11-clipboard]]
-who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.9.3"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read lib.rs and run.rs in full. Two unsafe blocks: pipe2 with a checked return wrapped in OwnedFd, and poll on a stack array with its own length. Clipboard data from another X client is untrusted: an INCR reply's size is passed to Vec::reserve and the INCR transfer has no length cap, so a hostile owner can make the window process allocate without bound or abort within the caller's timeout. run.rs computes value.len() - state.pos, which can underflow if the stored value shrinks mid-transfer. Both are reachable only in the window process, never the core. No build script or file access."
+
+[[audits.yazi]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. No unsafe anywhere in the crate, no build script, no FFI, and no file, network, process or environment access (std::fs appears only in doc examples). Read decode.rs's block loop, decode_trees, build_tree, the bit reader and the Vec, slice and writer sinks: tree lengths are range-checked (ltlen <= 286, dtlen <= 30, repeat runs through get_mut), build_tree rejects over-subscribed code spaces, and apply_match rejects distances past the output. Bits::pop and skip subtract without a check on the non-final-block fast path, which wraps in release and panics with overflow checks; either way it is safe code in the window process. The Vec sink has no output cap, so a hostile font can make swash allocate about 1,000 times its compressed PNG size. encode.rs was checked for unsafe and I/O only; swash uses only the decoder."
 
 [[trusted.aho-corasick]]
 criteria = "safe-to-deploy"
@@ -187,7 +217,7 @@ criteria = "safe-to-deploy"
 user-id = 189 # Andrew Gallant (BurntSushi)
 start = "2019-05-11"
 end = "2027-11-22"
-notes = "Added by Satheesh Kumar because similar 3 lists bstr as an optional dependency, so it is in Cargo.lock although Pinfold never enables the feature that builds it. No import trusts this publisher for this crate; mozilla, bytecode-alliance and isrg trust them for others. Review in #519."
+notes = "Added by 0xPiranhaCodes because similar 3 lists bstr as an optional dependency, so it is in Cargo.lock although Pinfold never enables the feature that builds it. No import trusts this publisher for this crate; mozilla, bytecode-alliance and isrg trust them for others. Review in #519."
 
 [[trusted.itoa]]
 criteria = "safe-to-deploy"
@@ -201,7 +231,7 @@ criteria = "safe-to-deploy"
 user-id = 55123 # rust-lang-owner
 start = "2024-08-15"
 end = "2027-11-09"
-notes = "Added by Satheesh Kumar because isrg trusts this publisher for this crate, and it published 0.2.189, the base of the bytecode-alliance and local deltas to 0.2.191. Versions from github:rust-lang/libc trusted publishing are not covered. #302."
+notes = "Added by 0xPiranhaCodes because isrg trusts this publisher for this crate, and it published 0.2.189, the base of the bytecode-alliance and local deltas to 0.2.191. Versions from github:rust-lang/libc trusted publishing are not covered. #302."
 
 [[trusted.linux-raw-sys]]
 criteria = "safe-to-deploy"
