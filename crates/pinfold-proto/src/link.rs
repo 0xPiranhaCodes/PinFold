@@ -36,10 +36,12 @@
 
 use std::ops::{Range, RangeInclusive};
 
-use crate::{BOLD, Cell, Frame, ITALIC, MouseEncoding, MouseMode, Palette};
+use crate::{
+    BLINK, BOLD, Cell, DIM, Frame, ITALIC, MouseEncoding, MouseMode, Palette, STRIKE, UNDERLINE,
+};
 
 /// The protocol's version. Any change to the format below raises it.
-pub const VERSION: u16 = 28;
+pub const VERSION: u16 = 29;
 
 /// The oldest version this side still speaks, one before [`VERSION`] (ADR-0043).
 pub const OLDEST: u16 = VERSION - 1;
@@ -116,6 +118,13 @@ pub const TIMELINE: u16 = 27;
 /// The first version whose [`Notice::WasRunning`] carries the restored run's [`Counts`]
 /// (ADR-0052, slice 6).
 pub const RESTORED_SUMMARY: u16 = 28;
+
+/// The first version whose cells carry [`UNDERLINE`], [`STRIKE`], [`DIM`] and [`BLINK`]. The
+/// core clears them for a window speaking an older one, which refuses them (#559).
+pub const LINES: u16 = 29;
+
+/// Those bits: [`Cell::foreground`]'s style from [`LINES`] on.
+pub const LINE_STYLES: u32 = UNDERLINE | STRIKE | DIM | BLINK;
 
 /// An agent run's counters as a session snapshot kept them, for the `was running` strip
 /// (ADR-0052 section 3): fixed numbers, never text.
@@ -1342,7 +1351,7 @@ impl FrameUpdate<'_> {
                 return false;
             };
             for (cell, bytes) in target.iter_mut().zip(row.as_chunks::<CELL>().0) {
-                let Ok(read) = read_cell(bytes) else {
+                let Ok(read) = read_cell(bytes, styles(VERSION)) else {
                     return false;
                 };
                 *cell = read;
@@ -1377,7 +1386,7 @@ impl FrameUpdate<'_> {
     }
 
     /// Checks the rows, which a peer refuses as a whole.
-    fn check_records(&self) -> Result<(), Error> {
+    fn check_records(&self, styles: u32) -> Result<(), Error> {
         if self.full && self.changed != self.rows {
             return Err(Error::OutOfBounds {
                 field: "rows in a full frame",
@@ -1409,7 +1418,7 @@ impl FrameUpdate<'_> {
             check("row", row, 0..=self.rows - 1)?;
             lowest = row + 1;
             for cell in cells.as_chunks::<CELL>().0 {
-                read_cell(cell)?;
+                read_cell(cell, styles)?;
             }
         }
         Ok(())
@@ -1939,7 +1948,10 @@ impl Notice<'_> {
                 COLOURS
             }
             Self::Frame(update) => {
-                if let Err(error) = update.check().and_then(|()| update.check_records()) {
+                if let Err(error) = update
+                    .check()
+                    .and_then(|()| update.check_records(styles(version)))
+                {
                     out.truncate(start);
                     return Err(error);
                 }
@@ -2214,7 +2226,7 @@ impl Notice<'_> {
             HELLO => Notice::Hello {
                 version: body.u16()?,
             },
-            FRAME => Notice::Frame(read_frame(&mut body)?),
+            FRAME => Notice::Frame(read_frame(&mut body, version)?),
             CWD => Notice::Cwd {
                 pane: body.u32()?,
                 path: body.text()?,
@@ -2595,7 +2607,7 @@ pub fn encode_frame(
         changed += 1;
         out.extend_from_slice(&number.to_le_bytes());
         for cell in cells {
-            if let Err(error) = check_colours(cell.foreground, cell.background) {
+            if let Err(error) = check_colours(cell.foreground, cell.background, styles(VERSION)) {
                 out.truncate(start);
                 return Err(error);
             }
@@ -2901,22 +2913,31 @@ const fn record_size(columns: u16) -> usize {
     ROW_NUMBER + columns as usize * CELL
 }
 
-fn check_colours(foreground: u32, background: u32) -> Result<(), Error> {
-    if foreground & !(COLOUR | BOLD | ITALIC) != 0 || background & !COLOUR != 0 {
+/// The style bits a cell may carry at `version`.
+const fn styles(version: u16) -> u32 {
+    if version >= LINES {
+        BOLD | ITALIC | LINE_STYLES
+    } else {
+        BOLD | ITALIC
+    }
+}
+
+fn check_colours(foreground: u32, background: u32, styles: u32) -> Result<(), Error> {
+    if foreground & !(COLOUR | styles) != 0 || background & !COLOUR != 0 {
         return Err(Error::BadColour);
     }
     Ok(())
 }
 
 fn check_colour(colour: &u32) -> Result<(), Error> {
-    check_colours(0, *colour)
+    check_colours(0, *colour, 0)
 }
 
-fn read_cell(bytes: &[u8; CELL]) -> Result<Cell, Error> {
+fn read_cell(bytes: &[u8; CELL], styles: u32) -> Result<Cell, Error> {
     let mut cell = Reader(bytes);
     let character = char::from_u32(cell.u32()?).ok_or(Error::BadCharacter)?;
     let (foreground, background) = (cell.u32()?, cell.u32()?);
-    check_colours(foreground, background)?;
+    check_colours(foreground, background, styles)?;
     Ok(Cell {
         character,
         foreground,
@@ -2924,7 +2945,7 @@ fn read_cell(bytes: &[u8; CELL]) -> Result<Cell, Error> {
     })
 }
 
-fn read_frame<'a>(body: &mut Reader<'a>) -> Result<FrameUpdate<'a>, Error> {
+fn read_frame<'a>(body: &mut Reader<'a>, version: u16) -> Result<FrameUpdate<'a>, Error> {
     let (pane, rows, columns) = (body.u32()?, body.u16()?, body.u16()?);
     let flags = body.u8()?;
     if flags & !FLAGS != 0 {
@@ -2977,7 +2998,7 @@ fn read_frame<'a>(body: &mut Reader<'a>) -> Result<FrameUpdate<'a>, Error> {
         records: body.rest(),
     };
     update.check()?;
-    update.check_records()?;
+    update.check_records(styles(version))?;
     Ok(update)
 }
 
@@ -3233,7 +3254,7 @@ mod tests {
     use super::*;
 
     /// Version 1's hello, spelled out because it must never change.
-    const HELLO_WIRE: [u8; 7] = [3, 0, 0, 0, HELLO, 28, 0];
+    const HELLO_WIRE: [u8; 7] = [3, 0, 0, 0, HELLO, 29, 0];
     /// Where fields sit in a frame message.
     const FLAGS_AT: usize = 13;
     const MOUSE_AT: usize = 14;
@@ -4505,8 +4526,11 @@ mod tests {
             command: "claude",
             summary: None,
         };
+        // 27 is no longer spoken (ADR-0043); 28 reads the strip without counters.
+        let mut none = Vec::new();
+        plain.encode_at(RESTORED_SUMMARY, &mut none).unwrap();
         assert_eq!(
-            read(RESTORED_SUMMARY - 1, &old),
+            read(RESTORED_SUMMARY, &none[4 + KIND..]),
             Ok(Some(format!("{plain:?}")))
         );
         let new = body_at(RESTORED_SUMMARY);
@@ -4854,6 +4878,27 @@ mod tests {
         }
     }
 
+    /// #559: a cell's lines go from [`LINES`], and a frame at the version before with one is
+    /// refused, as that window would.
+    #[test]
+    fn lines_go_from_their_version() {
+        let mut frame = screen(1, 1);
+        frame.cells[0].foreground |= LINE_STYLES;
+        let wire = frame_wire(&frame, None);
+        let mut drawn = Frame::default();
+        assert_eq!(apply(&wire, &mut drawn), Some(true));
+        assert_eq!(drawn.cells[0].foreground & LINE_STYLES, LINE_STYLES);
+        let read = |version: u16| {
+            let mut input = [raw(HELLO, &version.to_le_bytes()), wire.clone()].concat();
+            let mut decoder = Decoder::default();
+            let mut input = input.as_mut_slice() as &[u8];
+            decoder.next_notice(&mut input).unwrap();
+            decoder.next_notice(&mut input).map(|_| ())
+        };
+        assert_eq!(read(LINES), Ok(()));
+        assert_eq!(read(LINES - 1), Err(Error::BadColour));
+    }
+
     #[test]
     fn rows_are_checked() {
         let previous = screen(3, 2);
@@ -4954,7 +4999,7 @@ mod tests {
 
     fn colours() -> impl Strategy<Value = (u32, u32)> {
         (any::<u32>(), any::<u32>()).prop_map(|(foreground, background)| {
-            (foreground & (COLOUR | BOLD | ITALIC), background & COLOUR)
+            (foreground & (COLOUR | styles(VERSION)), background & COLOUR)
         })
     }
 

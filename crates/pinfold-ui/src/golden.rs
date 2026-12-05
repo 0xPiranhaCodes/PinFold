@@ -7,7 +7,10 @@ use std::fs::File;
 use std::io::{BufReader, BufWriter};
 use std::path::{Path, PathBuf};
 
-use pinfold_proto::{BOLD, Cell, DEFAULT_BACKGROUND, Frame, ITALIC};
+use pinfold_proto::{
+    BLINK, BOLD, CURLY_UNDERLINE, Cell, DEFAULT_BACKGROUND, DIM, DOUBLE_UNDERLINE, Frame, ITALIC,
+    SINGLE_UNDERLINE, STRIKE,
+};
 use pinfold_render::cpu::cells_with_cursor;
 use pinfold_render::font::{Font, Fonts};
 use pinfold_render::padding::Padding;
@@ -83,6 +86,32 @@ fn styles() -> Frame {
     }
     Frame {
         cursor: Some((0, 3)),
+        ..frame
+    }
+}
+
+/// #559: each underline, strike-through, faint and blink (drawn steady), and all of them on
+/// colour, with the cursor on an underlined cell.
+fn lines() -> Frame {
+    let mut frame = pane(' ', 2, 32);
+    let on = DEFAULT_BACKGROUND;
+    for (at, text, colours) in [
+        ((0, 0), "under line", (TEXT | SINGLE_UNDERLINE, on)),
+        ((0, 11), "double", (TEXT | DOUBLE_UNDERLINE, on)),
+        ((0, 18), "curly", (TEXT | CURLY_UNDERLINE, on)),
+        ((0, 24), "faint", (TEXT | DIM, on)),
+        ((1, 0), "struck out", (TEXT | STRIKE, on)),
+        ((1, 11), "blink", (TEXT | BLINK, on)),
+        (
+            (1, 18),
+            "all of it",
+            (0x00e5_c07b | CURLY_UNDERLINE | STRIKE | DIM, 0x0028_2c34),
+        ),
+    ] {
+        line(&mut frame, at, text, colours);
+    }
+    Frame {
+        cursor: Some((0, 2)),
         ..frame
     }
 }
@@ -216,6 +245,11 @@ fn golden_text_wide_characters_and_the_cursor() {
 #[test]
 fn golden_styles_and_colours() {
     check("styles", draw(&styles(), false));
+}
+
+#[test]
+fn golden_lines() {
+    check("lines", draw(&lines(), false));
 }
 
 #[test]

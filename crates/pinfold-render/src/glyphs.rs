@@ -286,6 +286,11 @@ pub(crate) struct Metrics {
     pub baseline: i32,
     /// Pixels to move text down on the row of tabs, to centre capitals in the cell.
     pub tab_text_drop: i32,
+    /// The top of an underline and of a strike-through, from the cell's top, and how thick
+    /// they are.
+    pub underline: usize,
+    pub strike: usize,
+    pub stroke: usize,
 }
 
 /// A tab's pill reaches this fraction of a cell past its row, above and below.
@@ -313,7 +318,19 @@ impl Metrics {
         let baseline = metrics.ascent.round() as i32;
         let bleed = (cell_height / BLEED_PART) as i32;
         let centred = cell_height as f32 / 2.0 + metrics.cap_height / 2.0 - baseline as f32;
+        let stroke = (metrics.stroke_size.round() as usize).max(1);
+        let below = |offset: f32| (baseline as f32 - offset).round().max(0.0) as usize;
+        // A curly underline is three strokes deep, and stays inside the cell.
+        let underline = below(metrics.underline_offset).min(cell_height.saturating_sub(3 * stroke));
+        let strike = if metrics.strikeout_offset > 0.0 {
+            metrics.strikeout_offset
+        } else {
+            metrics.x_height / 2.0
+        };
         Self {
+            underline,
+            strike: below(strike).min(cell_height.saturating_sub(stroke)),
+            stroke,
             cell_width: (advance.round() as usize).max(1),
             cell_height,
             baseline,
@@ -632,6 +649,9 @@ mod tests {
             cell_height: 6,
             baseline: 5,
             tab_text_drop: 0,
+            underline: 5,
+            strike: 3,
+            stroke: 1,
         };
         let mut context = ScaleContext::new();
         let glyph = rasterize(&mut context, &mut fonts, 64.0, metrics, (KANJI, 0));

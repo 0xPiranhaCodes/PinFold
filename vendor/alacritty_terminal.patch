@@ -199,6 +199,18 @@ diff -ruN a/src/grid/storage.rs b/src/grid/storage.rs
          let expected_storage = Storage { inner: expected_inner, zero: 0, visible_lines: 0, len: 9 };
  
          assert_eq!(storage.len, expected_storage.len);
+diff -ruN a/src/term/cell.rs b/src/term/cell.rs
+--- a/src/term/cell.rs	2006-07-24 06:51:28
++++ b/src/term/cell.rs	2026-12-04 16:34:44
+@@ -30,6 +30,8 @@
+         const UNDERCURL                 = 0b0001_0000_0000_0000;
+         const DOTTED_UNDERLINE          = 0b0010_0000_0000_0000;
+         const DASHED_UNDERLINE          = 0b0100_0000_0000_0000;
++        // PinFold #559: SGR 5 and 6 set it and 25 clears it, so a frame can carry blink.
++        const BLINK                     = 0b1000_0000_0000_0000;
+         const ALL_UNDERLINES            = Self::UNDERLINE.bits() | Self::DOUBLE_UNDERLINE.bits()
+                                         | Self::UNDERCURL.bits() | Self::DOTTED_UNDERLINE.bits()
+                                         | Self::DASHED_UNDERLINE.bits();
 diff -ruN a/src/term/mod.rs b/src/term/mod.rs
 --- a/src/term/mod.rs	2006-07-24 06:51:28
 +++ b/src/term/mod.rs	2026-12-04 16:34:44
@@ -416,6 +428,19 @@ diff -ruN a/src/term/mod.rs b/src/term/mod.rs
          trace!("Setting hyperlink: {hyperlink:?}");
 +        let hyperlink = hyperlink.filter(|_| self.allow_hyperlink());
          self.grid.cursor.template.set_hyperlink(hyperlink.map(|e| e.into()));
+     }
+ 
+@@ -1924,9 +2005,9 @@
+             Attr::CancelHidden => cursor.template.flags.remove(Flags::HIDDEN),
+             Attr::Strike => cursor.template.flags.insert(Flags::STRIKEOUT),
+             Attr::CancelStrike => cursor.template.flags.remove(Flags::STRIKEOUT),
+-            _ => {
+-                debug!("Term got unhandled attr: {attr:?}");
+-            },
++            // PinFold #559: blink is carried to the frame.
++            Attr::BlinkSlow | Attr::BlinkFast => cursor.template.flags.insert(Flags::BLINK),
++            Attr::CancelBlink => cursor.template.flags.remove(Flags::BLINK),
+         }
      }
  
 @@ -2221,6 +2302,13 @@

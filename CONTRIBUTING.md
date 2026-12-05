@@ -208,7 +208,8 @@ we want but do not have links to its issue.
   replaced by their key names. Tool panes are still to come
   ([#233](https://github.com/Rabbit-Creators/PinFold/issues/233)).
 - **Golden images** of renderer output are in `crates/pinfold-ui/src/golden.rs`: plain text,
-  wide characters and the cursor on one, bold, italic, inverse and colours, pane borders, the
+  wide characters and the cursor on one, bold, italic, inverse and colours, each underline,
+  strike-through, faint and blink, pane borders, the
   bar, an approval prompt, and the first screen of each built-in tool (`md`, `files`, `diff`),
   whose output goes through a core VT engine first, drawn by the CPU renderer's painter at 26 pixels (13 points at
   2x) with the bundled font alone, so no installed font changes them; it has no CJK, so wide
@@ -218,7 +219,7 @@ we want but do not have links to its issue.
   `NAME.actual.png` and `NAME.diff.png`, with differing pixels red, beside the reference. Run
   `PINFOLD_UPDATE_GOLDEN=1 cargo test -p pinfold-ui golden` to rewrite them, then look at the
   images. The bar has one per system, as for its snapshot; take `@linux` from a Linux run. The
-  renderer draws no underline and only a block cursor, so there are no images of those yet.
+  renderer draws only a block cursor, so there is no image of the others yet.
 - **Recorded agent sessions** of Claude Code and Codex CLI are in
   `crates/pinfold-core/tests/agent_sessions/`, raw PTY output with timing from a zsh that
   sends OSC 133 marks. `tests/agent_sessions.rs` replays each through the VT engine and

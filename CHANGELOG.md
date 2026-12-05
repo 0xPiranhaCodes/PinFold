@@ -13,6 +13,17 @@ Entries are generated from Conventional Commits with git-cliff
 
 - The roadmap marks 1.0.1 shipped; 1.0.1 replaced 1.0.0 as the only release.
 
+### Added
+
+- Underline (SGR 4, with 4:2 double and 4:3 curly; dotted and dashed draw as single),
+  strike-through (SGR 9), faint (SGR 2) and blink (SGR 5 and 6) reach the window and are drawn,
+  by both the CPU and Metal renderers, as lines in the one font's own positions (#559). Blink is
+  carried and drawn steady. Cells stay 12 bytes: the styles use the spare top bits of the text
+  colour. Link version 29; a window of 28 gets the text without them. The vendored
+  `alacritty_terminal` gains `Flags::BLINK`, which stock drops. The VT conformance matrix passes
+  145 of 160 cases, from 130 of 144; SGR 21, which `vte` reads as bold off rather than a double
+  underline, is a known gap (#583).
+
 ## [1.0.1] - 2026-12-04
 
 - Version 1.0.1, a patch release for macOS: the fixes below, nothing else. `bundle.sh` gives it

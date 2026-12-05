@@ -2,7 +2,10 @@
 
 use std::sync::LazyLock;
 
-use pinfold_proto::{BAR, Cell, DEFAULT_BACKGROUND, LEFT_CAP, RIGHT_CAP, TALL};
+use pinfold_proto::{
+    BAR, CURLY_UNDERLINE, Cell, DEFAULT_BACKGROUND, DIM, DOUBLE_UNDERLINE, LEFT_CAP, RIGHT_CAP,
+    SINGLE_UNDERLINE, STRIKE, TALL, UNDERLINE,
+};
 
 use crate::font::{Font, Fonts};
 use crate::glyphs::{CACHE_LIMIT, GlyphCache, Metrics, clamp_size};
@@ -91,6 +94,54 @@ fn blend(background: u32, foreground: u32, alpha: u8) -> u32 {
         u32::from(srgb[mixed as usize]) << shift
     };
     mix(16) | mix(8) | mix(0)
+}
+
+/// How much of its own colour [`DIM`] text keeps over its background, in linear light: two
+/// thirds of the way in sRGB for white on black, as other terminals draw faint text.
+const DIM_ALPHA: u8 = 100;
+
+/// The colour a cell's text and lines are drawn in: its own, or part way to its background
+/// when [`DIM`]. Never a style bit, which Metal would read as glass.
+pub(crate) fn ink(cell: &Cell) -> u32 {
+    if cell.foreground & DIM == 0 {
+        cell.foreground & 0x00ff_ffff
+    } else {
+        blend(cell.background, cell.foreground, DIM_ALPHA)
+    }
+}
+
+/// The lines a cell's style draws, each `[left, top, width, height]` in pixels from the cell's
+/// top left: its underline, a curly one as steps of a wave, and its strike-through. Blink is
+/// carried and drawn steady.
+pub(crate) fn lines(foreground: u32, metrics: Metrics) -> impl Iterator<Item = [usize; 4]> {
+    let Metrics {
+        cell_width: width,
+        underline: top,
+        strike,
+        stroke,
+        ..
+    } = metrics;
+    let line = |left: usize, right: usize, top: usize| Some([left, top, right - left, stroke]);
+    let step = |i: usize| {
+        line(
+            i * width / 4,
+            (i + 1) * width / 4,
+            top + [0, 1, 2, 1][i] * stroke,
+        )
+    };
+    let under = match foreground & UNDERLINE {
+        SINGLE_UNDERLINE => [line(0, width, top), None, None, None],
+        DOUBLE_UNDERLINE => [
+            line(0, width, top),
+            line(0, width, top + 2 * stroke),
+            None,
+            None,
+        ],
+        CURLY_UNDERLINE => [step(0), step(1), step(2), step(3)],
+        _ => [None; 4],
+    };
+    let struck = (foreground & STRIKE != 0).then_some([0, strike, width, stroke]);
+    under.into_iter().flatten().chain(struck)
 }
 
 /// Returns the colour of each cell of the row of tabs and above it, and the colour below it: its
@@ -218,6 +269,7 @@ impl Painter {
             let Some(glyph) = self.cache.get(cell.character, cell.style()) else {
                 continue;
             };
+            let ink = ink(cell);
             let left = i64::try_from(column * cell_width + canvas.padding.left).unwrap_or(i64::MAX)
                 + i64::from(glyph.left);
             let drop = if is_cap(cell.character) { 0 } else { drop };
@@ -233,8 +285,16 @@ impl Painter {
                         continue;
                     }
                     let at = y as usize * canvas.width + x as usize;
-                    canvas.pixels[at] = blend(canvas.pixels[at], cell.foreground, alpha);
+                    canvas.pixels[at] = blend(canvas.pixels[at], ink, alpha);
                 }
+            }
+        }
+        for (column, cell) in cells.iter().enumerate() {
+            let left = column.saturating_mul(cell_width) + canvas.padding.left;
+            for [x, y, width, tall] in lines(cell.foreground, metrics) {
+                // A line stays in its row, so damaged rows can be redrawn alone.
+                let (y, end) = (top + y, (top + y + tall).min(bottom));
+                canvas.fill(left + x, y, left + x + width, end, ink(cell));
             }
         }
     }
@@ -600,5 +660,37 @@ mod tests {
         }
         let ink = |buffer: &[u32]| buffer.iter().filter(|&&pixel| pixel != PAPER).count();
         assert!(ink(&drawn(BOLD)) > ink(&regular));
+    }
+
+    /// #559: each line adds ink of the text's colour, and faint text is darker on dark paper.
+    #[test]
+    fn lines_and_faint_text_draw() {
+        let regular = drawn(0);
+        let count = |buffer: &[u32], colour: u32| buffer.iter().filter(|&&p| p == colour).count();
+        for style in [SINGLE_UNDERLINE, DOUBLE_UNDERLINE, CURLY_UNDERLINE, STRIKE] {
+            assert!(
+                count(&drawn(style), INK) > count(&regular, INK),
+                "{style:#x}"
+            );
+        }
+        assert!(count(&drawn(DOUBLE_UNDERLINE), INK) > count(&drawn(SINGLE_UNDERLINE), INK));
+        assert_eq!(count(&drawn(DIM), INK), 0);
+        let faint = ink(&Cell {
+            foreground: INK | DIM,
+            ..cell('H')
+        });
+        assert_ne!(faint, INK);
+        assert!(count(&drawn(DIM | STRIKE), faint) >= painter().cell_size().0);
+    }
+
+    #[test]
+    fn lines_stay_inside_the_cell() {
+        let metrics = painter().cache().metrics();
+        for style in [SINGLE_UNDERLINE, DOUBLE_UNDERLINE, CURLY_UNDERLINE, STRIKE] {
+            for [left, top, width, height] in lines(style, metrics) {
+                assert!(left + width <= metrics.cell_width, "{style:#x}");
+                assert!(top + height <= metrics.cell_height, "{style:#x}");
+            }
+        }
     }
 }
