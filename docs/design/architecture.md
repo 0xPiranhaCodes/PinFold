@@ -1,6 +1,6 @@
 # Pinfold — Architecture for a Lightweight, Agent-Friendly Terminal
 
-Oct 31, 2026 · @Satheesh
+Oct 31, 2026 · @0xPiranhaCodes
 
 ## Summary and goals
 

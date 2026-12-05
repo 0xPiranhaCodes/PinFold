@@ -1,16 +1,16 @@
 {
   "hooks": {
     "Notification": [
-      { "hooks": [{ "type": "command", "command": "pinfold ctl status needs-you" }] }
+      { "hooks": [{ "type": "command", "command": "pinfold ctl status needs-you >/dev/null 2>&1 || true" }] }
     ],
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "pinfold ctl status running" }] }
+      { "hooks": [{ "type": "command", "command": "pinfold ctl status running >/dev/null 2>&1 || true" }] }
     ],
     "PostToolUse": [
-      { "matcher": "*", "hooks": [{ "type": "command", "command": "pinfold ctl status running" }] }
+      { "matcher": "*", "hooks": [{ "type": "command", "command": "pinfold ctl status running >/dev/null 2>&1 || true" }] }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "pinfold ctl status done" }] }
+      { "hooks": [{ "type": "command", "command": "pinfold ctl status done >/dev/null 2>&1 || true" }] }
     ]
   }
 }

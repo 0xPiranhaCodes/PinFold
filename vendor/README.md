@@ -27,6 +27,8 @@ with a `PinFold #` comment:
 
 - ED 1 with the cursor on row 1 erases row 0 as well (#443).
 - DECALN (`ESC # 8`) resets the scroll region and homes the cursor, not only filling the screen (#444).
+- SGR 5 and 6 set a new `Flags::BLINK` and SGR 25 clears it, which stock drops, so a frame can
+  carry blink (#559).
 - `Term::soft_reset` does what DECSTR (`CSI ! p`) asks, as xterm does. vte does not dispatch the
   sequence, so `pinfold-core`'s byte scan calls it after the parser passes it (#536).
 

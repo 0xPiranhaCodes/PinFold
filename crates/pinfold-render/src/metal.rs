@@ -11,7 +11,7 @@ use crate::cpu::{RenderError, Renderer, cells_with_cursor};
 use crate::font::{Font, Fonts};
 use crate::glyphs::{Metrics, clamp_size, rasterize};
 use crate::padding::Padding;
-use crate::paint::{bleeds, is_cap};
+use crate::paint::{bleeds, ink, is_cap, lines};
 
 /// The atlas is 1 MB of 8-bit coverage, the same cap as the CPU renderer's glyph cache.
 const ATLAS_SIZE: usize = 1000;
@@ -145,9 +145,21 @@ fn instances(
             ],
             size: [glyph.width as f32, glyph.height as f32],
             atlas: [glyph.x as f32, glyph.y as f32],
-            colour: cell.foreground,
+            colour: ink(cell),
             textured: 1,
         });
+    }
+    for (index, cell) in cells.iter().enumerate() {
+        let (x, y) = position(index);
+        for [left, top, width, tall] in lines(cell.foreground, metrics) {
+            out.push(Instance {
+                position: [x + left as f32, y + top as f32],
+                size: [width as f32, tall as f32],
+                atlas: [0.0, 0.0],
+                colour: ink(cell),
+                textured: 0,
+            });
+        }
     }
 }
 
@@ -305,6 +317,9 @@ mod tests {
         cell_height: 20,
         tab_text_drop: 0,
         baseline: 16,
+        underline: 17,
+        strike: 11,
+        stroke: 1,
     };
 
     fn cell(character: char, background: u32) -> Cell {
@@ -331,6 +346,37 @@ mod tests {
         let padding = Padding::default();
         instances(cells, columns, METRICS, padding, PAPER, slot, &mut out);
         out
+    }
+
+    /// #559: an underlined, struck space gets two solid quads in its text's colour, with no
+    /// style bit, which the shader would read as glass, and faint text a darker one.
+    #[test]
+    fn lines_are_solid_quads_in_the_text_colour() {
+        use pinfold_proto::{DIM, SINGLE_UNDERLINE, STRIKE};
+
+        let lined = Cell {
+            foreground: 0x00ff_ffff | SINGLE_UNDERLINE | STRIKE,
+            ..cell(' ', PAPER)
+        };
+        let out = quads(&[cell(' ', PAPER), lined], 2);
+        let shapes: Vec<_> = out.iter().map(|q| (q.position, q.size, q.colour)).collect();
+        assert_eq!(
+            shapes,
+            [
+                ([10.0, 17.0], [10.0, 1.0], 0x00ff_ffff),
+                ([10.0, 11.0], [10.0, 1.0], 0x00ff_ffff),
+            ]
+        );
+        assert!(out.iter().all(|q| q.textured == 0));
+        let faint = Cell {
+            foreground: 0x00ff_ffff | DIM,
+            ..cell('x', PAPER)
+        };
+        let glyph = quads(&[faint], 1)[0].colour;
+        assert!(
+            glyph < 0x00ff_ffff && glyph & 0xff00_0000 == 0,
+            "{glyph:#x}"
+        );
     }
 
     #[test]

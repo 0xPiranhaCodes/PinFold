@@ -25,8 +25,8 @@ use mio::unix::{SourceFd, pipe};
 use mio::{Interest, Token};
 use pinfold_proto::Frame;
 use pinfold_proto::link::{
-    self, Approval, ApprovalAction, ApprovalAnswer, Decoder, Notice, Refusal, Request, VERSION,
-    encode_frame, encode_layout,
+    self, Approval, ApprovalAction, ApprovalAnswer, Decoder, LINE_STYLES, LINES, Notice, Refusal,
+    Request, VERSION, encode_frame, encode_layout,
 };
 use pinfold_sys::socket;
 
@@ -1075,6 +1075,12 @@ impl Session {
                 return Ok(());
             };
             engine.frame(&mut self.spare);
+            if self.version < LINES {
+                // A window of 28 refuses a cell with lines, so it gets the text without them.
+                for cell in &mut self.spare.cells {
+                    cell.foreground &= !LINE_STYLES;
+                }
+            }
             let previous = state.synced.then_some(&state.sent);
             let (top, held) = (engine.position(0, 0).row, engine.view_rows());
             let number = pane as u32;
@@ -1951,6 +1957,29 @@ mod tests {
         reactor.write(pane, b"more\n");
         serve(&mut reactor, &mut peer, |r, _| on_screen(r, pane, "reset"));
         assert!(reactor.is_window_ready(), "the link ended");
+    }
+
+    /// #559: a window of 29 gets a cell's lines, and one of 28, which would refuse them, the
+    /// text without them.
+    #[test]
+    fn lines_reach_only_a_window_that_reads_them() {
+        use pinfold_proto::{BLINK, DIM, SINGLE_UNDERLINE, STRIKE};
+        let lines = SINGLE_UNDERLINE | STRIKE | DIM | BLINK;
+        for (version, kept) in [(VERSION, lines), (OLDEST, 0)] {
+            let mut reactor = Reactor::new().unwrap();
+            let lined = r"printf '\033[4;9;2;5mlined'; sleep 30";
+            let pane = reactor.open_tab(shell(lined), 24, 80).unwrap();
+            let mut peer = Peer::older(&mut reactor, version);
+            peer.fit(&reactor, pane);
+            let first =
+                |p: &Peer| (p.frames.get(&(pane as u32))).and_then(|f| f.cells.first().copied());
+            serve(&mut reactor, &mut peer, |_, p| {
+                first(p).is_some_and(|cell| cell.character == 'l')
+            });
+            assert!(reactor.is_window_ready(), "the link ended at {version}");
+            let foreground = first(&peer).map(|cell| cell.foreground & LINE_STYLES);
+            assert_eq!(foreground, Some(kept), "{version}");
+        }
     }
 
     /// ADR-0051: a window of 16 hears the state of every inbox pane, with its times, and one

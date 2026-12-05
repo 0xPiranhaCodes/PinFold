@@ -501,7 +501,8 @@ A tab closes with its last pane, and the session ends with its last tab.
 
 Prefix `!`, or Agents in the command palette, lists every agent pane of every tab in one box:
 a pane started from an [agent profile](#agent-profiles), or one whose agent has reported a
-state with `pinfold ctl status`. A plain shell is never listed. Rows go ◆ needs you, ✕ error,
+state with `pinfold ctl status`, which `pinfold setup claude` or `pinfold setup codex` wires
+into the agent's hooks ([agent hooks](hooks/README.md)). A plain shell is never listed. Rows go ◆ needs you, ✕ error,
 ● running, ✓ done, ○ idle, and the longest in its state first within each. Each row is the
 state's glyph and word in its colour, the tab and pane numbers as `2·1`, the tab's label, the
 agent's last message, and how long it has been in that state: `<1m`, then minutes such as

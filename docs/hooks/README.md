@@ -10,25 +10,44 @@ hook ([ADR-0046](../adr/0046-agent-panes-read-needs-you-from-output.md)). PinFol
 terminal titles, so Claude Code needs the hook in any pane. A reported state outranks what the
 pane's output says until the agent reports another.
 
+## Set up with one command
+
+```sh
+pinfold setup claude   # ~/.claude/settings.json, or $CLAUDE_CONFIG_DIR/settings.json
+pinfold setup codex    # ~/.codex/config.toml, or $CODEX_HOME/config.toml
+```
+
+Each shows the change and asks first (`--yes` skips the question), keeps the old file beside
+it as `<file>.pinfold-backup-<seconds>` and replaces it atomically; a symlinked file's target
+is what changes. Running it again adds nothing: an event that already runs a `pinfold ctl
+status` hook is left as it is. PinFold's entries go after your own, which stay in their order.
+The JSON is rewritten with two-space indents and its keys sorted, which Claude Code does not
+mind; the diff shows that too. A file that does not parse is refused and left alone. Codex runs one `notify`
+program, so if yours is not PinFold's, `pinfold setup codex` says what to add to it and exits
+1 without writing.
+
+Each command ends in `>/dev/null 2>&1 || true`, so outside PinFold, or without `pinfold` on
+`PATH`, the hook stays quiet and never fails the agent's turn.
+
 ## Claude Code
 
-Merge [`claude-code.json`](claude-code.json) into `~/.claude/settings.json`, or a project's
+Or by hand: merge [`claude-code.json`](claude-code.json) into `~/.claude/settings.json`, or a project's
 `.claude/settings.json`:
 
 ```json
 {
   "hooks": {
     "Notification": [
-      { "hooks": [{ "type": "command", "command": "pinfold ctl status needs-you" }] }
+      { "hooks": [{ "type": "command", "command": "pinfold ctl status needs-you >/dev/null 2>&1 || true" }] }
     ],
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "pinfold ctl status running" }] }
+      { "hooks": [{ "type": "command", "command": "pinfold ctl status running >/dev/null 2>&1 || true" }] }
     ],
     "PostToolUse": [
-      { "matcher": "*", "hooks": [{ "type": "command", "command": "pinfold ctl status running" }] }
+      { "matcher": "*", "hooks": [{ "type": "command", "command": "pinfold ctl status running >/dev/null 2>&1 || true" }] }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "pinfold ctl status done" }] }
+      { "hooks": [{ "type": "command", "command": "pinfold ctl status done >/dev/null 2>&1 || true" }] }
     ]
   }
 }
@@ -40,10 +59,10 @@ and the end of a turn makes it done.
 
 ## Codex
 
-Add [`codex.toml`](codex.toml)'s line to `~/.codex/config.toml`:
+Or by hand: add [`codex.toml`](codex.toml)'s line to `~/.codex/config.toml`:
 
 ```toml
-notify = ["sh", "-c", "pinfold ctl status done", "pinfold-notify"]
+notify = ["sh", "-c", "pinfold ctl status done >/dev/null 2>&1 || true", "pinfold-notify"]
 ```
 
 Codex runs `notify` when a turn completes, with a JSON argument appended. Under `sh -c` that

@@ -9,12 +9,36 @@ Entries are generated from Conventional Commits with git-cliff
 
 ## [Unreleased]
 
+### Added
+
+- `pinfold setup claude` and `pinfold setup codex` add PinFold's ◆ needs-you hooks to Claude
+  Code's settings.json or Codex's config.toml: they show the diff, ask, keep a backup, write
+  atomically and never replace a Codex `notify` you already have (#580). The documented hook
+  commands now end in `>/dev/null 2>&1 || true`, so they stay quiet without `pinfold` on `PATH`.
+
 ### Changed
 
 - The roadmap marks 1.0.1 shipped; 1.0.1 replaced 1.0.0 as the only release.
 - The About panel is short: one line on what PinFold does, three links, the licenses and the
   copyright, with no scrolling getting-started text (Help > PinFold Help opens the docs). The
   copyright line no longer repeats the version.
+- MAINTAINERS.md, the code of conduct and the design-doc bylines name the maintainer by GitHub
+  handle, 0xPiranhaCodes.
+
+### Security
+
+- cargo-vet Tier 1 of [#302](https://github.com/Rabbit-Creators/PinFold/issues/302): `home` 0.5.12, `bitflags` 2.13.2, `polling` 3.11.0, `yazi` 0.2.1 and `dispatch` 0.2.0 get AI-assisted local audits (marked not yet spot-checked by a person), so exemptions go from 153 to 148; `font-types` was already covered by mozilla's import. `parking_lot` and `parking_lot_core` stay exempt because every import's trust in their publisher has expired, and the generated `objc2-*` bindings, `winit`, `swash`, `zeno`, `softbuffer`, `dispatch2` and `block2` stay exempt with notes. The `vet` job's notes check now also fails a new or changed `[policy.*]` table without notes and a new `[[audits.*]]` entry whose notes do not say what was read. No new crates.
+
+### Added
+
+- Underline (SGR 4, with 4:2 double and 4:3 curly; dotted and dashed draw as single),
+  strike-through (SGR 9), faint (SGR 2) and blink (SGR 5 and 6) reach the window and are drawn,
+  by both the CPU and Metal renderers, as lines in the one font's own positions (#559). Blink is
+  carried and drawn steady. Cells stay 12 bytes: the styles use the spare top bits of the text
+  colour. Link version 29; a window of 28 gets the text without them. The vendored
+  `alacritty_terminal` gains `Flags::BLINK`, which stock drops. The VT conformance matrix passes
+  145 of 160 cases, from 130 of 144; SGR 21, which `vte` reads as bold off rather than a double
+  underline, is a known gap (#583).
 
 ## [1.0.1] - 2026-12-04
 
