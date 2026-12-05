@@ -132,9 +132,9 @@ The steps from [#171](https://github.com/Rabbit-Creators/PinFold/pull/171). In a
 
 ## 10. About panel
 
-PinFold > About PinFold. Expected: the icon, the name, `PinFold 1.0.1` above the
-copyright, the getting started text with coloured state glyphs, three working links, and the
-licenses. Check it in light and dark mode.
+PinFold > About PinFold. Expected: the icon, the name, `Version 1.0.1 (1.0.199)`, one line
+saying what PinFold does, three working links, the licenses and the copyright, with no scroll
+bar. Check it in light and dark mode.
 
 ## 11. Themes
 

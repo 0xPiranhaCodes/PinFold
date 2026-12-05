@@ -12,6 +12,9 @@ Entries are generated from Conventional Commits with git-cliff
 ### Changed
 
 - The roadmap marks 1.0.1 shipped; 1.0.1 replaced 1.0.0 as the only release.
+- The About panel is short: one line on what PinFold does, three links, the licenses and the
+  copyright, with no scrolling getting-started text (Help > PinFold Help opens the docs). The
+  copyright line no longer repeats the version.
 
 ## [1.0.1] - 2026-12-04
 

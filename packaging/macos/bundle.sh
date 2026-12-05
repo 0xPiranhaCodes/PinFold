@@ -36,7 +36,7 @@ cp packaging/macos/AppIcon.icns packaging/macos/Credits.rtf crates/pinfold-rende
 mkdir "$app/Contents/Resources/theme-licenses"
 cp crates/pinfold-config/themes/LICENSE-*.txt "$app/Contents/Resources/theme-licenses/"
 # The standard About panel shows Credits.rtf and the copyright only if both are there and parse.
-textutil -convert txt -stdout "$app/Contents/Resources/Credits.rtf" | grep -q 'pinfold agent'
+textutil -convert txt -stdout "$app/Contents/Resources/Credits.rtf" | grep -q 'Run coding agents side by side'
 plutil -extract NSHumanReadableCopyright raw "$app/Contents/Info.plist" > /dev/null
 # The hardened runtime is what refuses a task port: PT_DENY_ATTACH does not (ADR-0020).
 # Notarization also needs it on every executable. An ad-hoc signature cannot be timestamped.
