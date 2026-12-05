@@ -7,6 +7,12 @@ criteria = "safe-to-deploy"
 delta = "0.7.6 -> 0.7.8"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Adds spare_capacity_mut (a safe slice of the MaybeUninit tail), fixes a ZST double drop in extend with mem::forget, a 16-bit length type, and lifetime elisions. No new unsafe beyond the existing set_len contract."
 
+[[audits.bitflags]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "2.11.1 -> 2.13.2"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read the src/ diff of lib.rs, public.rs, iter.rs and traits.rs; skimmed the new tests. Adds the #[bitflags(flag_name = ...)] rename attribute (new token-muncher macros that emit a const &'static str per flag), Flags::all_named, the IterEqualNames iterator, and lint allows on generated code. The crate keeps forbid(unsafe_code) outside tests; its only unsafe, the bytemuck Pod/Zeroable impls in external.rs, is unchanged. No build script, proc macro, file, process, network or environment access, and no new dependencies."
+
 [[audits.block-buffer]]
 who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
@@ -49,6 +55,18 @@ criteria = "safe-to-deploy"
 version = "0.11.3"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Trait crate with forbid(unsafe_code) and no build script. The include_bytes! calls are in the dev feature's test macros only. No I/O, FFI or process access."
 
+[[audits.dispatch]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.2.0"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read all of lib.rs, ffi.rs, queue.rs, group.rs, sem.rs and once.rs. The extern block links libSystem on macOS and declares the libdispatch C API with matching pointer and integer types. Closures cross as a boxed context plus an extern fn transmuted to take *mut c_void (pointer-sized, same ABI); async work requires 'static + Send, sync and apply work borrows the stack while dispatch blocks; for_each hands each index a distinct &mut T, and map uses ptr::read/write per index with set_len(0) on the source first, so a panic (which aborts at the extern fn boundary) leaks rather than double-drops. Queue, Group and Semaphore balance dispatch_retain/release in Clone/Drop. Findings: Once::call_once reads the dispatch_once_t predicate non-atomically before calling dispatch_once_f, a data race under Rust's memory model (Pinfold's tree does not use Once; objc2-foundation 0.2.2 only calls Queue::main().exec_sync), and Queue::label unwraps UTF-8. No build script, file, network or process access."
+
+[[audits.home]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.5.11 -> 0.5.12"
+notes = 'AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read the whole diff. Edition 2024, windows-sys 0.59 to 0.61, extern "C" to unsafe extern "C" for wcslen and unsafe {} around env::set_var/remove_var in Windows-only code and its test, the Unix cfg narrowed from any(unix, redox) to unix, and doc typos. On macOS and Linux home_dir still calls std::env::home_dir. No new unsafe on Unix, no build script, I/O or new dependencies.'
+
 [[audits.hybrid-array]]
 who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
@@ -90,6 +108,12 @@ who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.2.17 -> 0.2.19"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. 0.2.17 was yanked; 0.2.19 tightens macro parsing so pin_project! rejects PinnedDrop with project_replace, a handwritten Drop beside a cfg-disabled PinnedDrop, PinnedDrop for another type, and unknown traits in #[project(!Unpin)]. The new code is compile-time checks: an unsafe marker trait GeneratedDrop implemented only by the generated destructor and for (), and DetectDrop/verify_drop that resolve by trait selection on PhantomData. The one runtime unsafe, Pin::new_unchecked(self) inside drop, is unchanged from 0.2.17. No build script, I/O or FFI; dev-dependency rustversion swapped for build-context."
+
+[[audits.polling]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "3.11.0"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read every unsafe block in the backends that build for macOS and Linux: lib.rs, epoll.rs, kqueue.rs and os/kqueue.rs. Poller::add is an unsafe fn whose contract (the fd stays valid until deleted) covers the BorrowedFd::borrow_raw calls; the kevent and epoll_wait calls go through rustix with event buffers filled by rustix's spare_capacity, and the changelists hold only registered fds, signals, pids, timers and EVFILT_USER idents. mem::zeroed and the TS_ZERO transmute build all-zero itimerspec/timespec values, and the Send impls cover Vecs of plain kernel event structs. os::kqueue::Signal panics through expect on an invalid signal number, a caller bug. Did not read src/iocp (Windows), port.rs (illumos/Solaris) or poll.rs (other Unixes), which do not build for Pinfold. No build script or extern blocks; system calls go through rustix."
 
 [[audits.sha1]]
 who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
@@ -174,6 +198,12 @@ who = "Satheesh Kumar <22219814+0xPiranhaCodes@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.9.3"
 notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. Read lib.rs and run.rs in full. Two unsafe blocks: pipe2 with a checked return wrapped in OwnedFd, and poll on a stack array with its own length. Clipboard data from another X client is untrusted: an INCR reply's size is passed to Vec::reserve and the INCR transfer has no length cap, so a hostile owner can make the window process allocate without bound or abort within the caller's timeout. run.rs computes value.len() - state.pos, which can underflow if the stored value shrinks mid-transfer. Both are reachable only in the window process, never the core. No build script or file access."
+
+[[audits.yazi]]
+who = "0xPiranhaCodes <22219814+0xPiranhaCodes@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.2.1"
+notes = "AI-assisted review (Claude Code) for the maintainer; not yet spot-checked by a person. No unsafe anywhere in the crate, no build script, no FFI, and no file, network, process or environment access (std::fs appears only in doc examples). Read decode.rs's block loop, decode_trees, build_tree, the bit reader and the Vec, slice and writer sinks: tree lengths are range-checked (ltlen <= 286, dtlen <= 30, repeat runs through get_mut), build_tree rejects over-subscribed code spaces, and apply_match rejects distances past the output. Bits::pop and skip subtract without a check on the non-final-block fast path, which wraps in release and panics with overflow checks; either way it is safe code in the window process. The Vec sink has no output cap, so a hostile font can make swash allocate about 1,000 times its compressed PNG size. encode.rs was checked for unsafe and I/O only; swash uses only the decoder."
 
 [[trusted.aho-corasick]]
 criteria = "safe-to-deploy"

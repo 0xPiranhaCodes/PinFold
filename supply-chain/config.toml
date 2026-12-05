@@ -56,11 +56,6 @@ version = "1.5.1"
 criteria = "safe-to-run"
 notes = "Added by Satheesh Kumar in #41, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 5 of #302: used only by tests, benches or xtask (safe-to-run), so it never ships. Awaiting maintainer review."
 
-[[exemptions.bitflags]]
-version = "2.13.2"
-criteria = "safe-to-deploy"
-notes = "Added by Satheesh Kumar in #30, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 1 of #302: vendored alacritty_terminal and most of the window tree use it. No import covers 2.13.2 and no import trusts its publisher; the 733-line diff from mozilla's 2.11.1 audit is queued in docs/security/vet-review-queue.md."
-
 [[exemptions.block2]]
 version = "0.5.1"
 criteria = "safe-to-deploy"
@@ -140,11 +135,6 @@ notes = "Added by Satheesh Kumar in #36, which brought it into the tree; #303 ke
 version = "1.2.0"
 criteria = "safe-to-deploy"
 notes = "Added by Satheesh Kumar in #30, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 3 of #302: a transitive dependency of the macOS and Linux build. Awaiting maintainer review."
-
-[[exemptions.dispatch]]
-version = "0.2.0"
-criteria = "safe-to-deploy"
-notes = "Kept by Satheesh Kumar because its 53 unsafe tokens over libdispatch FFI were not read in this pass. Review in #302."
 
 [[exemptions.dispatch2]]
 version = "0.3.1"
@@ -230,11 +220,6 @@ notes = "Added by Satheesh Kumar in #36, which brought it into the tree; #303 ke
 version = "0.5.3"
 criteria = "safe-to-deploy"
 notes = "Added by Satheesh Kumar in #30, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 4 of #302: not in the aarch64-apple-darwin or x86_64-unknown-linux-gnu tree, so only platforms Pinfold does not ship build it. Stays until the window's targets narrow or an import covers it."
-
-[[exemptions.home]]
-version = "0.5.12"
-criteria = "safe-to-deploy"
-notes = "Added by Satheesh Kumar in #30, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 1 of #302: vendored alacritty_terminal uses it. No import covers 0.5.12 and no import trusts its publisher; the 37-line diff from the imported 0.5.11 audit is queued in docs/security/vet-review-queue.md."
 
 [[exemptions.indexmap]]
 version = "2.14.2"
@@ -429,12 +414,12 @@ notes = "Added by Satheesh Kumar in #36, which brought it into the tree; #303 ke
 [[exemptions.parking_lot]]
 version = "0.12.5"
 criteria = "safe-to-deploy"
-notes = "Added by Satheesh Kumar in #30, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 1 of #302: vendored alacritty_terminal locks the core's terminal with it. Imports trusted its publisher (Amanieu) until 2026-04-29 at the latest; re-trusting needs a maintainer policy change. Queued in docs/security/vet-review-queue.md."
+notes = "Added by Satheesh Kumar in #30, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 1 of #302: vendored alacritty_terminal locks the core's terminal with it. mozilla's trust in its publisher (Amanieu) ended 2026-04-29 and bytecode-alliance's 2024-07-06; on 2026-12-05 the maintainer chose not to trust an expired publisher, so it needs a full audit. Queued in docs/security/vet-review-queue.md."
 
 [[exemptions.parking_lot_core]]
 version = "0.9.12"
 criteria = "safe-to-deploy"
-notes = "Added by Satheesh Kumar in #30, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 1 of #302: parking_lot's thread parker (futex on Linux, pthread on macOS). Imports trusted its publisher (Amanieu) until 2024-07-06 at the latest; re-trusting needs a maintainer policy change. Queued in docs/security/vet-review-queue.md."
+notes = "Added by Satheesh Kumar in #30, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 1 of #302: parking_lot's thread parker (futex on Linux, pthread on macOS). Imports' trust in its publisher (Amanieu) ended 2024-05-05 (mozilla) and 2024-07-06 (bytecode-alliance); on 2026-12-05 the maintainer chose not to trust an expired publisher, so it needs a full audit. Queued in docs/security/vet-review-queue.md."
 
 [[exemptions.pin-project]]
 version = "1.1.13"
@@ -465,11 +450,6 @@ notes = "Added by Satheesh Kumar in #36, which brought it into the tree; #303 ke
 version = "0.18.1"
 criteria = "safe-to-run"
 notes = "Added by Satheesh Kumar in #274, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 5 of #302: used only by tests, benches or xtask (safe-to-run), so it never ships. Awaiting maintainer review."
-
-[[exemptions.polling]]
-version = "3.11.0"
-criteria = "safe-to-deploy"
-notes = "Added by Satheesh Kumar in #30, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 1 of #302: vendored alacritty_terminal's event loop (epoll on Linux, kqueue on macOS, through rustix). No import covers it or trusts its publisher. Queued in docs/security/vet-review-queue.md."
 
 [[exemptions.proc-macro-crate]]
 version = "3.5.0"
@@ -770,11 +750,6 @@ notes = "Added by Satheesh Kumar in #36, which brought it into the tree; #303 ke
 version = "0.2.1"
 criteria = "safe-to-deploy"
 notes = "Added by Satheesh Kumar in #36, which brought it into the tree; #303 kept it because no import or trusted publisher covers this version. Tier 3 of #302: a transitive dependency of the Linux build. Awaiting maintainer review."
-
-[[exemptions.yazi]]
-version = "0.2.1"
-criteria = "safe-to-deploy"
-notes = "Kept by Satheesh Kumar because it has no unsafe, but swash uses it to inflate PNG glyph bitmaps from font files and its Vec sink has no output cap; allocation limits were not checked. Review in #302."
 
 [[exemptions.zeno]]
 version = "0.3.3"

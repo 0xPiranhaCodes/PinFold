@@ -62,6 +62,23 @@ class CheckVetNotes(unittest.TestCase):
         base = trusted("serde", 3618, "old notes")
         self.assertEqual(check_vet_notes.check({AUDITS: base}, {AUDITS: base.replace("2027", "2028")}), [])
 
+    def test_lowering_a_policy_needs_notes(self):
+        base = '\n[policy.xtask]\ncriteria = "safe-to-run"\n'
+        self.assertEqual(check_vet_notes.check({CONFIG: base}, {CONFIG: base}), [])
+        errors = check_vet_notes.check({CONFIG: base}, {CONFIG: '\n[policy.pinfold-core]\ncriteria = "safe-to-run"\n'})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("[policy.pinfold-core] has no notes", errors[0])
+        noted = '\n[policy.xtask]\ncriteria = "safe-to-run"\naudit-as-crates-io = false\nnotes = "%s"\n' % GOOD
+        self.assertEqual(check_vet_notes.check({CONFIG: base}, {CONFIG: noted}), [])
+
+    def test_new_audit_needs_notes(self):
+        audit = '\n[[audits.home]]\nwho = "A <a@b>"\ncriteria = "safe-to-deploy"\ndelta = "0.5.11 -> 0.5.12"\n'
+        errors = check_vet_notes.check({}, {AUDITS: audit + 'notes = "Looks fine."\n'})
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn("[[audits.home]] 0.5.11 -> 0.5.12", errors[0])
+        read = 'notes = "Read the whole diff: a cfg change and doc typos, no unsafe."\n'
+        self.assertEqual(check_vet_notes.check({}, {AUDITS: audit + read}), [])
+
 
 if __name__ == "__main__":
     unittest.main()
