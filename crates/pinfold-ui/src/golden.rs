@@ -8,8 +8,8 @@ use std::io::{BufReader, BufWriter};
 use std::path::{Path, PathBuf};
 
 use pinfold_proto::{
-    BLINK, BOLD, CURLY_UNDERLINE, Cell, DEFAULT_BACKGROUND, DIM, DOUBLE_UNDERLINE, Frame, ITALIC,
-    SINGLE_UNDERLINE, STRIKE,
+    BLINK, BOLD, CURLY_UNDERLINE, Cell, CursorShape, DEFAULT_BACKGROUND, DIM, DOUBLE_UNDERLINE,
+    Frame, ITALIC, SINGLE_UNDERLINE, STRIKE,
 };
 use pinfold_render::cpu::cells_with_cursor;
 use pinfold_render::font::{Font, Fonts};
@@ -250,6 +250,35 @@ fn golden_styles_and_colours() {
 #[test]
 fn golden_lines() {
     check("lines", draw(&lines(), false));
+}
+
+/// #558: an underline and a bar cursor, on a narrow and a wide character.
+#[test]
+fn golden_cursor_shapes() {
+    for (name, shape) in [
+        ("cursor-underline", CursorShape::Underline),
+        ("cursor-bar", CursorShape::Bar),
+    ] {
+        let mut frame = pane(' ', 2, 12);
+        line(&mut frame, (0, 0), "$ ls -la", (TEXT, DEFAULT_BACKGROUND));
+        line(&mut frame, (1, 0), "日本", (TEXT, DEFAULT_BACKGROUND));
+        let narrow = Frame {
+            cursor: Some((0, 2)),
+            cursor_shape: shape,
+            ..frame.clone()
+        };
+        let wide = Frame {
+            cursor: Some((1, 2)),
+            cursor_shape: shape,
+            ..frame
+        };
+        let (mut pixels, width) = draw(&narrow, false);
+        let (below, _) = draw(&wide, false);
+        // The wide cursor's row from the second frame, so one image shows both.
+        let half = pixels.len() / 2;
+        pixels[half..].copy_from_slice(&below[half..]);
+        check(name, (pixels, width));
+    }
 }
 
 #[test]

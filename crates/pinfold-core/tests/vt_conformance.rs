@@ -97,6 +97,17 @@ fn cursor(engine: &mut AlacrittyEngine) -> String {
         .map_or("hidden".into(), |(row, column)| format!("{row},{column}"))
 }
 
+/// The cursor's shape, and whether it blinks.
+fn shape(engine: &mut AlacrittyEngine) -> String {
+    let frame = frame(engine);
+    let blink = if frame.cursor_blinking {
+        "blinking"
+    } else {
+        "steady"
+    };
+    format!("{:?} {blink}", frame.cursor_shape).to_lowercase()
+}
+
 fn screen_cursor(engine: &mut AlacrittyEngine) -> String {
     format!("{} @{}", screen(engine), cursor(engine))
 }
@@ -297,6 +308,16 @@ const CASES: &[Case] = &cases! {
     "Cursor" "DECSC and DECRC" b"\x1b[2;3H\x1b7\x1b[H\x1b8" => cursor, "1,2", "ghostty esc/decrc";
     "Cursor" "the last column leaves a wrap pending" b"0123456789" => cursor, "0,9", "vttest 1";
     "Cursor" "CR clears a pending wrap" b"0123456789\rX" => screen_cursor, "X123456789||| @0,1", "vttest 1";
+    "Cursor" "a fresh cursor is the default, a steady block" b"" => shape, "block steady", "ghostty csi/decscusr";
+    "Cursor" "DECSCUSR 1 is a blinking block" b"\x1b[1 q" => shape, "block blinking", "vt510 DECSCUSR";
+    "Cursor" "DECSCUSR 2 is a steady block" b"\x1b[5 q\x1b[2 q" => shape, "block steady", "vt510 DECSCUSR";
+    "Cursor" "DECSCUSR 3 is a blinking underline" b"\x1b[3 q" => shape, "underline blinking", "vt510 DECSCUSR";
+    "Cursor" "DECSCUSR 4 is a steady underline" b"\x1b[4 q" => shape, "underline steady", "vt510 DECSCUSR";
+    "Cursor" "DECSCUSR 5 is a blinking bar" b"\x1b[5 q" => shape, "bar blinking", "xterm DECSCUSR";
+    "Cursor" "DECSCUSR 6 is a steady bar" b"\x1b[6 q" => shape, "bar steady", "xterm DECSCUSR";
+    "Cursor" "DECSCUSR 0 restores the default" b"\x1b[5 q\x1b[0 q" => shape, "block steady", "ghostty csi/decscusr";
+    "Cursor" "DECSCUSR with no Ps is 0" b"\x1b[3 q\x1b[ q" => shape, "block steady", "ghostty csi/decscusr";
+    "Cursor" "DECSCUSR 7 is ignored" b"\x1b[3 q\x1b[7 q" => shape, "underline blinking", "ghostty csi/decscusr";
     "Erase" "ED 0 erases to the end of the screen" b"abc\r\ndef\x1b[1;2H\x1b[J" => screen, "a|||", "ghostty csi/ed";
     "Erase" "ED 1 erases to the cursor" b"abc\r\ndef\x1b[2;2H\x1b[1J" => screen, "|  f||", "ghostty csi/ed";
     "Erase" "ED 2 erases the screen, not moving the cursor" b"abc\x1b[2J" => screen_cursor, "||| @0,3", "ghostty csi/ed";
@@ -322,6 +343,7 @@ const CASES: &[Case] = &cases! {
     "Margins" "DECRQM says mode 69 is not recognised" b"\x1b[?69$p" => replies, "ESC[?69;0$y", "xterm DECRQM";
     "Margins" "DECSLRM keeps text inside the margins" b"\x1b[?69h\x1b[2;5s\x1b[1;2Habcdef" => screen, " abcd| ef||", "ghostty csi/decslrm", gap 535;
     "Margins" "DECSLRM moves the cursor home" b"\x1b[3;3H\x1b[?69h\x1b[2;5s" => cursor, "0,0", "ghostty csi/decslrm", gap 535;
+    "Resets" "RIS restores the default cursor shape" b"\x1b[6 q\x1bc" => shape, "block steady", "ghostty esc/ris";
     "Resets" "RIS clears the screen and shows the cursor home" b"abc\x1b[?25l\x1bc" => screen_cursor, "||| @0,0", "ghostty esc/ris";
     "Resets" "RIS resets SGR" b"\x1b[1;31m\x1bcX" => cell, "default-fg on default-bg", "ghostty esc/ris";
     "Resets" "RIS resets the scroll region" b"\x1b[1;2r\x1bc\x1b[2;1H\nX" => screen, "||X|", "ghostty esc/ris";

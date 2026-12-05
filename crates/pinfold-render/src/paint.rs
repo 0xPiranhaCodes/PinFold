@@ -3,8 +3,8 @@
 use std::sync::LazyLock;
 
 use pinfold_proto::{
-    BAR, CURLY_UNDERLINE, Cell, DEFAULT_BACKGROUND, DIM, DOUBLE_UNDERLINE, LEFT_CAP, RIGHT_CAP,
-    SINGLE_UNDERLINE, STRIKE, TALL, UNDERLINE,
+    BAR, CURLY_UNDERLINE, CURSOR_BAR, CURSOR_UNDERLINE, Cell, DEFAULT_BACKGROUND, DIM,
+    DOUBLE_UNDERLINE, LEFT_CAP, RIGHT_CAP, SINGLE_UNDERLINE, STRIKE, TALL, UNDERLINE,
 };
 
 use crate::font::{Font, Fonts};
@@ -144,6 +144,25 @@ pub(crate) fn lines(foreground: u32, metrics: Metrics) -> impl Iterator<Item = [
     under.into_iter().flatten().chain(struck)
 }
 
+/// The line an underline or bar cursor draws on its cell, as [`lines`] gives them, if the cell
+/// is marked with one.
+pub(crate) fn cursor_line(cell: &Cell, metrics: Metrics) -> Option<[usize; 4]> {
+    let Metrics {
+        cell_width: width,
+        cell_height: height,
+        stroke,
+        ..
+    } = metrics;
+    let thick = stroke.max(width / 8).min(height);
+    if cell.background & CURSOR_BAR != 0 {
+        Some([0, 0, thick, height])
+    } else if cell.background & CURSOR_UNDERLINE != 0 {
+        Some([0, height - thick, width, thick])
+    } else {
+        None
+    }
+}
+
 /// Returns the colour of each cell of the row of tabs and above it, and the colour below it: its
 /// own background, except that a tab's number sits in a smaller pill inside the tab, which goes
 /// on around it, and a [`BAR`] cell takes the pill's colour with its own as a bar below.
@@ -171,6 +190,8 @@ pub struct Painter {
     cache: GlyphCache,
     /// The theme's background, which the row of tabs sits on.
     pub(crate) background: u32,
+    /// The theme's cursor colour, or none for the text's.
+    pub(crate) cursor: Option<u32>,
 }
 
 impl Painter {
@@ -184,6 +205,7 @@ impl Painter {
         Self {
             cache: GlyphCache::new(fonts, clamp_size(size), limit),
             background: DEFAULT_BACKGROUND,
+            cursor: None,
         }
     }
 
@@ -295,6 +317,10 @@ impl Painter {
                 // A line stays in its row, so damaged rows can be redrawn alone.
                 let (y, end) = (top + y, (top + y + tall).min(bottom));
                 canvas.fill(left + x, y, left + x + width, end, ink(cell));
+            }
+            if let Some([x, y, width, tall]) = cursor_line(cell, metrics) {
+                let colour = self.cursor.unwrap_or_else(|| ink(cell));
+                canvas.fill(left + x, top + y, left + x + width, top + y + tall, colour);
             }
         }
     }

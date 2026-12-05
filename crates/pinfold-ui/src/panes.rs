@@ -25,6 +25,7 @@ pub fn clear(frame: &mut Frame, rows: u16, columns: u16, ground: u32) {
     frame.rows = rows;
     frame.columns = columns;
     frame.cursor = None;
+    (frame.cursor_shape, frame.cursor_blinking) = Default::default();
     frame.cells.clear();
     frame
         .cells
