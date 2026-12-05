@@ -23,11 +23,11 @@ use std::time::{Duration, Instant};
 
 use mio::unix::{SourceFd, pipe};
 use mio::{Interest, Token};
-use pinfold_proto::Frame;
 use pinfold_proto::link::{
-    self, Approval, ApprovalAction, ApprovalAnswer, Decoder, LINE_STYLES, LINES, Notice, Refusal,
-    Request, VERSION, encode_frame, encode_layout,
+    self, Approval, ApprovalAction, ApprovalAnswer, CURSOR_SHAPES, Decoder, LINE_STYLES, LINES,
+    Notice, Refusal, Request, VERSION, encode_frame, encode_layout,
 };
+use pinfold_proto::{CursorShape, Frame};
 use pinfold_sys::socket;
 
 use crate::branch;
@@ -1081,6 +1081,11 @@ impl Session {
                     cell.foreground &= !LINE_STYLES;
                 }
             }
+            if self.version < CURSOR_SHAPES {
+                // A window of 29 refuses a shape, so it gets the steady block it always drew.
+                self.spare.cursor_shape = CursorShape::Block;
+                self.spare.cursor_blinking = false;
+            }
             let previous = state.synced.then_some(&state.sent);
             let (top, held) = (engine.position(0, 0).row, engine.view_rows());
             let number = pane as u32;
@@ -1959,26 +1964,34 @@ mod tests {
         assert!(reactor.is_window_ready(), "the link ended");
     }
 
-    /// #559: a window of 29 gets a cell's lines, and one of 28, which would refuse them, the
-    /// text without them.
+    /// #559 and #558: a window gets a cell's lines from link 29, and the cursor's shape from
+    /// 30; one of 29, which would refuse a shape, gets the steady block it always drew.
     #[test]
-    fn lines_reach_only_a_window_that_reads_them() {
+    fn lines_and_cursor_shapes_reach_only_a_window_that_reads_them() {
         use pinfold_proto::{BLINK, DIM, SINGLE_UNDERLINE, STRIKE};
         let lines = SINGLE_UNDERLINE | STRIKE | DIM | BLINK;
-        for (version, kept) in [(VERSION, lines), (OLDEST, 0)] {
+        let bar = (CursorShape::Bar, true);
+        for (version, cursor) in [(VERSION, bar), (OLDEST, (CursorShape::Block, false))] {
             let mut reactor = Reactor::new().unwrap();
-            let lined = r"printf '\033[4;9;2;5mlined'; sleep 30";
+            let lined = r"printf '\033[4;9;2;5mlined\033[5 q'; sleep 30";
             let pane = reactor.open_tab(shell(lined), 24, 80).unwrap();
             let mut peer = Peer::older(&mut reactor, version);
             peer.fit(&reactor, pane);
-            let first =
-                |p: &Peer| (p.frames.get(&(pane as u32))).and_then(|f| f.cells.first().copied());
-            serve(&mut reactor, &mut peer, |_, p| {
-                first(p).is_some_and(|cell| cell.character == 'l')
+            let frame = |p: &Peer| p.frames.get(&(pane as u32)).cloned().unwrap_or_default();
+            serve(&mut reactor, &mut peer, |r, p| {
+                let shown = frame(p);
+                on_screen(r, pane, "lined")
+                    && shown.cells.get(4).map(|c| c.character) == Some('d')
+                    && (shown.cursor_shape, shown.cursor_blinking) == cursor
             });
             assert!(reactor.is_window_ready(), "the link ended at {version}");
-            let foreground = first(&peer).map(|cell| cell.foreground & LINE_STYLES);
-            assert_eq!(foreground, Some(kept), "{version}");
+            let frame = frame(&peer);
+            assert_eq!(frame.cells[0].foreground & LINE_STYLES, lines, "{version}");
+            assert_eq!(
+                (frame.cursor_shape, frame.cursor_blinking),
+                cursor,
+                "{version}"
+            );
         }
     }
 

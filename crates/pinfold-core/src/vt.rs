@@ -11,10 +11,10 @@ use alacritty_terminal::index::{Column, Line};
 use alacritty_terminal::term::cell::{Cell as GridCell, Flags, LineLength};
 use alacritty_terminal::term::color;
 use alacritty_terminal::term::{Config, Term, TermMode};
-use alacritty_terminal::vte::ansi::{Color, Processor, Rgb};
+use alacritty_terminal::vte::ansi::{Color, CursorShape, Processor, Rgb};
 use pinfold_proto::{
-    BLINK, BOLD, CURLY_UNDERLINE, Cell, DIM, DOUBLE_UNDERLINE, Frame, ITALIC, MouseEncoding,
-    MouseMode, Palette, SINGLE_UNDERLINE, STRIKE,
+    BLINK, BOLD, CURLY_UNDERLINE, Cell, CursorShape as FrameCursor, DIM, DOUBLE_UNDERLINE, Frame,
+    ITALIC, MouseEncoding, MouseMode, Palette, SINGLE_UNDERLINE, STRIKE,
 };
 
 use crate::marks::{AgentMarks, Marks, ShellMarks, ShellPhase, Toast, WorkingDirectory};
@@ -716,6 +716,16 @@ impl VtEngine for AlacrittyEngine {
             .ok()
             .zip(u16::try_from(point.column.0).ok());
         frame.cursor = position.filter(|_| visible);
+        let style = self.term.cursor_style();
+        frame.cursor_shape = match style.shape {
+            CursorShape::Underline => FrameCursor::Underline,
+            CursorShape::Beam => FrameCursor::Bar,
+            // DECSCUSR sets neither of the others: alacritty's window draws them.
+            CursorShape::Block | CursorShape::HollowBlock | CursorShape::Hidden => {
+                FrameCursor::Block
+            }
+        };
+        frame.cursor_blinking = style.blinking;
         let mode = self.term.mode();
         frame.app_cursor = mode.contains(TermMode::APP_CURSOR);
         frame.mouse = if mode.contains(TermMode::MOUSE_MOTION) {

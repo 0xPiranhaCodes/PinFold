@@ -11,7 +11,7 @@ use crate::cpu::{RenderError, Renderer, cells_with_cursor};
 use crate::font::{Font, Fonts};
 use crate::glyphs::{Metrics, clamp_size, rasterize};
 use crate::padding::Padding;
-use crate::paint::{bleeds, ink, is_cap, lines};
+use crate::paint::{bleeds, cursor_line, ink, is_cap, lines};
 
 /// The atlas is 1 MB of 8-bit coverage, the same cap as the CPU renderer's glyph cache.
 const ATLAS_SIZE: usize = 1000;
@@ -66,14 +66,17 @@ impl Shelves {
 // A glass cell goes to the GPU as it is.
 const _: () = assert!(pinfold_proto::GLASS == pinfold_sys::metal::GLASS);
 
-/// Turns cells into quads inside `padding`. `slot` finds each glyph, and `clear` is the
-/// frame's background, which needs no quad.
+/// Turns cells into quads inside `padding`. `slot` finds each glyph, `clear` is the frame's
+/// background, which needs no quad, and `cursor` the theme's cursor colour, or none for the
+/// text's.
+#[expect(clippy::too_many_arguments, reason = "each is one input of the frame")]
 fn instances(
     cells: &[Cell],
     columns: usize,
     metrics: Metrics,
     padding: Padding,
     clear: u32,
+    cursor: Option<u32>,
     mut slot: impl FnMut(char, u32) -> Option<Slot>,
     out: &mut Vec<Instance>,
 ) {
@@ -151,12 +154,14 @@ fn instances(
     }
     for (index, cell) in cells.iter().enumerate() {
         let (x, y) = position(index);
-        for [left, top, width, tall] in lines(cell.foreground, metrics) {
+        let cursor = cursor_line(cell, metrics).map(|line| (line, cursor.unwrap_or(ink(cell))));
+        let lines = lines(cell.foreground, metrics).map(|line| (line, ink(cell)));
+        for ([left, top, width, tall], colour) in lines.chain(cursor) {
             out.push(Instance {
                 position: [x + left as f32, y + top as f32],
                 size: [width as f32, tall as f32],
                 atlas: [0.0, 0.0],
-                colour: ink(cell),
+                colour,
                 textured: 0,
             });
         }
@@ -296,6 +301,7 @@ impl Renderer for MetalRenderer {
             metrics,
             self.padding,
             self.background,
+            self.cursor.map(|(colour, _)| colour),
             slot,
             &mut self.instances,
         );
@@ -344,7 +350,9 @@ mod tests {
     fn quads(cells: &[Cell], columns: usize) -> Vec<Instance> {
         let mut out = Vec::new();
         let padding = Padding::default();
-        instances(cells, columns, METRICS, padding, PAPER, slot, &mut out);
+        instances(
+            cells, columns, METRICS, padding, PAPER, None, slot, &mut out,
+        );
         out
     }
 
@@ -377,6 +385,25 @@ mod tests {
             glyph < 0x00ff_ffff && glyph & 0xff00_0000 == 0,
             "{glyph:#x}"
         );
+    }
+
+    /// #558: a bar cursor is a solid quad in the theme's cursor colour, an underline one in
+    /// the text's with none.
+    #[test]
+    fn a_line_cursor_is_a_quad() {
+        use pinfold_proto::{CURSOR_BAR, CURSOR_UNDERLINE};
+
+        let marked = |mark| cell(' ', PAPER | mark);
+        let mut out = Vec::new();
+        let cells = [marked(CURSOR_BAR)];
+        let padding = Padding::default();
+        instances(&cells, 1, METRICS, padding, PAPER, Some(7), slot, &mut out);
+        let last = out.last().map(|q| (q.position, q.size, q.colour));
+        assert_eq!(last, Some(([0.0, 0.0], [1.0, 20.0], 7)));
+        let last = quads(&[marked(CURSOR_UNDERLINE)], 1)
+            .last()
+            .map(|q| (q.size, q.colour));
+        assert_eq!(last, Some(([10.0, 1.0], 0x00ff_ffff)));
     }
 
     #[test]
@@ -435,7 +462,7 @@ mod tests {
             })
         };
         let mut out = Vec::new();
-        instances(&cells, 1, metrics, padding, PAPER, slot, &mut out);
+        instances(&cells, 1, metrics, padding, PAPER, None, slot, &mut out);
         let strips: Vec<_> = out.iter().filter(|quad| quad.size[1] == 4.0).collect();
         assert_eq!(strips.iter().filter(|quad| quad.textured == 0).count(), 2);
         let glyphs: Vec<_> = out.iter().filter(|quad| quad.textured == 1).collect();
@@ -455,7 +482,16 @@ mod tests {
         let (fill, blue) = (0x0012_3456, 0x007a_a7ff);
         let cells = [cell(' ', fill), cell(' ', blue | BAR)];
         let mut out = Vec::new();
-        instances(&cells, 2, METRICS, padding, PAPER, |_, _| None, &mut out);
+        instances(
+            &cells,
+            2,
+            METRICS,
+            padding,
+            PAPER,
+            None,
+            |_, _| None,
+            &mut out,
+        );
         let bar: Vec<_> = (out.iter().filter(|quad| quad.position[0] == 10.0))
             .map(|quad| (quad.position[1], quad.size[1], quad.colour))
             .collect();
@@ -482,7 +518,7 @@ mod tests {
             ..Padding::default()
         };
         let cells = [cell(' ', PAPER), cell('x', 0x00ff_0000)];
-        instances(&cells, 2, METRICS, padding, PAPER, slot, &mut out);
+        instances(&cells, 2, METRICS, padding, PAPER, None, slot, &mut out);
         assert_eq!(out[0].position, [24.0, 12.0]);
         assert_eq!(out[1].position, [25.0, 18.0]);
     }
@@ -546,6 +582,7 @@ mod tests {
             METRICS,
             padding,
             PAPER,
+            None,
             none,
             &mut out,
         );
@@ -566,7 +603,7 @@ mod tests {
         };
         let cells = [cell('x', PAPER), bold];
         let padding = Padding::default();
-        instances(&cells, 2, METRICS, padding, PAPER, record, &mut out);
+        instances(&cells, 2, METRICS, padding, PAPER, None, record, &mut out);
         assert_eq!(asked, [('x', 0), ('x', BOLD)]);
     }
 

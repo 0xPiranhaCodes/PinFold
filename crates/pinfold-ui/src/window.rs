@@ -1191,6 +1191,9 @@ impl App {
             if let Some(pane) = focused {
                 let (rect, top) = (pane.rect, pane.top);
                 self.composed.cursor = panes::cursor(rect, pane.frame.cursor);
+                // The program's shape (#558), until something else takes the cursor.
+                self.composed.cursor_shape = pane.frame.cursor_shape;
+                self.composed.cursor_blinking = pane.frame.cursor_blinking;
                 if self.ime_cursor != self.composed.cursor {
                     self.ime_cursor = self.composed.cursor;
                     if let Some((row, column)) = self.composed.cursor {
@@ -1217,8 +1220,11 @@ impl App {
                 ime::overlay(&mut self.composed, end, &self.preedit.0, self.preedit.1);
                 if let Some(vi) = &self.vi {
                     self.composed.cursor = panes::cursor(rect, vi.drawn(top, rect.rows));
+                    (self.composed.cursor_shape, self.composed.cursor_blinking) =
+                        Default::default();
                 }
             }
+            let program_cursor = self.composed.cursor;
             if let Some(menu) = &self.menu {
                 menu.draw(&mut self.composed, theme);
                 self.composed.cursor = None;
@@ -1278,6 +1284,10 @@ impl App {
                 flash::no_checkpoint(&mut self.composed, missing, theme);
             } else {
                 self.flash.banner(&mut self.composed, theme);
+            }
+            if self.composed.cursor != program_cursor {
+                // A palette's or search bar's field has a block, as Pinfold's own prompts do.
+                (self.composed.cursor_shape, self.composed.cursor_blinking) = Default::default();
             }
             let (time, minute_left) = top_bar::now();
             self.minute = Instant::now() + minute_left;

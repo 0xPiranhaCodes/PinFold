@@ -101,6 +101,7 @@ From 16, `OLDEST` is 15, so a version 14 core restarts the session.
 | 27 | `Notice::Summary`, `Request::Timeline` with `Notice::Timeline`, `Notice::TimelineEntry` and `Notice::TimelineLabel`, `Request::RevealStored` and `Refusal::Evicted`, and `checkpoint` on `Request::OpenTool` for `Tool::Rewind` ([ADR-0052](0052-session-replay-a-timeline-per-agent-run.md) §6, slice 4 amendment) | The window never sends the requests, so the timeline overlay flashes `timeline needs the core updated`, and a rewind opens since the launch checkpoint. The core sends no summary, page, entry or label to a window of 26 and keeps no mark or deadline for one. The inbox shows messages only. Every other key works. |
 | 28 | `summary` on `Notice::WasRunning`, the restored run's counters from the session snapshot ([ADR-0052](0052-session-replay-a-timeline-per-agent-run.md) §3, slice 6 amendment) | The core sends a window of 27 the strip as before, without the counters, so it says what was running and not what the run did. Every other key works. |
 | 29 | A cell's underline (single, double or curly), strike-through, faint and blink, in the spare top bits of its text colour ([#559]) | The core clears those bits in every frame it sends a window of 28, which refuses them, so text shows plain, as before. Cells stay 12 bytes. Every other key works. |
+| 30 | The cursor's shape (block, underline or bar) and whether it blinks, in the spare bits of a frame's flags byte ([#558]) | The core sends a window of 29 the steady block it always drew. Every other key works. |
 
 From 17, `OLDEST` is 16, so a version 15 core restarts the session. From 18, `OLDEST` is 17, so a
 version 16 core restarts the session. From 19, `OLDEST` is 18, so a version 17 core restarts the
@@ -132,4 +133,5 @@ here, and that update restarts the session.
 [#238]: https://github.com/Rabbit-Creators/PinFold/pull/238
 [#313]: https://github.com/Rabbit-Creators/PinFold/issues/313
 [#364]: https://github.com/Rabbit-Creators/PinFold/issues/364
+[#558]: https://github.com/Rabbit-Creators/PinFold/issues/558
 [#559]: https://github.com/Rabbit-Creators/PinFold/issues/559

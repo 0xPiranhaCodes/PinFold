@@ -37,11 +37,12 @@
 use std::ops::{Range, RangeInclusive};
 
 use crate::{
-    BLINK, BOLD, Cell, DIM, Frame, ITALIC, MouseEncoding, MouseMode, Palette, STRIKE, UNDERLINE,
+    BLINK, BOLD, Cell, CursorShape, DIM, Frame, ITALIC, MouseEncoding, MouseMode, Palette, STRIKE,
+    UNDERLINE,
 };
 
 /// The protocol's version. Any change to the format below raises it.
-pub const VERSION: u16 = 29;
+pub const VERSION: u16 = 30;
 
 /// The oldest version this side still speaks, one before [`VERSION`] (ADR-0043).
 pub const OLDEST: u16 = VERSION - 1;
@@ -122,6 +123,10 @@ pub const RESTORED_SUMMARY: u16 = 28;
 /// The first version whose cells carry [`UNDERLINE`], [`STRIKE`], [`DIM`] and [`BLINK`]. The
 /// core clears them for a window speaking an older one, which refuses them (#559).
 pub const LINES: u16 = 29;
+
+/// The first version whose frames carry [`Frame::cursor_shape`] and [`Frame::cursor_blinking`].
+/// The core sends a window speaking an older one a steady block, as before (#558).
+pub const CURSOR_SHAPES: u16 = 30;
 
 /// Those bits: [`Cell::foreground`]'s style from [`LINES`] on.
 pub const LINE_STYLES: u32 = UNDERLINE | STRIKE | DIM | BLINK;
@@ -399,6 +404,11 @@ const FLAG_CURSOR: u8 = 1 << 1;
 const FLAG_APP_CURSOR: u8 = 1 << 2;
 const FLAG_ALTERNATE_SCROLL: u8 = 1 << 3;
 const FLAGS: u8 = FLAG_FULL | FLAG_CURSOR | FLAG_APP_CURSOR | FLAG_ALTERNATE_SCROLL;
+const FLAG_UNDERLINE_CURSOR: u8 = 1 << 4;
+const FLAG_BAR_CURSOR: u8 = 1 << 5;
+const FLAG_BLINKING_CURSOR: u8 = 1 << 6;
+/// The flags from [`CURSOR_SHAPES`] on.
+const CURSOR_FLAGS: u8 = FLAG_UNDERLINE_CURSOR | FLAG_BAR_CURSOR | FLAG_BLINKING_CURSOR;
 
 /// The bits of [`Cell::foreground`] and [`Cell::background`] that hold a colour.
 const COLOUR: u32 = 0x00ff_ffff;
@@ -1294,6 +1304,8 @@ pub struct FrameUpdate<'a> {
     rows: u16,
     columns: u16,
     cursor: Option<(u16, u16)>,
+    cursor_shape: CursorShape,
+    cursor_blinking: bool,
     app_cursor: bool,
     mouse: MouseMode,
     mouse_encoding: MouseEncoding,
@@ -1360,6 +1372,8 @@ impl FrameUpdate<'_> {
         frame.rows = self.rows;
         frame.columns = self.columns;
         frame.cursor = self.cursor;
+        frame.cursor_shape = self.cursor_shape;
+        frame.cursor_blinking = self.cursor_blinking;
         frame.app_cursor = self.app_cursor;
         frame.mouse = self.mouse;
         frame.mouse_encoding = self.mouse_encoding;
@@ -1428,7 +1442,13 @@ impl FrameUpdate<'_> {
         let flags = (u8::from(self.full) * FLAG_FULL)
             | (u8::from(self.cursor.is_some()) * FLAG_CURSOR)
             | (u8::from(self.app_cursor) * FLAG_APP_CURSOR)
-            | (u8::from(self.alternate_scroll) * FLAG_ALTERNATE_SCROLL);
+            | (u8::from(self.alternate_scroll) * FLAG_ALTERNATE_SCROLL)
+            | match self.cursor_shape {
+                CursorShape::Block => 0,
+                CursorShape::Underline => FLAG_UNDERLINE_CURSOR,
+                CursorShape::Bar => FLAG_BAR_CURSOR,
+            }
+            | (u8::from(self.cursor_blinking) * FLAG_BLINKING_CURSOR);
         let (row, column) = self.cursor.unwrap_or_default();
         put!(out; self.pane, self.rows, self.columns);
         out.extend_from_slice(&[flags, self.mouse as u8, self.mouse_encoding as u8]);
@@ -2576,6 +2596,8 @@ pub fn encode_frame(
         rows: frame.rows,
         columns: frame.columns,
         cursor: frame.cursor,
+        cursor_shape: frame.cursor_shape,
+        cursor_blinking: frame.cursor_blinking,
         app_cursor: frame.app_cursor,
         mouse: frame.mouse,
         mouse_encoding: frame.mouse_encoding,
@@ -2948,7 +2970,13 @@ fn read_cell(bytes: &[u8; CELL], styles: u32) -> Result<Cell, Error> {
 fn read_frame<'a>(body: &mut Reader<'a>, version: u16) -> Result<FrameUpdate<'a>, Error> {
     let (pane, rows, columns) = (body.u32()?, body.u16()?, body.u16()?);
     let flags = body.u8()?;
-    if flags & !FLAGS != 0 {
+    let known = if version >= CURSOR_SHAPES {
+        FLAGS | CURSOR_FLAGS
+    } else {
+        FLAGS
+    };
+    let both = FLAG_UNDERLINE_CURSOR | FLAG_BAR_CURSOR;
+    if flags & !known != 0 || flags & both == both {
         return Err(Error::BadTag {
             field: "frame flags",
             tag: flags,
@@ -2989,6 +3017,12 @@ fn read_frame<'a>(body: &mut Reader<'a>, version: u16) -> Result<FrameUpdate<'a>
         rows,
         columns,
         cursor: (flags & FLAG_CURSOR != 0).then_some(cursor),
+        cursor_shape: match flags & both {
+            FLAG_UNDERLINE_CURSOR => CursorShape::Underline,
+            FLAG_BAR_CURSOR => CursorShape::Bar,
+            _ => CursorShape::Block,
+        },
+        cursor_blinking: flags & FLAG_BLINKING_CURSOR != 0,
         app_cursor: flags & FLAG_APP_CURSOR != 0,
         mouse,
         mouse_encoding,
@@ -3254,7 +3288,7 @@ mod tests {
     use super::*;
 
     /// Version 1's hello, spelled out because it must never change.
-    const HELLO_WIRE: [u8; 7] = [3, 0, 0, 0, HELLO, 29, 0];
+    const HELLO_WIRE: [u8; 7] = [3, 0, 0, 0, HELLO, 30, 0];
     /// Where fields sit in a frame message.
     const FLAGS_AT: usize = 13;
     const MOUSE_AT: usize = 14;
@@ -4431,6 +4465,8 @@ mod tests {
             rows: 2,
             columns: 2,
             cursor: None,
+            cursor_shape: CursorShape::Block,
+            cursor_blinking: false,
             app_cursor: false,
             mouse: MouseMode::Off,
             mouse_encoding: MouseEncoding::Legacy,
@@ -4526,24 +4562,21 @@ mod tests {
             command: "claude",
             summary: None,
         };
-        // 27 is no longer spoken (ADR-0043); 28 reads the strip without counters.
+        // 27 and 28 are no longer spoken (ADR-0043); the oldest reads the strip without counters.
         let mut none = Vec::new();
         plain.encode_at(RESTORED_SUMMARY, &mut none).unwrap();
         assert_eq!(
-            read(RESTORED_SUMMARY, &none[4 + KIND..]),
+            read(OLDEST, &none[4 + KIND..]),
             Ok(Some(format!("{plain:?}")))
         );
         let new = body_at(RESTORED_SUMMARY);
         assert_eq!(new.len(), old.len() + 1 + 24);
-        assert_eq!(
-            read(RESTORED_SUMMARY, &new),
-            Ok(Some(format!("{notice:?}")))
-        );
+        assert_eq!(read(OLDEST, &new), Ok(Some(format!("{notice:?}"))));
         // Cut inside the counters, or a flag that is neither 0 nor 1.
-        assert!(read(RESTORED_SUMMARY, &new[..5 + 1 + 10]).is_err());
+        assert!(read(OLDEST, &new[..5 + 1 + 10]).is_err());
         let mut bad = new.clone();
         bad[5] = 2;
-        assert!(read(RESTORED_SUMMARY, &bad).is_err());
+        assert!(read(OLDEST, &bad).is_err());
         // A window of 27 refuses a counters-bearing notice as newer rather than misreading it.
         assert_eq!(notice.since(), RESTORED_SUMMARY);
         assert_eq!(plain.since(), OLDEST);
@@ -4624,7 +4657,7 @@ mod tests {
         );
         let good = frame_wire(&screen(2, 3), None);
         for (at, tag, field) in [
-            (FLAGS_AT, FLAGS + 1, "frame flags"),
+            (FLAGS_AT, 1 << 7, "frame flags"),
             (MOUSE_AT, 4, "mouse mode"),
             (ENCODING_AT, 3, "mouse encoding"),
         ] {
@@ -4878,8 +4911,39 @@ mod tests {
         }
     }
 
-    /// #559: a cell's lines go from [`LINES`], and a frame at the version before with one is
-    /// refused, as that window would.
+    /// #558: the cursor's shape and blinking go from [`CURSOR_SHAPES`]; a window of the version
+    /// before refuses them, and an underline and a bar at once is refused at any version.
+    #[test]
+    fn cursor_shapes_go_from_their_version() {
+        for (shape, blinking) in [(CursorShape::Underline, false), (CursorShape::Bar, true)] {
+            let mut frame = screen(1, 1);
+            (frame.cursor_shape, frame.cursor_blinking) = (shape, blinking);
+            let wire = frame_wire(&frame, None);
+            let mut drawn = Frame::default();
+            assert_eq!(apply(&wire, &mut drawn), Some(true));
+            assert_eq!(
+                (drawn.cursor_shape, drawn.cursor_blinking),
+                (shape, blinking)
+            );
+            let mut old = [raw(HELLO, &(CURSOR_SHAPES - 1).to_le_bytes()), wire].concat();
+            let mut decoder = Decoder::default();
+            let mut input = old.as_mut_slice() as &[u8];
+            decoder.next_notice(&mut input).unwrap();
+            let refused = decoder.next_notice(&mut input);
+            assert!(matches!(
+                refused,
+                Err(Error::BadTag {
+                    field: "frame flags",
+                    ..
+                })
+            ));
+        }
+        let mut both = frame_wire(&screen(1, 1), None);
+        both[FLAGS_AT] |= FLAG_UNDERLINE_CURSOR | FLAG_BAR_CURSOR;
+        assert!(matches!(notice_error(&both), Err(Error::BadTag { .. })));
+    }
+
+    /// #559: a cell's lines go from [`LINES`], which every window served now reads.
     #[test]
     fn lines_go_from_their_version() {
         let mut frame = screen(1, 1);
@@ -4895,8 +4959,8 @@ mod tests {
             decoder.next_notice(&mut input).unwrap();
             decoder.next_notice(&mut input).map(|_| ())
         };
-        assert_eq!(read(LINES), Ok(()));
-        assert_eq!(read(LINES - 1), Err(Error::BadColour));
+        // From link 30, LINES is the oldest spoken, so every window served reads them.
+        assert_eq!(read(OLDEST), Ok(()));
     }
 
     #[test]
@@ -5014,6 +5078,7 @@ mod tests {
                 0_u8..4,
                 0_u8..3,
                 any::<u32>(),
+                0_u8..6,
             )
                 .prop_map(
                     move |(
@@ -5024,6 +5089,7 @@ mod tests {
                         mouse,
                         encoding,
                         writes,
+                        shape,
                     )| {
                         Frame {
                             rows,
@@ -5037,6 +5103,12 @@ mod tests {
                                 })
                                 .collect(),
                             cursor,
+                            cursor_shape: [
+                                CursorShape::Block,
+                                CursorShape::Underline,
+                                CursorShape::Bar,
+                            ][usize::from(shape % 3)],
+                            cursor_blinking: shape >= 3,
                             app_cursor,
                             mouse: match mouse {
                                 0 => MouseMode::Off,

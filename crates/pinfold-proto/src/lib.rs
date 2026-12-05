@@ -34,6 +34,12 @@ pub const GLASS: u32 = 1 << 27;
 /// is a thin bar under it, a tab's progress, and the cell itself takes its pill's colour
 /// (ADR-0051 §9). The core never sends it.
 pub const BAR: u32 = 1 << 28;
+/// In [`Cell::background`] on the cursor's cell, set by the renderer when the cursor is a
+/// [`CursorShape::Underline`]. Never sent.
+pub const CURSOR_UNDERLINE: u32 = 1 << 29;
+/// In [`Cell::background`] on the cursor's cell, set by the renderer when the cursor is a
+/// [`CursorShape::Bar`]. Never sent.
+pub const CURSOR_BAR: u32 = 1 << 30;
 /// Graphite Grid's background: the colour of a cell no program has coloured, and of the
 /// window around the grid, until a theme says otherwise.
 pub const DEFAULT_BACKGROUND: u32 = 0x0012_1212;
@@ -175,6 +181,18 @@ pub enum MouseEncoding {
     Sgr,
 }
 
+/// The cursor's shape, as DECSCUSR (`CSI Ps SP q`) sets it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CursorShape {
+    /// The whole cell, the default.
+    #[default]
+    Block,
+    /// A line under the cell.
+    Underline,
+    /// A line at the cell's left.
+    Bar,
+}
+
 /// A pane's visible screen, ready to draw.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Frame {
@@ -186,6 +204,10 @@ pub struct Frame {
     pub cells: Vec<Cell>,
     /// The visible cursor, as `(row, column)`.
     pub cursor: Option<(u16, u16)>,
+    /// Its shape.
+    pub cursor_shape: CursorShape,
+    /// Whether the program asked for it to blink. Carried, and drawn steady.
+    pub cursor_blinking: bool,
     /// Whether the program asked for application cursor keys.
     pub app_cursor: bool,
     /// Which mouse events the program wants.

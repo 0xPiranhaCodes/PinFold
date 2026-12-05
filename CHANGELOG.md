@@ -39,6 +39,11 @@ Entries are generated from Conventional Commits with git-cliff
   `alacritty_terminal` gains `Flags::BLINK`, which stock drops. The VT conformance matrix passes
   145 of 160 cases, from 130 of 144; SGR 21, which `vte` reads as bold off rather than a double
   underline, is a known gap (#583).
+- The cursor takes the shape a program asks for with DECSCUSR (`CSI Ps SP q`): block,
+  underline or bar, drawn by both renderers in the theme's cursor colour (#558). DECSCUSR 0 and
+  RIS go back to the default steady block, as PinFold has no cursor style setting. Blinking is
+  carried and drawn steady. Link version 30; a window of 29 gets the block it always drew. The
+  VT conformance matrix passes 156 of 171 cases, with 11 new cursor-shape cases.
 
 ## [1.0.1] - 2026-12-04
 

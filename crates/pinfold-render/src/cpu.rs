@@ -2,7 +2,7 @@
 
 use std::num::NonZeroU32;
 
-use pinfold_proto::{Cell, Frame};
+use pinfold_proto::{CURSOR_BAR, CURSOR_UNDERLINE, Cell, CursorShape, Frame};
 use softbuffer::{Context, Rect, Surface};
 
 use crate::font::Font;
@@ -53,8 +53,10 @@ pub trait Renderer {
     fn draw(&mut self, frame: &Frame) -> Result<(), RenderError>;
 }
 
-/// Copies a frame's cells into `cells`, with the cursor's cell in `cursor`, a background and a
-/// text colour, or inverted with none, as every renderer draws them.
+/// Copies a frame's cells into `cells`, with a block cursor's cell in `cursor`, a background and
+/// a text colour, or inverted with none, as every renderer draws them. An underline or bar
+/// cursor marks its cell with [`CURSOR_UNDERLINE`] or [`CURSOR_BAR`] instead, for the renderer
+/// to draw a line in the cursor's colour. A blinking cursor is drawn steady.
 ///
 /// ```
 /// use pinfold_proto::{Cell, Frame};
@@ -75,8 +77,17 @@ pub fn cells_with_cursor(frame: &Frame, cells: &mut Vec<Cell>, cursor: Option<(u
         let at = usize::from(row) * usize::from(frame.columns) + usize::from(column);
         // A wide glyph's second half sits on the next cell, which must invert with it.
         let span = cells.get(at).map_or(1, |cell| cell_span(cell.character));
+        let (mark, span) = match frame.cursor_shape {
+            CursorShape::Block => (0, span),
+            CursorShape::Underline => (CURSOR_UNDERLINE, span),
+            CursorShape::Bar => (CURSOR_BAR, 1),
+        };
         for cell in cells.iter_mut().skip(at).take(span) {
-            cell.recolour(cursor);
+            if mark == 0 {
+                cell.recolour(cursor);
+            } else {
+                cell.background |= mark;
+            }
         }
     }
 }
@@ -151,6 +162,7 @@ where
 
     fn set_colours(&mut self, background: u32, cursor: Option<(u32, u32)>) {
         (self.painter.background, self.cursor) = (background, cursor);
+        self.painter.cursor = cursor.map(|(colour, _)| colour);
         // The padding and every row are to be drawn again.
         self.drawn.clear();
     }
@@ -231,6 +243,23 @@ mod tests {
         cells_with_cursor(&frame, &mut cells, None);
         let backgrounds: Vec<u32> = cells.iter().map(|cell| cell.background).collect();
         assert_eq!(backgrounds, [1, 1, 2]);
+        // #558: a line cursor keeps the colours and marks its cells, both for an underline.
+        for (shape, marks) in [
+            (
+                CursorShape::Underline,
+                [CURSOR_UNDERLINE, CURSOR_UNDERLINE, 0],
+            ),
+            (CursorShape::Bar, [CURSOR_BAR, 0, 0]),
+        ] {
+            let shaped = Frame {
+                cursor_shape: shape,
+                ..frame.clone()
+            };
+            cells_with_cursor(&shaped, &mut cells, Some((5, 6)));
+            let backgrounds: Vec<u32> = cells.iter().map(|cell| cell.background).collect();
+            assert_eq!(backgrounds, marks.map(|mark| 2 | mark), "{shape:?}");
+            assert!(cells.iter().all(|cell| cell.foreground == 1));
+        }
     }
 
     #[test]

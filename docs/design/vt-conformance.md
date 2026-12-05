@@ -10,7 +10,7 @@ Screens are the rows the window draws, without trailing spaces, between bars; a 
 character's second cell is a space. Cursors are `row,column` from 0.
 esctest2 runs as well, through `tests/conformance/esctest.sh`.
 
-**145 pass, 15 known gaps, 160 cases.**
+**156 pass, 15 known gaps, 171 cases.**
 
 | Area | Case | Bytes | Expected | PinFold | Status | Reference |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -32,6 +32,16 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Cursor | DECSC and DECRC | `ESC[2;3HESC7ESC[HESC8` | `1,2` | `1,2` | pass | [Ghostty esc/decrc](https://ghostty.org/docs/vt/esc/decrc) |
 | Cursor | the last column leaves a wrap pending | `0123456789` | `0,9` | `0,9` | pass | [vttest](https://invisible-island.net/vttest/): 1 |
 | Cursor | CR clears a pending wrap | `0123456789\rX` | `X123456789\|\|\| @0,1` | `X123456789\|\|\| @0,1` | pass | [vttest](https://invisible-island.net/vttest/): 1 |
+| Cursor | a fresh cursor is the default, a steady block | `` | `block steady` | `block steady` | pass | [Ghostty csi/decscusr](https://ghostty.org/docs/vt/csi/decscusr) |
+| Cursor | DECSCUSR 1 is a blinking block | `ESC[1 q` | `block blinking` | `block blinking` | pass | [VT510 DECSCUSR](https://vt100.net/docs/vt510-rm/DECSCUSR.html) |
+| Cursor | DECSCUSR 2 is a steady block | `ESC[5 qESC[2 q` | `block steady` | `block steady` | pass | [VT510 DECSCUSR](https://vt100.net/docs/vt510-rm/DECSCUSR.html) |
+| Cursor | DECSCUSR 3 is a blinking underline | `ESC[3 q` | `underline blinking` | `underline blinking` | pass | [VT510 DECSCUSR](https://vt100.net/docs/vt510-rm/DECSCUSR.html) |
+| Cursor | DECSCUSR 4 is a steady underline | `ESC[4 q` | `underline steady` | `underline steady` | pass | [VT510 DECSCUSR](https://vt100.net/docs/vt510-rm/DECSCUSR.html) |
+| Cursor | DECSCUSR 5 is a blinking bar | `ESC[5 q` | `bar blinking` | `bar blinking` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECSCUSR |
+| Cursor | DECSCUSR 6 is a steady bar | `ESC[6 q` | `bar steady` | `bar steady` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECSCUSR |
+| Cursor | DECSCUSR 0 restores the default | `ESC[5 qESC[0 q` | `block steady` | `block steady` | pass | [Ghostty csi/decscusr](https://ghostty.org/docs/vt/csi/decscusr) |
+| Cursor | DECSCUSR with no Ps is 0 | `ESC[3 qESC[ q` | `block steady` | `block steady` | pass | [Ghostty csi/decscusr](https://ghostty.org/docs/vt/csi/decscusr) |
+| Cursor | DECSCUSR 7 is ignored | `ESC[3 qESC[7 q` | `underline blinking` | `underline blinking` | pass | [Ghostty csi/decscusr](https://ghostty.org/docs/vt/csi/decscusr) |
 | Erase | ED 0 erases to the end of the screen | `abc\r\ndefESC[1;2HESC[J` | `a\|\|\|` | `a\|\|\|` | pass | [Ghostty csi/ed](https://ghostty.org/docs/vt/csi/ed) |
 | Erase | ED 1 erases to the cursor | `abc\r\ndefESC[2;2HESC[1J` | `\|  f\|\|` | `\|  f\|\|` | pass | [Ghostty csi/ed](https://ghostty.org/docs/vt/csi/ed) |
 | Erase | ED 2 erases the screen, not moving the cursor | `abcESC[2J` | `\|\|\| @0,3` | `\|\|\| @0,3` | pass | [Ghostty csi/ed](https://ghostty.org/docs/vt/csi/ed) |
@@ -57,6 +67,7 @@ esctest2 runs as well, through `tests/conformance/esctest.sh`.
 | Margins | DECRQM says mode 69 is not recognised | `ESC[?69$p` | `ESC[?69;0$y` | `ESC[?69;0$y` | pass | [xterm](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html): DECRQM |
 | Margins | DECSLRM keeps text inside the margins | `ESC[?69hESC[2;5sESC[1;2Habcdef` | ` abcd\| ef\|\|` | ` abcdef\|\|\|` | gap [#535](https://github.com/Rabbit-Creators/PinFold/issues/535) | [Ghostty csi/decslrm](https://ghostty.org/docs/vt/csi/decslrm) |
 | Margins | DECSLRM moves the cursor home | `ESC[3;3HESC[?69hESC[2;5s` | `0,0` | `2,2` | gap [#535](https://github.com/Rabbit-Creators/PinFold/issues/535) | [Ghostty csi/decslrm](https://ghostty.org/docs/vt/csi/decslrm) |
+| Resets | RIS restores the default cursor shape | `ESC[6 qESCc` | `block steady` | `block steady` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
 | Resets | RIS clears the screen and shows the cursor home | `abcESC[?25lESCc` | `\|\|\| @0,0` | `\|\|\| @0,0` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
 | Resets | RIS resets SGR | `ESC[1;31mESCcX` | `default-fg on default-bg` | `default-fg on default-bg` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
 | Resets | RIS resets the scroll region | `ESC[1;2rESCcESC[2;1H\nX` | `\|\|X\|` | `\|\|X\|` | pass | [Ghostty esc/ris](https://ghostty.org/docs/vt/esc/ris) |
