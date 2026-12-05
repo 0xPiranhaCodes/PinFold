@@ -109,7 +109,9 @@ the PR adds an `[[exemptions.*]]` or `[[trusted.*]]` entry whose `notes` do not 
 (`by NAME`), why, and the tracking issue (`#N`), for example `"Added by NAME because WHY.
 Review in #N."`. An entry counts as added when its crate, criteria and version (or
 publisher) are not in the PR's base, so entries already on `main` are not checked, and a
-new trusted entry needs the same notes as an exemption.
+new trusted entry needs the same notes as an exemption. A `[policy.*]` table that is new or changed (lower criteria,
+`audit-as-crates-io`) needs the same notes, and a new `[[audits.*]]` entry needs notes
+saying what was read. A new dependency with none of these fails `cargo vet --locked`.
 
 `cargo vet prune` removes exemptions that audits or imports now cover; run it after
 `regenerate imports` and after certifying. Never add an exemption to make CI green for a
