@@ -3,6 +3,7 @@
 
 use std::fs;
 use std::io::{BufRead, ErrorKind, Write};
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -248,11 +249,16 @@ fn write_atomically(path: &Path, text: &str) -> std::io::Result<()> {
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     let temporary = parent.join(format!(".{name}.pinfold-{}", std::process::id()));
     let written = (|| {
-        let mut file = fs::File::create(&temporary)?;
-        file.write_all(text.as_bytes())?;
+        // Settings can hold API keys: owner-only from the start, never through a planted file.
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&temporary)?;
         if let Ok(metadata) = fs::metadata(path) {
             file.set_permissions(metadata.permissions())?;
         }
+        file.write_all(text.as_bytes())?;
         file.sync_all()?;
         fs::rename(&temporary, path)
     })();
@@ -379,6 +385,11 @@ mod tests {
         let missing = dir.join("new/config.toml");
         run(Agent::Codex, &missing, true, &mut &b""[..], &mut Vec::new()).unwrap();
         assert_eq!(fs::read_to_string(&missing).unwrap(), CODEX);
+        let mode = fs::metadata(&missing).unwrap().permissions();
+        assert_eq!(
+            std::os::unix::fs::PermissionsExt::mode(&mode) & 0o777,
+            0o600
+        );
         fs::remove_dir_all(&dir).unwrap();
     }
 }
