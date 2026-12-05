@@ -1,7 +1,7 @@
 # The maintainer creates and publishes the Homebrew tap.
 class Pinfold < Formula
   desc "Terminal built for parallel coding agents"
-  homepage "https://pinfold.sh"
+  homepage "https://github.com/Rabbit-Creators/PinFold"
   version "0.0.0" # RELEASE: replace with the tag version without the leading v.
   license "MIT OR Apache-2.0"
 

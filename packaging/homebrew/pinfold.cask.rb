@@ -7,7 +7,7 @@ cask "pinfold" do
   url "https://github.com/Rabbit-Creators/PinFold/releases/download/v#{version}/PinFold.dmg"
   name "PinFold"
   desc "Terminal built for parallel coding agents"
-  homepage "https://pinfold.sh"
+  homepage "https://github.com/Rabbit-Creators/PinFold"
 
   app "PinFold.app"
 end
